@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.3-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
-> In the paper, frequent structured compaction kept Opus accuracy within **−3.7 to +5.6 pp** of baseline while estimated cost fell **2.2–8.8×**; selective reading of long inputs cut estimated cost **6.5–54×**. This skill turns those findings into a daily workflow.
+> In the paper, frequent structured compaction kept Opus accuracy within **−3.7 to +5.6 pp** of baseline while estimated cost fell **2.2–8.8×**; selective reading of long inputs cut estimated cost **6.5–54×**. Those multiples use the paper's estimated optimised (context-length-dependent) price curve; on the flat-price Nominal columns, compaction cost more than baseline in 28 of 44 long-horizon configurations. This skill turns those findings into a daily workflow.
 
 **Install (one line, in your terminal):**
 ```
@@ -21,7 +21,7 @@ Or just tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Then type
 | Frequent compaction keeps accuracy near baseline on long-horizon tasks (Opus 4.5: −3.7 to +5.6 pp) | NVIDIA §3, Fig. 5 |
 | A good compaction is a handoff brief (objective, facts, changes, verification, dead ends, plan), not a recap | NVIDIA App. A, prompt App. G.1 |
 | Most long-input savings come from selective reading (grep → read a range), not compaction | NVIDIA §4, App. F |
-| Under flat retail pricing, compacting too often can cost more (cache loss) → compact at task boundaries | NVIDIA App. C, Tables 3 & 5 |
+| Under flat retail pricing (Nominal columns), compaction cost more than baseline in 28 of 44 long-horizon configs, mostly from extra output and new input tokens. "Compact at task boundaries" is our interpretation, not a statement in the paper | NVIDIA App. C, Tables 3–8 (our count) |
 | Turning repeated work into SOPs/scripts cuts tokens −79% to −90% on reruns | GenericAgent §4.4, Table 8 |
 | Rules-only memory beats full SOP text (66.5% vs 52.4%) | GenericAgent §4.3.2, Table 5 |
 | File-based navigation improves accuracy (+17.3% avg), but is not cheaper than RAG | Coding Agents…, Table 1, Table 5 |
@@ -60,9 +60,9 @@ Or copy `plugins/handoff/skills/handoff/` to `~/.claude/skills/handoff/`.
 
 - **Task folder** `~/.claude/handoffs/tasks/YYYY-MM-DD-<slug>/` holds `result-N-*.md`, `delegation.md`, `handoff.md`, and when the lead delegates `plan.md`, `brief-N-*.md`, `modules/<module>/interface.md`, `review.md`.
 - **Lead works alone by default** (v0.3.3, D1): 3 tool calls or fewer → the main session does it; everything else → one Opus lead, which implements, tests and commits itself. v0.3.2's single-track route (main writes a one-page brief straight to a worker) is removed: its cost effect was never measured and D1 covers that work.
-- **Delegation only when needed** (v0.3.3, D2/D4, thresholds are an untested estimate): the lead splits only when at least two hold — 3 or more independent tracks, each large / its context likely to pass ~300K tokens / parallel work would save a lot of time — and records the decision in `delegation.md` (delegated or not, why, context size).
+- **Delegation only when needed** (v0.3.3, D2/D4, thresholds are an untested estimate): the lead splits only when at least two hold — 3 or more independent tracks, each large / its context likely to pass ~300K tokens / the lead alone would take over ~30 minutes (if the user explicitly asks for speed or parallel work and there are 2+ tracks, it delegates directly) — and records the decision in `delegation.md` (delegated or not, why, context size).
 - **When it delegates** (v0.3.3, C rules from the experiment): six-item briefs (who / what / when / where / why / how, 2,500 characters or less) with the module's spec sentences as a checklist; interfaces of 800 characters or less stating side effects; workers read only their brief and interfaces, ask the lead at most 6 times, run their module tests and report a pass/fail table; the lead re-checks the table and re-runs the tests before the next bundle. Worker tier per module, fixed by the lead: many empty/boundary/undo branches → Opus, ordinary → Sonnet, trivial → Haiku (generalised from a fixed per-module list; in one run the general version cost ~27% more). Workers + helpers: 4 at most.
-- **One-line commands** (v0.3.3, lead and workers): no `&&`, `;`, pipes, redirects, heredoc scripts or `git -C <absolute path>`; read big output with `tail` / `grep -n`; read ranges, not whole files. In the experiment, compound commands were the main source of automatic permission denials.
+- **Batched commands** (lead and workers; replaces the removed one-line rule C8): related commands are chained with `&&` / `;` / `|` in one call and independent tool calls go out in parallel; commands that each need their own decision stay separate. Lint, typecheck and tests run as one command, with extra turns only on failure (C9). Read big output with `tail` / `grep -n`; read ranges, not whole files.
 - **Short output** (v0.3.3, lead): edit only what changed, never re-paste, no progress narration, final report 5 lines or less. Experiment A4 (3 runs, one task): cost about −12%, cache reads −21%.
 - **3-line hand-back** (v0.3): result notes start with `Done:` / `Next:` (3 lines each) / `Blocked:`; agents return the path + 3 lines.
 - **Tool allowlists** (v0.3.1): every agent has a `tools:` line (Read, Bash, Glob, Grep; Edit/Write only where the role needs them; no MCP or browser tools). In our logs this was roughly the difference between a ~11K and a ~55K first turn (n=1 sample, direction only).
@@ -109,10 +109,11 @@ Open an [issue](https://github.com/lumpen-mya/claude-handoff/issues) (reviews an
 > **지금 실험 중인 v0.3.3입니다.** 써 보시고 후기를 남겨 주세요. [Issues](https://github.com/lumpen-mya/claude-handoff/issues)에 짧게 적어 주셔도 됩니다.
 
 **근거 요약**
-- 작업 경계에서 압축하면 긴 작업에서도 정확도가 거의 그대로였습니다. Opus 4.5 기준 기준 대비 −3.7~+5.6pp입니다. (NVIDIA §3)
+- 구조화된 압축을 자주 해도 긴 작업에서 정확도가 거의 그대로였습니다. Opus 4.5 기준 기준 대비 −3.7~+5.6pp입니다. (NVIDIA §3)
 - 좋은 압축은 회고가 아니라 인수인계입니다. (NVIDIA 부록 A, G.1)
 - 비용 절감은 대부분 압축이 아니라 필요한 부분만 골라 읽는 데서 나왔습니다. (NVIDIA §4)
-- 너무 자주 압축하면 캐시가 깨져서 오히려 비싸질 수 있습니다. (NVIDIA 부록 C)
+- 논문의 비용 절감 배수(압축 2.2~8.8배, 골라 읽기 6.5~54배)는 추정 최적화 가격 곡선 기준입니다. 고정 가격(Nominal 열) 기준으로는 장기 과제 44개 설정 중 28개에서 압축 쪽이 기준보다 비쌌고, 증가분은 주로 늘어난 출력 토큰과 새 입력에서 나왔습니다. (NVIDIA 부록 C, 표 3~8을 우리가 집계)
+- "작업 경계에서 압축"은 이 표를 보고 내린 우리 해석이며 논문에 적힌 문장은 아닙니다.
 - 반복 작업을 절차나 스크립트로 고정하면 토큰이 79~90% 줄었습니다. (GenericAgent §4.4)
 - **아직 근거가 없는 가설:** 메인이 대화만 하면 작업 내내 300K 아래로 유지된다는 것, v0.3.3의 위임 조건(리드 컨텍스트 약 30만 토큰 등), 에이전트 4개 제한, 일반화한 워커 등급, 위험할 때만 검토도 아직 재지 않았습니다. SendMessage로 같은 에이전트를 이어 쓰는 것은 소표본 첫 확인만 있습니다(아래). 리드 혼자 작업 기본값은 한 과제(3회) 결과에 기댑니다. 지금 실측하고 있습니다.
 
@@ -124,7 +125,7 @@ Open an [issue](https://github.com/lumpen-mya/claude-handoff/issues) (reviews an
 
 **짧은 컨텍스트로 일하기 위한** Claude Code 플러그인입니다. 메인 세션은 대화만 하고 작업은 서브에이전트가 맡으며, 작업이 끝나는 시점에 구조화된 인수인계 노트로 압축해 새 세션에서 이어갑니다.
 
-근거는 NVIDIA 논문 ["You don't need long context"](https://arxiv.org/abs/2611.05306)입니다. 작업 경계에서 인수인계 형식으로 압축하면 정확도는 거의 그대로이고 비용은 줄어듭니다.
+근거는 NVIDIA 논문 ["You don't need long context"](https://arxiv.org/abs/2611.05306)입니다. 인수인계 형식으로 압축하면 정확도는 거의 그대로였습니다. 비용 절감은 가격 가정에 따라 달라지며, 작업 경계에서 압축한다는 규칙은 논문 표를 보고 내린 우리 해석입니다.
 
 **설치 (터미널 한 줄)**
 ```
@@ -143,9 +144,9 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
   - 잡일 `handoff-helper` (요약·비교, 캡처 확인, 지정 범위의 문구 교체·간단한 정리, 병합): Haiku 5.5
   - 실행 담당 `handoff-runner` (정해진 명령만 실행하고 숫자만 보고, 판단·수정 안 함): Haiku 5.5
 - **기본은 리드 혼자 (v0.3.3, D1):** 도구 호출 3회 이하는 메인이 직접 하고, 나머지는 전부 Opus 리드 한 명에게 넘겨 리드가 혼자 구현·테스트·커밋합니다. v0.3.2의 한 갈래 경로(메인이 한 장짜리 지시서를 써서 워커에게 바로)는 뺐습니다. 비용 효과를 잰 적이 없고 D1이 그 일을 맡기 때문입니다.
-- **필요할 때만 위임 (v0.3.3, D2·D4, 문턱은 미시험 추정):** 서로 독립인 큰 갈래 3개 이상 / 리드 컨텍스트 약 30만 토큰 초과 예상 / 병렬로 시간을 크게 줄임 — 이 중 둘 이상일 때만 나누고, 판단은 `delegation.md`에 한 줄(위임함/안 함, 이유, 컨텍스트 크기)로 남깁니다.
+- **필요할 때만 위임 (v0.3.3, D2·D4, 문턱은 미시험 추정):** 서로 독립인 큰 갈래 3개 이상 / 리드 컨텍스트 약 30만 토큰 초과 예상 / 리드 혼자 약 30분 초과 예상 — 이 중 둘 이상일 때만 나누고(사용자가 속도·병렬을 명시 요청했고 갈래가 2개 이상이면 바로 위임), 판단은 `delegation.md`에 한 줄(위임함/안 함, 이유, 컨텍스트 크기)로 남깁니다.
 - **위임할 때 (v0.3.3, 실험의 C 규칙):** 육하원칙 지시서(2,500자 이하)에 담당 모듈 spec 문장을 체크리스트로 그대로 옮기고, 인터페이스(800자 이하)에 부수효과를 적습니다. 워커는 지시서와 인터페이스만 읽고, 리드에게 최대 6번 묻고, 모듈 테스트를 돌려 통과/실패 표를 냅니다. 리드는 표를 확인하고 테스트를 한 번 돌린 뒤에만 다음 묶음으로 갑니다. 워커 등급은 리드가 고정: 빈·경계·되돌리기 분기가 많으면 Opus, 일반은 Sonnet, 사소하면 Haiku(모듈별 고정 목록을 일반 규칙으로 바꾼 것, 1회 시험에서 일반 규칙 쪽이 약 27% 더 비쌌음). 워커·헬퍼 합계 4 이하.
-- **한 줄 명령 (v0.3.3, 리드·워커):** `&&`·`;`·파이프·리다이렉트·여러 줄 스크립트·`git -C 절대경로`를 쓰지 않고, 큰 출력은 `tail`·`grep -n`으로, 파일은 필요한 구간만 읽습니다. 실험에서 자동 권한 거부는 주로 이어 붙인 명령에서 났습니다.
+- **명령 묶기 (리드·워커, 폐지된 한 줄 명령 규칙 C8 대체):** 관련 명령은 `&&`·`;`·`|`로 한 번에 묶고, 서로 독립인 도구 호출은 병렬로 보냅니다. 각자 판단이 필요한 명령은 묶지 않습니다. lint·typecheck·test는 한 명령으로 돌리고 실패할 때만 턴을 더 씁니다(C9). 큰 출력은 `tail`·`grep -n`으로, 파일은 필요한 구간만 읽습니다.
 - **출력 줄이기 (v0.3.3, 리드):** 바뀐 부분만 고치고, 보여 준 내용을 다시 붙이지 않고, 중간 보고 없이 마지막 보고만 5줄 이내로 씁니다. 실험 A4(한 과제 3회): 비용 약 −12%, 캐시 읽기 −21%.
 - **돌려주기는 3줄 (v0.3):** 결과 노트 맨 위에 `Done:`·`Next:`(각 3줄 이내)·`Blocked:`를 두고, 메인에는 경로+3줄만 돌려줍니다.
 - **도구 허용 목록 (v0.3.1):** 모든 에이전트에 `tools:` 줄을 둡니다(Read·Bash·Glob·Grep, 역할에 필요할 때만 Edit·Write, MCP·브라우저 도구 없음). 우리 로그에서는 첫 턴이 약 55K에서 약 11K로 달라졌습니다(표본 1, 방향 확인용).
