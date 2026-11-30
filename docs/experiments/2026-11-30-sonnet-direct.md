@@ -51,3 +51,13 @@ Opus lead (fixed), Explore scout in front of a lead, lead hiring its own workers
 - The large-request rows are one run each; run-to-run cost varied up to ~2× in earlier rounds.
 - Prices are list-price estimates; subscription usage may differ.
 - Runs hit an organisation spend limit mid-way; missing runs were refilled later on the same commit.
+
+## Real-use replay (added 2026-11-30 evening)
+One real working session (30 user requests, web + mobile repos, Zeplin design links, attached screenshots) replayed request by request in **one conversation**, from the same start commits, Opus 5.5 main in both arms. Push, emulator, package installs and `gh` were denied in both; clones had no refs past the start commit (a first attempt leaked the original result commits through `origin/dev` and was discarded).
+
+| Arm | Cost | Time | Calls | Cache read | Output | Result |
+|---|---|---|---|---|---|---|
+| Opus, no rules (no global rules, no RTK, no skill) | $18.62 | 33 min | 292 | 62.4M | 158K | 4 web + 1 mobile commits, typecheck ok, 1136/1136 tests |
+| Opus + all rules | **$14.72 (×0.79)** | 29 min | 246 | 46.5M | 143K | same features, typecheck ok, 1138/1138 tests |
+
+Takeaway: the rules help on whatever model the user picks, so v0.3.5 no longer pins the main model. One replay; no idle gaps between requests (the idle-hour rule is not reflected); emulator/screen-check requests could not run in either arm.

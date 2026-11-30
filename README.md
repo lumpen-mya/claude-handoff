@@ -1,6 +1,6 @@
 # claude-handoff
 
-**Spend less per task without losing quality.** A Claude Code plugin built from measurement: the Sonnet main session does the work itself, Opus and subagent leads are used only when there is a reason, and state is carried in markdown handoff notes so a fresh session can pick up at task boundaries.
+**Spend less per task without losing quality — on whatever model you use.** A Claude Code plugin built from measurement: the main session does the work itself, subagent leads are used only when there is a reason, and state is carried in markdown handoff notes so a fresh session can pick up at task boundaries.
 
 ![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.5-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
@@ -8,15 +8,24 @@
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install handoff@claude-handoff
 ```
-Or tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Then copy `examples/settings.json` to `<project>/.claude/settings.json` (Sonnet main) and type `/handoff` at a task boundary.
+Or tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Keep your own model. Optionally copy `examples/settings.json` (1-hour prompt cache) to `~/.claude/settings.json`, and type `/handoff` at a task boundary.
 
 ## The result in one table
 
+**Real use** — one real 30-request working session replayed in one conversation, same start commit, Opus main both ways:
+
+| | Opus, no plugin | Opus + plugin |
+|---|---|---|
+| Cost | $18.62 | **$14.72 (×0.79)** |
+| Time | 33 min | 29 min |
+| Result | 4+1 commits, tests pass | same features, tests pass |
+
+**Controlled** — 
 30 paired runs per size against **Opus 5.5 solo** on the same task, graded by hidden tests, official list prices, 1-hour cache everywhere ([full write-up](docs/experiments/2026-11-30-sonnet-direct.md)).
 
 | Who does the work | Cost vs Opus solo | Time | Quality |
 |---|---|---|---|
-| **Sonnet main session, directly** (v0.3.5 default) | **×0.38–0.63** | ×0.58–0.78 | equal (1–7 modules all passed) |
+| **Sonnet main session, directly** (cheapest; optional) | **×0.38–0.63** | ×0.58–0.78 | equal (1–7 modules all passed) |
 | Sonnet main → Sonnet lead | ×0.60–0.80 | shorter | lost an edge case on the hardest task (17/30) |
 | Sonnet main → Opus lead | ×1.38–1.52 on harder implementation | longer | equal |
 | Opus main + all rules, directly (1 large run) | ×0.77 of plain Opus | equal | equal |
@@ -25,8 +34,8 @@ Or tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Then copy `exa
 
 ## What the plugin does (v0.3.5)
 
-1. **The main session works.** Sonnet 5.5 does implementation, investigation and fixes of any size itself.
-2. **Opus only when needed.** After the same fix fails twice → an Opus lead with only the failure context. If the user asks → an Opus session from the start. If the request is ambiguous or design-heavy → the main session suggests Opus in one line and the user decides. Never switch models mid-session (`/model` breaks the cache).
+1. **The main session works, on your model.** Implementation, investigation and fixes of any size are done directly. The plugin does not pin a model; a Sonnet main session is the cheapest option we measured.
+2. **A bigger model only when needed** (when your main session runs a smaller model such as Sonnet). After the same fix fails twice → an Opus lead with only the failure context. If the user asks → an Opus session from the start. If the request is ambiguous or design-heavy → the main session suggests Opus in one line and the user decides. Never switch models mid-session (`/model` breaks the cache).
 3. **Leads need a reason.** A lead is started only with a `리드 사유:` (*lead reason*) line — parallel work the user approved, a long job (30 min+) where the main context must be protected, the user's request, or Opus after a failure. `scripts/lead-gate.sh` (PreToolUse hook, shipped in `hooks/hooks.json`) denies lead calls without it. When a lead runs, it works alone and splits into tiered worker briefs only when the delegation conditions hold.
 4. **Session rules.** One task per session. At a task boundary with a large context, write a handoff note and continue in a fresh session. **Idle over an hour → fresh session**: the cache has expired, so continuing re-writes the whole context (~40× a cache read). `scripts/idle-cache-guard.sh` (UserPromptSubmit hook) blocks the first prompt once in that case (resend to continue) and stays quiet while a background task of the session is still running or a hold file is set.
 5. **Keep tool results small.** They are re-read on every later turn: read ranges not whole files, send long output to a file, keep an output-compressing hook such as RTK (turning it off cost +24–53%). Short answers come second.
@@ -35,8 +44,8 @@ Or tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Then copy `exa
 ### Agents
 | Role | Agent | Model | When |
 |---|---|---|---|
-| Main | your session | Sonnet 5.5 | always — talks and does the work |
-| Lead | `handoff-lead` | Sonnet 5.5; Opus 5.5 after a failure | only with a stated reason |
+| Main | your session | your choice | always — talks and does the work |
+| Lead | `handoff-lead` | same as main (`inherit`); bigger model after a failure | only with a stated reason |
 | Workers | `handoff-worker-opus` / `handoff-worker` / `handoff-worker-haiku` | Opus / Sonnet / Haiku | only when a lead delegates |
 | Reviewer | `handoff-reviewer` | Opus 5.5 | before a high-risk merge or push |
 | Helper / Runner | `handoff-helper` / `handoff-runner` | Haiku 5.5 | chores / fixed repeated commands |
@@ -78,19 +87,21 @@ Please try it and open an [issue](https://github.com/lumpen-mya/claude-handoff/i
 
 ## 한국어
 
-**품질은 그대로, 작업당 비용은 줄이기.** 실측으로 만든 Claude Code 플러그인입니다. Sonnet 메인 세션이 직접 일하고, Opus와 서브에이전트 리드는 이유가 있을 때만 씁니다. 상태는 인수인계 md 노트로 넘겨 작업 경계에서 새 세션으로 이어갑니다.
+**쓰던 모델 그대로, 품질은 같게, 작업당 비용은 줄이기.** 실측으로 만든 Claude Code 플러그인입니다. 메인 세션이 직접 일하고, 서브에이전트 리드는 이유가 있을 때만 씁니다. 상태는 인수인계 md 노트로 넘겨 작업 경계에서 새 세션으로 이어갑니다.
 
 **설치 (터미널 한 줄)**
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install handoff@claude-handoff
 ```
-그다음 `examples/settings.json`을 프로젝트 `.claude/settings.json`으로 복사하고(메인 Sonnet), 작업 경계에서 `/handoff`를 입력합니다.
+모델은 쓰던 것을 그대로 씁니다. 필요하면 `examples/settings.json`(캐시 1시간)을 `~/.claude/settings.json`에 넣고, 작업 경계에서 `/handoff`를 입력합니다.
+
+**실사용 재생** (실제 작업 세션의 요청 30개를 같은 시작 커밋에서 한 대화로 재생, 둘 다 Opus 메인): 플러그인 없이 $18.62·33분, 플러그인 적용 $14.72(×0.79)·29분, 결과 기능·테스트 통과 같음.
 
 **실측 결과** (같은 과제를 Opus 5.5 단독과 크기별 30쌍 비교, 숨긴 테스트 채점, 공식 단가, 캐시 1시간, [상세](docs/experiments/2026-11-30-sonnet-direct.md))
 
 | 누가 일하나 | Opus 단독 대비 비용 | 시간 | 품질 |
 |---|---|---|---|
-| **Sonnet 메인이 직접** (v0.3.5 기본) | **×0.38~0.63** | ×0.58~0.78 | 같음 (모듈 1~7개 전부 통과) |
+| **Sonnet 메인이 직접** (가장 쌈, 선택) | **×0.38~0.63** | ×0.58~0.78 | 같음 (모듈 1~7개 전부 통과) |
 | Sonnet 메인 → Sonnet 리드 | ×0.60~0.80 | 짧음 | 가장 어려운 과제에서 경계 조건 누락 (17/30) |
 | Sonnet 메인 → Opus 리드 | 어려운 구현에서 ×1.38~1.52 | 김 | 같음 |
 | Opus 메인 + 규칙 전부, 직접 (큰 과제 1회) | 순수 Opus의 ×0.77 | 같음 | 같음 |
@@ -98,8 +109,8 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 서브에이전트를 띄울 때마다 시스템 프롬프트·규칙·도구를 캐시에 새로 쓰고 코드를 다시 읽는 고정 비용이 들어, 싼 모델로 아낀 몫을 대부분 먹었습니다. 넘기는 과정에서 세부도 빠졌습니다. Sonnet *리드*는 "빈 입력이면 null" 조건을 30번 중 13번 놓쳤고, 같은 Sonnet이 직접 할 때는 한 번도 놓치지 않았습니다.
 
 **동작 (v0.3.5)**
-1. **메인이 직접 일합니다.** 구현·조사·수정은 크기와 상관없이 Sonnet 메인이 합니다.
-2. **Opus는 필요할 때만.** 같은 수정이 2번 실패하면 실패 내용만 담아 Opus 리드에게, 사용자가 요청하면 처음부터 Opus 세션으로, 요구가 모호하거나 설계 판단이 크면 메인이 한 줄 제안하고 사용자가 정합니다. 세션 중 `/model` 전환은 캐시가 깨지므로 하지 않습니다.
+1. **쓰던 모델의 메인이 직접 일합니다.** 구현·조사·수정은 크기와 상관없이 메인이 합니다. 모델은 고정하지 않으며, 잰 것 중 가장 싼 건 Sonnet 메인입니다.
+2. **더 큰 모델은 필요할 때만**(메인이 Sonnet처럼 작은 모델일 때). 같은 수정이 2번 실패하면 실패 내용만 담아 Opus 리드에게, 사용자가 요청하면 처음부터 Opus 세션으로, 요구가 모호하거나 설계 판단이 크면 메인이 한 줄 제안하고 사용자가 정합니다. 세션 중 `/model` 전환은 캐시가 깨지므로 하지 않습니다.
 3. **리드는 사유가 있을 때만.** `리드 사유:` 줄(사용자가 승인한 병렬, 30분 넘는 작업, 사용자 요청, 실패 후 Opus)이 없으면 `lead-gate.sh` 훅이 리드 호출을 막습니다. 리드는 기본 혼자 일하고 위임 조건이 맞을 때만 등급별 워커에게 나눕니다.
 4. **세션 규칙.** 작업 하나는 한 세션에서. 작업 경계에서 맥락이 크면 인수인계 노트를 쓰고 새 세션으로. **1시간 넘게 쉬면 새 세션**: 캐시가 만료돼 이어가면 맥락 전체를 다시 씁니다(캐시 읽기의 약 40배). `idle-cache-guard.sh` 훅이 이때 첫 메시지를 한 번 막고 알립니다(다시 보내면 진행). 세션의 백그라운드 작업이 돌고 있거나 hold 파일이 있으면 막지 않습니다.
 5. **도구 결과를 작게.** 이후 매 턴 다시 읽히므로 파일은 필요한 구간만, 긴 출력은 파일로 보내고, RTK 같은 출력 압축 훅을 유지합니다(끄면 24~53% 비쌈). 답변 짧게는 그다음입니다.
