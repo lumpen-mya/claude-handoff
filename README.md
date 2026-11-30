@@ -1,6 +1,6 @@
 # claude-handoff
 
-**Stop paying for long context.** A Claude Code plugin that keeps the main session for conversation only, pushes all work to subagents (one Opus lead that works alone by default, tiered workers only when the work must be split, a reviewer, a helper, a runner), and carries state in markdown notes — handing off to a fresh session at task boundaries. Based on NVIDIA's *"You don't need long context"* (2026) and our own session measurements.
+**Stop paying for long context.** A Claude Code plugin that keeps the main session for conversation only, pushes all work to subagents (one lead — Sonnet by default, Opus for branch-heavy specs — that works alone by default, tiered workers only when the work must be split, a reviewer, a helper, a runner), and carries state in markdown notes — handing off to a fresh session at task boundaries. Based on NVIDIA's *"You don't need long context"* (2026) and our own session measurements.
 
 ![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.3-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
@@ -50,7 +50,7 @@ Or copy `plugins/handoff/skills/handoff/` to `~/.claude/skills/handoff/`.
 | Role | Agent | Model |
 |---|---|---|
 | Main conversation | your session | Sonnet 5.5 — copy `examples/settings.json` to `<project>/.claude/settings.json` |
-| Lead: does the whole job alone by default (reads, implements, tests, commits); splits it only when the delegation conditions hold | `handoff-lead` | Opus 5.5 |
+| Lead: does the whole job alone by default (reads, implements, tests, commits); splits it only when the delegation conditions hold | `handoff-lead` | Sonnet 5.5 (Opus for branch-heavy specs, shared files, ambiguous requests) |
 | Worker, Opus tier: delegated modules with many empty/boundary/undo branches | `handoff-worker-opus` | Opus 5.5 |
 | Worker, Sonnet tier: delegated ordinary modules | `handoff-worker` | Sonnet 5.5 |
 | Worker, Haiku tier: delegated trivial modules | `handoff-worker-haiku` | Haiku 5.5 |
@@ -59,7 +59,7 @@ Or copy `plugins/handoff/skills/handoff/` to `~/.claude/skills/handoff/`.
 | Runner: fixed commands only — git status/log, test runs → pass/fail counts, file checks; no judgment or edits | `handoff-runner` | Haiku 5.5 |
 
 - **Task folder** `~/.claude/handoffs/tasks/YYYY-MM-DD-<slug>/` holds `result-N-*.md`, `delegation.md`, `handoff.md`, and when the lead delegates `plan.md`, `brief-N-*.md`, `modules/<module>/interface.md`, `review.md`.
-- **Lead works alone by default** (v0.3.3, D1): 3 tool calls or fewer → the main session does it; everything else → one Opus lead, which implements, tests and commits itself. v0.3.2's single-track route (main writes a one-page brief straight to a worker) is removed: its cost effect was never measured and D1 covers that work.
+- **Lead works alone by default** (v0.3.3, D1): 3 tool calls or fewer, or an implementation of 3 files or fewer in 1–2 modules → the main session does it (v0.3.5, measured 2026-11-30: ×0.38–0.78 of Opus solo over 30 pairs per size); everything else → one lead (Sonnet by default, Opus for branch-heavy specs — a Sonnet lead missed a null-input case in 13/30 hard runs), which implements, tests and commits itself. v0.3.2's single-track route (main writes a one-page brief straight to a worker) is removed: its cost effect was never measured and D1 covers that work.
 - **Delegation only when needed** (v0.3.3, D2/D4, thresholds are an untested estimate): the lead splits only when at least two hold — 3 or more independent tracks, each large / its context likely to pass ~300K tokens / the lead alone would take over ~30 minutes (if the user explicitly asks for speed or parallel work and there are 2+ tracks, it delegates directly) — and records the decision in `delegation.md` (delegated or not, why, context size).
 - **When it delegates** (v0.3.3, C rules from the experiment): six-item briefs (who / what / when / where / why / how, 2,500 characters or less) with the module's spec sentences as a checklist; interfaces of 800 characters or less stating side effects; workers read only their brief and interfaces, ask the lead at most 6 times, run their module tests and report a pass/fail table; the lead re-checks the table and re-runs the tests before the next bundle. Worker tier per module, fixed by the lead: many empty/boundary/undo branches → Opus, ordinary → Sonnet, trivial → Haiku (generalised from a fixed per-module list; in one run the general version cost ~27% more). Workers + helpers: 4 at most.
 - **Batched commands** (lead and workers; replaces the removed one-line rule C8): related commands are chained with `&&` / `;` / `|` in one call and independent tool calls go out in parallel; commands that each need their own decision stay separate. Lint, typecheck and tests run as one command, with extra turns only on failure (C9). Read big output with `tail` / `grep -n`; read ranges, not whole files.
