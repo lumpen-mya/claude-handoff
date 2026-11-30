@@ -32,6 +32,11 @@ Or tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Keep your own 
 
 **Why:** every subagent you start writes its own system prompt, rules and tools to the cache and re-reads the code — a fixed cost each time that ate most of the saving from a cheaper model. And details get lost in the hand-off: the Sonnet *lead* missed a "null for empty input" case 13 times in 30; the same Sonnet working directly never did.
 
+## How we measured
+
+1. **Controlled, crossed runs.** Seven task cells — implementation of 1 / 3 / 5 modules, a 7-turn session, read-only investigation L / M / H — each run **30 times per condition**. Every candidate is paired with an Opus 5.5 solo run of the same rep, and the run order of conditions inside a rep is shuffled, so time-of-day, cache state and rate limits hit both sides alike. Quality is graded by hidden tests (implementation) or an answer key (investigation); cost is tokens × official prices including subagents, with a 1-hour cache everywhere. Statistics are paired: mean difference and geometric-mean cost ratio with bootstrap 95% CIs, sign test, effect size. Screening came first (1 run per cell, ~15 structures; any candidate more expensive than solo even once was dropped), then one-at-a-time rule changes, then the 30-run final.
+2. **Real-project replay, crossed.** One real working day's session (30 requests across a web and a mobile repo, design links, screenshots) replayed request by request in a single conversation, from the same start commits, with and without the plugin **side by side at the same time** on the same model (Opus). Clones carried no refs past the start commit; push, emulator and installs were denied in both arms. Compared: cost, time, tokens, commits, typecheck and tests.
+
 ## What the plugin does (v0.3.5)
 
 1. **The main session works, on your model.** Implementation, investigation and fixes of any size are done directly. The plugin does not pin a model; a Sonnet main session is the cheapest option we measured.
@@ -107,6 +112,10 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 | Opus 메인 + 규칙 전부, 직접 (큰 과제 1회) | 순수 Opus의 ×0.77 | 같음 | 같음 |
 
 서브에이전트를 띄울 때마다 시스템 프롬프트·규칙·도구를 캐시에 새로 쓰고 코드를 다시 읽는 고정 비용이 들어, 싼 모델로 아낀 몫을 대부분 먹었습니다. 넘기는 과정에서 세부도 빠졌습니다. Sonnet *리드*는 "빈 입력이면 null" 조건을 30번 중 13번 놓쳤고, 같은 Sonnet이 직접 할 때는 한 번도 놓치지 않았습니다.
+
+**어떻게 쟀나**
+1. **크기별 30회 교차 실행.** 구현 모듈 1·3·5개, 7턴 긴 세션, 읽기 전용 조사 L·M·H의 7칸을 조건마다 **30회씩** 돌렸습니다. 후보마다 같은 회차의 Opus 5.5 단독 실행과 쌍을 이루고, 한 회차 안의 조건 순서를 무작위로 섞어 시간대·캐시 상태·사용량 제한이 양쪽에 똑같이 걸리게 했습니다. 품질은 숨긴 테스트(구현)와 정답지(조사)로 채점, 비용은 서브에이전트 포함 토큰×공식 단가, 캐시는 모두 1시간. 통계는 쌍 비교(평균 차이·기하평균 비용 비율의 부트스트랩 95% 신뢰구간, 부호 검정, 효과 크기)입니다. 먼저 구조 약 15개를 칸마다 1회씩 걸러(한 번이라도 단독보다 비싸면 탈락), 규칙을 하나씩 조정한 뒤 30회 본실험을 했습니다.
+2. **실제 프로젝트 복기 교차 실행.** 실제 하루 작업 세션(web·모바일 두 레포, 디자인 링크·스크린샷 포함 요청 30개)을 같은 시작 커밋에서 한 대화로 요청마다 재생하고, 같은 모델(Opus)로 플러그인 적용·미적용을 **동시에 나란히** 돌렸습니다. 클론에는 시작 이후 커밋을 남기지 않았고 push·에뮬레이터·설치는 양쪽 다 막았습니다. 비용·시간·토큰·커밋·타입체크·테스트를 비교했습니다.
 
 **동작 (v0.3.5)**
 1. **쓰던 모델의 메인이 직접 일합니다.** 구현·조사·수정은 크기와 상관없이 메인이 합니다. 모델은 고정하지 않으며, 잰 것 중 가장 싼 건 Sonnet 메인입니다.
