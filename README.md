@@ -4,7 +4,7 @@
 
 
 > **v0.3.5 (2026-11-30, measured):** the Sonnet main session now does the work itself. Over 30 paired runs per size (hidden-test graded), Sonnet main direct cost ×0.38–0.63 of Opus solo with equal quality; handing to a lead cost more (Sonnet lead ×0.6–0.8 and lost a null-input edge case 13/30; Opus lead ×1.4–1.5). Opus is used only after the same fix fails twice, on request, or for ambiguous/design-heavy work the user agrees to. Leads need a stated reason (`리드 사유:`), enforced by `scripts/lead-gate.sh`. Sections below describe the earlier lead-first design.
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.3-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.5-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 > In the paper, frequent structured compaction kept Opus accuracy within **−3.7 to +5.6 pp** of baseline while estimated cost fell **2.2–8.8×**; selective reading of long inputs cut estimated cost **6.5–54×**. Those multiples use the paper's estimated optimised (context-length-dependent) price curve; on the flat-price Nominal columns, compaction cost more than baseline in 28 of 44 long-horizon configurations. This skill turns those findings into a daily workflow.
 
