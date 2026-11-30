@@ -3,7 +3,7 @@ name: handoff
 description: Keep sessions cheap. The Sonnet main session does implementation, investigation and fixes itself (measured cheapest with equal quality); it goes up to Opus only after the same fix fails twice, on the user's request, or for an ambiguous/design-heavy request the user agrees to; a lead subagent is used only with a stated reason (parallel, long job, user request, Opus after failure) and then does the whole job itself, returning short summaries plus markdown paths. At a task boundary, compress the work into a structured handoff note and continue in a fresh session. Use when the user says /handoff, "hand this off", "start a fresh session", "compact and continue", "새 세션으로 넘겨", "정리하고 새로 열어", when starting a multi-step task in a project that uses this setup, or when a titled piece of work is finished and the conversation has grown long.
 ---
 
-# handoff — the main session talks, the lead works, notes carry the state
+# handoff — the Sonnet main session works directly, Opus and leads only when needed, notes carry the state
 
 ## Why
 - Every call re-sends the whole conversation of that session. Whatever the session reads or runs stays in it and is paid for again on every later call.
@@ -12,15 +12,16 @@ description: Keep sessions cheap. The Sonnet main session does implementation, i
   - About 80% of that growth was command output, screenshots and lookups; the assistant's own text was ~4%.
   - Output tokens per call were the same everywhere (~600). Cost differences come from input.
   - Subagent first turn (2026-11-12, one session, 28 subagents, n=1 for the allowlisted agent): ~10.8K input tokens with a `tools:` allowlist vs ~55K without; two delegated jobs of 3–4 tool calls cost ~64K new input each.
-- So a handoff alone is not enough. The context stays small only if the work happens somewhere else: in subagents, whose reading never enters the main session.
-- Why one lead working alone is the default (v0.3.3): on one 12-module task (T5, 332 hidden tests, estimated prices, 3 runs each) Sonnet main + Opus lead alone (D) scored 332×3 at $11.7 average; the delegated structure with worker tiers (C6) scored 332×3 at $12.6; Opus solo (A) $13.7; the earlier v0.3.2 structure (Sonnet main / Fable lead / Opus workers, B) $19.1. Splitting never clearly beat working alone at this size; coordination was the main extra cost. One task only — do not generalise far.
+- So a handoff alone is not enough: keep tool results small (narrow reads, big output to a file) and start a fresh session at task boundaries or after an idle hour.
+- **Why the main session works directly (v0.3.5, 2026-11-30)**: 30 paired runs per size against Opus 5.5 solo, graded by hidden tests (implementation of 1/3/5 modules, a 7-turn session, investigation L/M/H), official prices, 1h cache. Sonnet main doing the work itself: cost ×0.38–0.63, time ×0.58–0.78, quality equal (1–7 modules all passed). Handing to a lead added a fixed setup cost every time — Sonnet lead ×0.6–0.8 and it lost a null-input edge case in the hand-off (13/30 on the hardest task, 30/30 when Sonnet did it directly); Opus lead ×1.4–1.5. On one large 7-module request (1 run each): plain Opus $0.98, Opus with these rules working directly $0.75, Sonnet direct $0.41, any lead $0.90–1.39. Details: `docs/experiments/2026-11-30-sonnet-direct.md` in the repo.
+- History — why one lead working alone was the default in v0.3.3: on one 12-module task (T5, 332 hidden tests, estimated prices, 3 runs each) Sonnet main + Opus lead alone (D) scored 332×3 at $11.7 average; the delegated structure with worker tiers (C6) scored 332×3 at $12.6; Opus solo (A) $13.7; the earlier v0.3.2 structure (Sonnet main / Fable lead / Opus workers, B) $19.1. Splitting never clearly beat working alone at this size; coordination was the main extra cost. One task only — do not generalise far.
 - Paper basis for the note format (the boundary rule for compacting is our reading of the paper's Nominal-cost columns, not stated in the paper): Belcak et al., "You don't need long context" (NVIDIA, arXiv 2611.05306). Sources and details: `reference.md` (read only when needed).
 
 ## Roles and models
 | Role | Who | Model | Does |
 |---|---|---|---|
-| Main | the session the user talks to | Sonnet 5.5 (`claude-sonnet-5-5`) | Talks, relays paths, asks questions; does jobs inside the direct-handling threshold; hands everything else to the lead. No large file reads, long commands or big diffs |
-| Lead | `handoff-lead` | Opus 5.5 (`claude-opus-5-5`) by default; Sonnet 5.5 for small module-sized jobs; Fable (optional) only for special work — chosen per task by the main session (rule 2, hypothesis) | Default: does the whole job alone — reads, implements, tests, commits (D1). Only when the delegation conditions hold (D2): splits into modules, writes interfaces, six-item briefs with a fixed worker tier, checks each worker's result and tests |
+| Main | the session the user talks to | Sonnet 5.5 (`claude-sonnet-5-5`) | Talks and does the work itself — implementation, investigation, fixes of any size (rule 1). Goes up to Opus only after two failed fixes, on request, or for an ambiguous/design-heavy request the user agrees to |
+| Lead | `handoff-lead` | Sonnet 5.5 by default; Opus 5.5 after the main session failed; Fable (optional) only for special work | Only with a stated reason (`리드 사유:` — parallel work the user approved, a long job, the user's request, Opus after failure; enforced by `scripts/lead-gate.sh`). Then does the whole job alone by default; splits into worker briefs only when the delegation conditions hold |
 | Worker, Opus tier | `handoff-worker-opus` | Opus 5.5 | Delegated modules with many empty, boundary or undo branches |
 | Worker, Sonnet tier | `handoff-worker` | Sonnet 5.5 | Delegated ordinary modules |
 | Worker, Haiku tier | `handoff-worker-haiku` | Haiku 5.5 (`claude-haiku-5-5`) | Delegated trivial modules (one- or two-line edits) |
@@ -28,7 +29,7 @@ description: Keep sessions cheap. The Sonnet main session does implementation, i
 | Helper | `handoff-helper` | Haiku 5.5 | Chores that need a little thought — summarising/comparing results, checking screenshots, wording swaps inside the range a brief names, simple tidy-ups, finding cause candidates in logs, merging non-overlapping branches. No other edits |
 | Runner | `handoff-runner` | Haiku 5.5 | Fixed commands that repeat — the same verbatim command set run several times or over several targets (more than 3 tool calls in total, or long output sent to a file), checkable by numbers/output; returns the numbers. No judgment, interpretation, summaries or code edits |
 
-- The agents ship with this plugin with their models pinned; when the lead should run on Sonnet or Fable, the main session overrides its model with the Agent tool's `model` parameter (rule 2). Set the main model per project: copy `examples/settings.json` to `<project>/.claude/settings.json`.
+- The agents ship with this plugin with their models pinned; when the lead should run on Opus or Fable, the main session overrides its model with the Agent tool's `model` parameter (rule 2). Set the main model per project: copy `examples/settings.json` to `<project>/.claude/settings.json`.
 - All agents carry a `tools:` allowlist (base Read, Bash, Glob, Grep; lead and workers: + Edit, Write; helper: + Edit; runner and reviewer: base only). No MCP or browser tools. Reason: it cut the fixed first turn of a subagent from ~55K to ~11K input tokens in our logs (n=1 sample, direction only).
 - A project may define its own agents with the same roles (project rules baked in); use those instead when they exist.
 
