@@ -14,11 +14,13 @@ Or tell Claude: *"install the lumpen-mya/claude-handoff plugin"*. Keep your own 
 
 **Real use** — one real 30-request working session replayed in one conversation, same start commit, Opus main both ways:
 
-| | Opus, no plugin | Opus + plugin |
-|---|---|---|
-| Cost | $18.62 | **$14.72 (×0.79)** |
-| Time | 33 min | 29 min |
-| Result | 4+1 commits, tests pass | same features, tests pass |
+| | Opus, no plugin | Opus + plugin, one session | Opus + plugin, fresh session at the 2 task boundaries |
+|---|---|---|---|
+| Cost | $18.62 | $14.72 (×0.79) | **$12.46 (×0.67)** |
+| Time | 33 min | 29 min | 31 min (incl. writing notes) |
+| Result | 4+1 commits, tests pass | same features, tests pass | same features, tests pass |
+
+In-session rules (narrow reads, RTK, short answers, lead gate) saved 21%; handing off to a fresh session at task boundaries saved another 15%, since each new session starts from a short note instead of re-reading the whole history.
 
 **Controlled** — 
 30 paired runs per size against **Opus 5.5 solo** on the same task, graded by hidden tests, official list prices, 1-hour cache everywhere ([full write-up](docs/experiments/2026-11-30-sonnet-direct.md)).
@@ -100,7 +102,7 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 ```
 모델은 쓰던 것을 그대로 씁니다. 필요하면 `examples/settings.json`(캐시 1시간)을 `~/.claude/settings.json`에 넣고, 작업 경계에서 `/handoff`를 입력합니다.
 
-**실사용 재생** (실제 작업 세션의 요청 30개를 같은 시작 커밋에서 한 대화로 재생, 둘 다 Opus 메인): 플러그인 없이 $18.62·33분, 플러그인 적용 $14.72(×0.79)·29분, 결과 기능·테스트 통과 같음.
+**실사용 재생** (실제 작업 세션의 요청 30개를 같은 시작 커밋에서 한 대화로 재생, 둘 다 Opus 메인): 플러그인 없이 $18.62·33분, 플러그인 적용(한 세션) $14.72(×0.79)·29분, 플러그인 적용 + 작업 경계 2곳에서 인수인계 노트로 새 세션 $12.46(×0.67)·31분. 결과 기능·테스트 통과는 셋 다 같음. 세션 안 규칙으로 21%, 경계에서 세션을 나눠 15% 더 줄었습니다.
 
 **실측 결과** (같은 과제를 Opus 5.5 단독과 크기별 30쌍 비교, 숨긴 테스트 채점, 공식 단가, 캐시 1시간, [상세](docs/experiments/2026-11-30-sonnet-direct.md))
 

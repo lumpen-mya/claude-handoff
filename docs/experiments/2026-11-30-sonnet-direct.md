@@ -59,5 +59,6 @@ One real working session (30 user requests, web + mobile repos, Zeplin design li
 |---|---|---|---|---|---|---|
 | Opus, no rules (no global rules, no RTK, no skill) | $18.62 | 33 min | 292 | 62.4M | 158K | 4 web + 1 mobile commits, typecheck ok, 1136/1136 tests |
 | Opus + all rules | **$14.72 (×0.79)** | 29 min | 246 | 46.5M | 143K | same features, typecheck ok, 1138/1138 tests |
+| Opus + all rules, fresh session after the 2 task boundaries (handoff note) | **$12.46 (×0.67)** | 31 min | 251 (3 sessions) | 31.0M | 150K | same features, typecheck ok, 1135/1135 tests |
 
-Takeaway: the rules help on whatever model the user picks, so v0.3.5 no longer pins the main model. One replay; no idle gaps between requests (the idle-hour rule is not reflected); emulator/screen-check requests could not run in either arm.
+Takeaway: the in-session rules saved 21% and handing off at task boundaries another 15%; the rules help on whatever model the user picks, so v0.3.5 no longer pins the main model. One replay; no idle gaps between requests (the idle-hour rule is not reflected); emulator/screen-check requests could not run in either arm.
