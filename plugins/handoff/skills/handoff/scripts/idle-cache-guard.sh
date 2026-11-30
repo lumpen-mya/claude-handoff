@@ -10,6 +10,13 @@ read -r idle tok ts < <(python3 -I "$(dirname "$0")/session_cache_state.py" "$tp
 [ -n "$idle" ] || exit 0
 min=${IDLE_GUARD_MIN:-60}; lim=${IDLE_GUARD_TOKENS:-100000}
 [ "$idle" -ge $((min * 60)) ] && [ "$tok" -ge "$lim" ] || exit 0
+# 기다리는 작업이 있으면 막지 않는다(새 세션으로 넘기면 결과를 이어받을 수 없음):
+# 1) 이 세션의 백그라운드 작업(run_in_background)이 아직 실행 중 — 출력 파일을 연 프로세스가 있음
+ls -l /proc/[0-9]*/fd 2>/dev/null | grep -q "/$sid/tasks/" && exit 0
+# 2) 예약·분리 실행을 걸어 둔 경우 — ~/.claude/idle-guard-hold/<session_id> 또는 all 에 만료 epoch 초
+for h in "$HOME/.claude/idle-guard-hold/$sid" "$HOME/.claude/idle-guard-hold/all"; do
+  [ -f "$h" ] && [ "$(date +%s)" -lt "$(cat "$h" 2>/dev/null || echo 0)" ] && exit 0
+done
 mark="${TMPDIR:-/tmp}/claude-idle-guard-$sid"
 [ "$(cat "$mark" 2>/dev/null)" = "$ts" ] && exit 0
 printf '%s' "$ts" >"$mark"
