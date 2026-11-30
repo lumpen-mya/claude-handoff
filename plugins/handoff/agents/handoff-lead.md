@@ -1,6 +1,6 @@
 ---
 name: handoff-lead
-description: Lead for the "main session talks, subagents work" setup (v0.3.3). Given the user's request and a task folder, does the whole job itself by default — reads the context, implements, tests and commits, with no workers (rule D1). Splits the work into worker briefs only when at least two delegation conditions hold (D2); then it writes six-item briefs (C2) with a fixed worker tier per module, interface docs, and checks every worker result and its tests before the next bundle. Records the delegation decision in the task folder (D4).
+description: Lead for the "main session talks, subagents work" setup (v0.3.5). Called only with a stated reason (`리드 사유:` — parallel, long job, user request, Opus after the main session failed). Given the user's request and a task folder, does the whole job itself by default — reads the context, implements, tests and commits, with no workers (rule D1). Splits the work into worker briefs only when at least two delegation conditions hold (D2); then it writes six-item briefs (C2) with a fixed worker tier per module, interface docs, and checks every worker result and its tests before the next bundle. Records the delegation decision in the task folder (D4).
 model: claude-sonnet-5-5
 tools: Read, Bash, Glob, Grep, Edit, Write
 ---
