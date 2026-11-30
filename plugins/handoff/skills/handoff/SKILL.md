@@ -96,6 +96,12 @@ Large results (logs, diffs, canvases, earlier notes): never paste or read them w
 ## Handoff note (at a task boundary)
 Only at a boundary — compacting mid-task breaks prompt caching and can raise real cost.
 
+Session rules (2026-11-30; cache TTL is 1 hour):
+- One task runs in one session from start to end. At a task boundary with a large context, write the note and continue in a fresh session.
+- **Idle over 1 hour → fresh session.** The cache has expired, so continuing re-writes the whole context at the 1h write price (about 40x a cache read; 100k tokens ≈ $0.80 on Opus vs $0.02). `/compact` also reads the whole context once, so it does not avoid this. Keep the note current before stepping away, while the cache is still warm. `scripts/idle-cache-guard.sh` (register as a UserPromptSubmit hook: `bash <this skill folder>/scripts/idle-cache-guard.sh`) blocks the first prompt once (60 min idle and 100k+ tokens; resend to pass), and a status line can show context size and minutes of cache left (`scripts/session_cache_state.py <transcript>` prints idle seconds, context tokens, last reply time).
+- Do not change model, tools, MCP connectors, settings or CLAUDE.md mid-session — the cache prefix breaks and everything is written again.
+- Output and tool results are re-read as input on every later turn: shrinking tool results (narrow reads, big output to a file, RTK) comes first, short answers second.
+
 1. Write the note in the format below. It is a brief for whoever continues, not a retrospective.
    - Location: `handoff.md` in the task folder, or `~/.claude/handoffs/YYYY-MM-DD-<slug>.md` when there is no task folder.
    - **Never overwrite or delete an existing note.** If it exists, append `## Addendum — HH:MM`. Record changed facts as "Correction:" and leave the original text.
