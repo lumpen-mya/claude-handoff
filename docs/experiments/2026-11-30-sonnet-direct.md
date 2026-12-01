@@ -62,3 +62,18 @@ One real working session (30 user requests, web + mobile repos, Zeplin design li
 | Opus + all rules, fresh session after the 2 task boundaries (handoff note) | **$12.46 (×0.67)** | 31 min | 251 (3 sessions) | 31.0M | 150K | same features, typecheck ok, 1135/1135 tests |
 
 Takeaway: the in-session rules saved 21% and handing off at task boundaries another 15%; the rules help on whatever model the user picks, so v0.3.5 no longer pins the main model. One replay; no idle gaps between requests (the idle-hour rule is not reflected); emulator/screen-check requests could not run in either arm.
+
+## Real-use replay, 15 runs (2026-12-01)
+Same replay as above, all three arms run side by side per rep (rep 1 = the first run). Stopped after 18 reps at the user's request; reps 16–18 dropped (no-plugin arm lost its login).
+
+| Arm | Mean cost | Mean time | Quality |
+|---|---|---|---|
+| No plugin | $18.90 | 35.3 min | 15/15 |
+| Plugin, one session | $15.90 | 30.5 min | 15/15 |
+| Plugin + fresh session at each boundary | $13.85 | 34.2 min | 15/15 |
+
+| Paired ratio | Cost (95% CI) | Cheaper reps | Sign p |
+|---|---|---|---|
+| one session / none | ×0.84 (0.73–0.96) | 10/15 | 0.30 |
+| boundary / none | ×0.74 (0.63–0.86) | 13/15 | 0.007 |
+| boundary / one session | ×0.88 (0.75–1.01) | 9/15 | 0.61 |
