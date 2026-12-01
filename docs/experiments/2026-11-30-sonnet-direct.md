@@ -77,3 +77,14 @@ Same replay as above, all three arms run side by side per rep (rep 1 = the first
 | one session / none | ×0.84 (0.73–0.96) | 10/15 | 0.30 |
 | boundary / none | ×0.74 (0.63–0.86) | 13/15 | 0.007 |
 | boundary / one session | ×0.88 (0.75–1.01) | 9/15 | 0.61 |
+
+### Completion audit (2026-12-01)
+Checking each run's final patch for the six requested features showed one request (remove a feature switch across the web and mobile repos) was skipped in some runs — the model asked a scoping question instead of implementing, and the replay moved on. Typecheck/tests did not catch this.
+
+| Arm | All work done | Skipped in reps | Mean cost (completed) |
+|---|---|---|---|
+| No plugin | 13/15 | 5, 13 | $19.85 |
+| Plugin, one session | 11/15 | 6, 7, 9, 13 | $17.12 |
+| Plugin + fresh session at each boundary | 15/15 | – | $13.85 |
+
+Paired on completed runs only: boundary / none ×0.68 (0.59–0.78, 13/13); one session / none ×0.84 (0.71–0.98, 6/10); boundary / one session ×0.78 (0.67–0.90, 9/11). These replace the ratios in the table above.
