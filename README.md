@@ -27,7 +27,7 @@ Runs that skipped a request (they asked a scoping question instead of implementi
 | Sonnet main → Sonnet lead | ×0.60–0.80 | lost an edge case (17/30 on the hardest) |
 | Sonnet main → Opus lead | ×1.38–1.52 | equal |
 
-**Scope of these tests:** Claude Code only, front-end work only — one TypeScript web (Vue) and React Native codebase, Opus and Sonnet. Back-end, data work and other languages were not measured; expect the direction to hold and the size to vary.
+Tested in Claude Code on front-end work only.
 
 ## Rules
 1. The main session does the work itself, on your model. A smaller model goes up to a bigger one only after the same fix fails twice or on request.
@@ -64,7 +64,7 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 **통제 실험** (작업 크기 7가지 × 30쌍, Opus 5.5 단독 대비, 숨긴 테스트 채점): Sonnet 메인 직접 ×0.38~0.63·품질 같음, Sonnet 메인→Sonnet 리드 ×0.60~0.80·경계 조건 누락, Sonnet 메인→Opus 리드 ×1.38~1.52.
 
-**테스트 범위:** Claude Code에서 프론트엔드 작업만 쟀습니다. TypeScript 웹(Vue)과 React Native 코드베이스 하나, 모델은 Opus·Sonnet입니다. 백엔드·데이터 작업·다른 언어는 재지 않았고, 방향은 같되 절감 폭은 달라질 수 있습니다.
+Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 
 **규칙**
 1. 메인이 쓰던 모델로 직접 일합니다. 작은 모델은 같은 수정이 2번 실패하거나 요청이 있을 때만 큰 모델로 올립니다.
