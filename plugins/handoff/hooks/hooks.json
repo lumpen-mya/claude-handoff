@@ -9,6 +9,15 @@
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/lead-gate.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/compact-hook.sh\""
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

@@ -2,7 +2,7 @@
 
 **Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, and a handoff note to a fresh session at every task boundary.
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.5-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.6-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install handoff@claude-handoff
@@ -34,7 +34,7 @@ Tested in Claude Code on front-end work only.
 2. A subagent lead only with a reason (`리드 사유:` — parallel, long job, user request, bigger model after failure); enforced by a hook.
 3. At every task boundary (work committed, or moving on), write a handoff note and continue in a fresh session.
 4. Idle over an hour → fresh session (the cache has expired); a hook warns once.
-5. Keep tool results small: read ranges, send long output to a file, keep an output-compressing hook such as RTK.
+5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; `bypassPermissions` mode only, measured −71% on one project).
 
 ## Papers referenced
 - Belcak et al., "You don't need long context" (NVIDIA) — [arXiv:2611.05306](https://arxiv.org/abs/2611.05306)
@@ -71,7 +71,7 @@ Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 2. 리드는 사유가 있을 때만(`리드 사유:`), 훅이 강제합니다.
 3. 작업 경계마다(커밋했거나 다른 작업으로 넘어갈 때) 인수인계 노트를 쓰고 새 세션으로 넘어갑니다.
 4. 1시간 넘게 쉬면 새 세션(캐시 만료). 훅이 한 번 알립니다.
-5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로, RTK 같은 출력 압축 훅 유지.
+5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. `bypassPermissions` 모드에서만, 한 프로젝트 실측 −71%).
 
 참고 논문은 위 "Papers referenced"와 같습니다.
 
