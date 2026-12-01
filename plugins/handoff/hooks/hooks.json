@@ -9,15 +9,6 @@
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/lead-gate.sh\""
           }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/compact-hook.sh\""
-          }
-        ]
       }
     ],
     "UserPromptSubmit": [
@@ -26,6 +17,17 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/idle-cache-guard.sh\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/compact.py\" --post"
           }
         ]
       }
