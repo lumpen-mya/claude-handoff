@@ -1,6 +1,6 @@
 {
   "name": "handoff",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Keep the main Claude Code session small: it only talks, one Opus lead subagent does the job alone by default and splits it into tiered worker briefs (Opus/Sonnet/Haiku) only when delegation conditions hold, and structured handoff notes carry the state across sessions.",
   "author": {
     "name": "lumpen-mya"

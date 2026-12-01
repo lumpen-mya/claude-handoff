@@ -48,6 +48,11 @@ description: Keep sessions cheap on whatever model the user picked. The main ses
 6. **One task = one title.** Name the task in one line. A request outside it becomes a new task folder (and, when the conversation is long, a new session).
 7. Subagents cannot start subagents: when the lead delegates, the main session starts each worker named in the lead's briefs, in the briefs' order (C2 "언제"), and carries messages between the lead and the workers by SendMessage (worker questions under C6, the lead's answers and re-briefs under C14/C16). It does not read briefs, interfaces, sources or logs itself.
 8. **Connectors are off by default (토큰 절감).** claude.ai connectors (Notion, Slack, Docs, Data, Meetings, …) stay off. When a request needs one, the session turns it on with `set_session_connector_enabled` (tools are usable from the next turn), uses it, and turns it off again when the job — or the repeated job — is done. The main session does connector work itself (subagents do not inherit this). Non-connector servers (dec, easel, scheduled-tasks) are not covered.
+9. **Run light by default (v0.3.8).**
+   - **Fast mode off, effort medium.** Fast mode stays off unless the user asks for it or says it is urgent (it burns credits). Reasoning effort defaults to medium; raise it only for hard design or debugging and set it back afterwards. Do not pass `effort` to subagents unless told to. Change these at a task boundary, never mid-session (the cache breaks).
+   - **Hand off by context size, not only by boundary.** When the context passes about 60% of the window (or about 150K tokens) at a task boundary, or the user's next request is a new task, write the note and move to a fresh session instead of letting auto-compaction run. Mid-task, finish the task first; compacting mid-task is the last resort.
+   - **Tool and skill diet.** At the start of a task, if the tool/skill listing is long, name the ones the task will not need (duplicate browsers, unused MCP servers, rarely used skills) in one line and suggest turning them off at the next session start. Never change them mid-session. Connectors stay off by default (rule 8).
+   - **Short standing instructions.** Global `CLAUDE.md` (and `AGENTS.md`) hold only rules that apply to every session, kept short; this skill and the SessionStart hook carry the details. Move long procedures, measurements and history out of `CLAUDE.md` into the skill or a reference file. Propose the trim; edit only with the user's OK (add or correct only otherwise).
 
 ## Workflow
 1. **Open a task folder**: `~/.claude/handoffs/tasks/YYYY-MM-DD-<slug>/`. Everything below is written there.
@@ -108,6 +113,7 @@ Session rules (2026-11-30; cache TTL is 1 hour):
   - Saving so far: `python3 <this skill folder>/scripts/compact.py --stats` (like `rtk gain`). First measurement on one real project (git log --stat, ls -R, lint, verify): 30,160 → 8,653 chars (−71%).
 
 1. Write the note in the format below. It is a brief for whoever continues, not a retrospective.
+   - **Keep it small: at most about 40 lines (one screen).** Facts, changes with commit hashes, verification state and the next action only; point to paths/lines instead of pasting content; no narrative. A fresh session reads this note first, so every extra line is paid for again on every turn.
    - Location: `handoff.md` in the task folder, or `~/.claude/handoffs/YYYY-MM-DD-<slug>.md` when there is no task folder.
    - **Never overwrite or delete an existing note.** If it exists, append `## Addendum — HH:MM`. Record changed facts as "Correction:" and leave the original text.
    - Same rule for other markdown you update (CLAUDE.md, specs, memory): add or correct only; delete or rewrite only after the user confirms.
