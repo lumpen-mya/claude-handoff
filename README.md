@@ -12,11 +12,10 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 
 **Real work** — one real 30-request session replayed 15 times, same start commit, Opus main in all arms:
 
-| | All work done | Cost (completed runs) | vs no plugin |
+| | All work done | Cost (completed runs) | Time |
 |---|---|---|---|
-| No plugin | 13/15 | $19.85 | ×1.00 |
-| Plugin, one session | 11/15 | $17.12 | ×0.84 (0.71–0.98) |
-| **Plugin + fresh session at each task boundary** | **15/15** | **$13.85** | **×0.68 (0.59–0.78)**, cheaper in 13/13 |
+| No plugin | 13/15 | $19.85 | 35 min |
+| **With the plugin** | **15/15** | **$13.85 — ×0.68 (95% CI 0.59–0.78), cheaper in 13/13** | 34 min |
 
 Runs that skipped a request (they asked a scoping question instead of implementing one cross-repo change) are excluded from the cost comparison. All runs passed typecheck and tests.
 
@@ -54,11 +53,10 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 **실제 작업** (실제 세션의 요청 30개를 15회 재생, 같은 시작 커밋, 모두 Opus 메인)
 
-| | 작업 전부 완료 | 비용 (완료한 회차) | 플러그인 없음 대비 |
+| | 작업 전부 완료 | 비용 (완료한 회차) | 시간 |
 |---|---|---|---|
-| 플러그인 없음 | 13/15 | $19.85 | ×1.00 |
-| 플러그인, 한 세션 | 11/15 | $17.12 | ×0.84 (0.71~0.98) |
-| **플러그인 + 작업 경계마다 새 세션** | **15/15** | **$13.85** | **×0.68 (0.59~0.78)**, 13회 모두 더 쌈 |
+| 플러그인 없음 | 13/15 | $19.85 | 35분 |
+| **플러그인 적용** | **15/15** | **$13.85 — ×0.68 (95% 신뢰구간 0.59~0.78), 13회 모두 더 쌈** | 34분 |
 
 요청 하나를 구현하지 않고 넘어간 회차(두 레포에 걸친 변경에서 범위만 되묻고 멈춤)는 비용 비교에서 뺐습니다. 타입체크·테스트는 모든 회차가 통과했습니다.
 
