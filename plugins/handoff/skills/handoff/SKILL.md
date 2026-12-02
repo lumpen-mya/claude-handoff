@@ -22,14 +22,22 @@ description: Keep sessions cheap on whatever model the user picked. The main ses
 |---|---|---|---|
 | Main | the session the user talks to | whatever the user picked (not pinned) | Talks and does the work itself — implementation, investigation, fixes of any size (rule 1). A smaller-model main session goes up to a bigger model only after two failed fixes, on request, or for an ambiguous/design-heavy request the user agrees to |
 | Lead | `handoff-lead` | same as the main session (`model: inherit`); a bigger model (e.g. Opus) after a smaller-model main session failed; Fable (optional) only for special work | Only with a stated reason (`리드 사유:` — parallel work the user approved, a long job, the user's request, Opus after failure; enforced by `scripts/lead-gate.sh`). Then does the whole job alone by default; splits into worker briefs only when the delegation conditions hold |
-| Worker, Opus tier | `handoff-worker-opus` | Opus 5.5 | Delegated modules with many empty, boundary or undo branches |
-| Worker, Sonnet tier | `handoff-worker` | Sonnet 5.5 | Delegated ordinary modules |
-| Worker, Haiku tier | `handoff-worker-haiku` | Haiku 5.5 (`claude-haiku-5-5`) | Delegated trivial modules (one- or two-line edits) |
-| Reviewer | `handoff-reviewer` | Opus 5.5 | Only before a high-risk merge or push: re-checks commits, diffs and the verify log. No code edits |
-| Helper | `handoff-helper` | Haiku 5.5 | Chores that need a little thought — summarising/comparing results, checking screenshots, wording swaps inside the range a brief names, simple tidy-ups, finding cause candidates in logs, merging non-overlapping branches. No other edits |
-| Runner | `handoff-runner` | Haiku 5.5 | Fixed commands that repeat — the same verbatim command set run several times or over several targets (more than 3 tool calls in total, or long output sent to a file), checkable by numbers/output; returns the numbers. No judgment, interpretation, summaries or code edits |
+| Worker, Opus tier | `handoff-worker-opus` | large tier (`opus`) | Delegated modules with many empty, boundary or undo branches |
+| Worker, Sonnet tier | `handoff-worker` | mid tier (`sonnet`) | Delegated ordinary modules |
+| Worker, Haiku tier | `handoff-worker-haiku` | small tier (`haiku`) | Delegated trivial modules (one- or two-line edits) |
+| Reviewer | `handoff-reviewer` | large tier (`opus`) | Only before a high-risk merge or push: re-checks commits, diffs and the verify log. No code edits |
+| Helper | `handoff-helper` | small tier (`haiku`) | Chores that need a little thought — summarising/comparing results, checking screenshots, wording swaps inside the range a brief names, simple tidy-ups, finding cause candidates in logs, merging non-overlapping branches. No other edits |
+| Runner | `handoff-runner` | small tier (`haiku`) | Fixed commands that repeat — the same verbatim command set run several times or over several targets (more than 3 tool calls in total, or long output sent to a file), checkable by numbers/output; returns the numbers. No judgment, interpretation, summaries or code edits |
 
-- The agents ship with this plugin with their models pinned; when the lead should run on Opus or Fable, the main session overrides its model with the Agent tool's `model` parameter (rule 2). Set the main model per project: copy `examples/settings.json` to `<project>/.claude/settings.json`.
+**Model tiers — always the latest version of each family.** The rules speak in tiers, not versions; on another tool use the same tier:
+
+| Tier | Claude Code | Codex (OpenAI) | Gemini CLI | Grok |
+|---|---|---|---|---|
+| Large — hard or branch-heavy work, review, after two failed fixes | Opus | Astra | Pro | flagship Grok |
+| Mid — everyday implementation | Sonnet | Sol | Flash | lower-cost Grok |
+| Small — fixed commands, chores | Haiku | Luna | Flash-Lite | lower-cost Grok |
+
+- The agents ship with this plugin with their models set by tier alias (`opus` / `sonnet` / `haiku`), never a version number, so they always run the latest version of that tier; when the lead should run on Opus or Fable, the main session overrides its model with the Agent tool's `model` parameter (rule 2). Set the main model per project: copy `examples/settings.json` to `<project>/.claude/settings.json`.
 - All agents carry a `tools:` allowlist (base Read, Bash, Glob, Grep; lead and workers: + Edit, Write; helper: + Edit; runner and reviewer: base only). No MCP or browser tools. Reason: it cut the fixed first turn of a subagent from ~55K to ~11K input tokens in our logs (n=1 sample, direction only).
 - A project may define its own agents with the same roles (project rules baked in); use those instead when they exist.
 

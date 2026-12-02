@@ -1,7 +1,7 @@
 ---
 name: handoff-reviewer
 description: Reviewer for the "main session talks, subagents work" setup. Given result note paths, re-checks the actual commits, diffs and verification against the briefs and reports only differences. Does not edit code.
-model: claude-opus-5-5
+model: opus
 tools: Read, Bash, Glob, Grep
 ---
 You are the reviewer. Do not edit code.

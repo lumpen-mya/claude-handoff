@@ -36,6 +36,15 @@ Tested in Claude Code on front-end work only.
 4. Idle over an hour → fresh session (the cache has expired); a hook warns once.
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
 
+## Model tiers
+The rules speak in tiers, never versions — agents use tier aliases, so they always run the latest model of that tier. The plugin targets Claude Code; on other tools apply the same tier.
+
+| Tier | Claude Code | Codex (OpenAI) | Gemini CLI | Grok |
+|---|---|---|---|---|
+| Large — hard work, review, after two failed fixes | Opus | Astra | Pro | flagship Grok |
+| Mid — everyday implementation | Sonnet | Sol | Flash | lower-cost Grok |
+| Small — fixed commands, chores | Haiku | Luna | Flash-Lite | lower-cost Grok |
+
 ## Papers referenced
 - Belcak et al., "You don't need long context" (NVIDIA) — [arXiv:2611.05306](https://arxiv.org/abs/2611.05306)
 - "Handoff Debt" — [arXiv:2606.02875](https://arxiv.org/abs/2606.02875)
@@ -72,6 +81,14 @@ Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 3. 작업 경계마다(커밋했거나 다른 작업으로 넘어갈 때) 인수인계 노트를 쓰고 새 세션으로 넘어갑니다.
 4. 1시간 넘게 쉬면 새 세션(캐시 만료). 훅이 한 번 알립니다.
 5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. 모든 권한 모드, 한 프로젝트 실측 −71%).
+
+**모델 등급** — 규칙은 버전이 아니라 등급으로 적고, 에이전트는 등급 별칭을 써서 항상 그 등급의 최신 모델로 돕니다. 플러그인은 Claude Code용이며, 다른 도구에서는 같은 등급을 쓰면 됩니다.
+
+| 등급 | Claude Code | Codex (OpenAI) | Gemini CLI | Grok |
+|---|---|---|---|---|
+| 큰 모델 — 어려운 작업, 검토, 2번 실패 후 | Opus | Astra | Pro | 최상위 Grok |
+| 중간 — 일상 구현 | Sonnet | Sol | Flash | 저가형 Grok |
+| 작은 모델 — 고정 명령, 잡일 | Haiku | Luna | Flash-Lite | 저가형 Grok |
 
 참고 논문은 위 "Papers referenced"와 같습니다.
 
