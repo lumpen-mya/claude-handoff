@@ -36,6 +36,8 @@ Tested in Claude Code on front-end work only.
 4. Idle over an hour → fresh session (the cache has expired); a hook warns once.
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
 
+Codex: the rules and note format can be copied; agents and hooks are Claude Code only — see [codex/](codex/README.md).
+
 ## Model tiers
 The rules speak in tiers, never versions — agents use tier aliases, so they always run the latest model of that tier. The plugin targets Claude Code; on other tools apply the same tier.
 
