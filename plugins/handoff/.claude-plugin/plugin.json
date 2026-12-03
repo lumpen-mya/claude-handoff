@@ -1,7 +1,7 @@
 {
   "name": "handoff",
   "version": "0.3.8",
-  "description": "Keep the main Claude Code session small: it only talks, one Opus lead subagent does the job alone by default and splits it into tiered worker briefs (Opus/Sonnet/Haiku) only when delegation conditions hold, and structured handoff notes carry the state across sessions.",
+  "description": "Keep Claude Code sessions cheap on any model: the main session does the work itself, a lead subagent is used only with a stated reason (parallel, long job, user request, bigger model after failure), and structured handoff notes carry the state into a fresh session at each task boundary. Includes output folding and context-size/idle-cache guard hooks.",
   "author": {
     "name": "lumpen-mya"
   },

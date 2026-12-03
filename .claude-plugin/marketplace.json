@@ -10,7 +10,7 @@
     {
       "name": "handoff",
       "source": "./plugins/handoff",
-      "description": "Main session for conversation only; one Opus lead works alone by default and delegates to tiered workers only when needed (v0.3.3); reviewer/helper/runner subagents with pinned models; structured handoff notes at task boundaries."
+      "description": "Keep Claude Code sessions cheap on any model: the main session does the work itself, a lead subagent is used only with a stated reason (parallel, long job, user request, bigger model after failure), and structured handoff notes carry the state into a fresh session at each task boundary. Includes output folding and context-size/idle-cache guard hooks."
     }
   ]
 }
