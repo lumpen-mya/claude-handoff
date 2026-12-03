@@ -12,13 +12,13 @@ Codex reads the same `SKILL.md` skill format, so the rules and the handoff-note 
 - Text in `SKILL.md` about the lead, workers and hooks does not apply; the main-session rules and the handoff note do.
 
 ## Install
-Copy the skill folder into your repo's `.agents/skills/`:
+Type this in the Codex prompt (not in a shell), then check with `/skills`; restart Codex if it does not appear:
 
-```bash
-mkdir -p .agents/skills && cp -r plugins/handoff/skills/handoff .agents/skills/
+```
+$skill-installer install https://github.com/lumpen-mya/claude-handoff/tree/main/plugins/handoff/skills/handoff
 ```
 
-Other skill locations and `$skill-installer`: [Codex skills docs](https://developers.openai.com/codex/skills).
+Based on the [Codex skills docs](https://developers.openai.com/codex/skills); not tested by the author.
 
 ## Measurements
 All savings figures in the main README (×0.68 etc.) were measured on Claude Code only. They are not measured on Codex.
@@ -31,5 +31,5 @@ Codex도 같은 `SKILL.md` 형식을 읽어서 규칙과 handoff 노트 방식�
 
 - **되는 것**: `plugins/handoff/skills/handoff/` (`SKILL.md`, `reference.md`) — 규칙과 노트 형식
 - **안 되는 것**: 플러그인 설치, `agents/*.md` 서브에이전트(Codex는 TOML 형식이라 다시 작성 필요), 훅 4개(Claude Code 훅 형식), `SKILL.md` 안의 리드·워커·훅 관련 문장
-- **설치**: 위 `cp` 명령으로 레포의 `.agents/skills/`에 복사
+- **설치**: Codex 프롬프트에서 위 `$skill-installer` 명령 입력 (`/skills`로 확인, 안 보이면 재시작)
 - **수치**: 메인 README의 절감 수치(×0.68 등)는 Claude Code에서만 쟀고 Codex에서는 재지 않았습니다.
