@@ -1,0 +1,19 @@
+{
+  "name": "save-my-tokens",
+  "version": "0.4.0",
+  "description": "Save Claude Code tokens and cost: the main session works directly, keeps tool results small, and writes structured handoff notes that carry state into fresh sessions. Optional lead/worker subagents only with a stated reason, with hooks enforcing subagent scope, output format and turn caps.",
+  "author": {
+    "name": "lumpen-mya"
+  },
+  "license": "MIT",
+  "keywords": [
+    "compaction",
+    "context",
+    "handoff",
+    "orchestration",
+    "save-my-tokens",
+    "sessions",
+    "subagents",
+    "tokens"
+  ]
+}

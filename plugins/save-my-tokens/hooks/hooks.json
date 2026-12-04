@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/lead-gate.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/lead-gate.sh\""
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/scope-guard.py\""
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/scope-guard.py\""
           }
         ]
       }
@@ -25,11 +25,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/idle-cache-guard.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/idle-cache-guard.sh\""
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/context-size-guard.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/context-size-guard.sh\""
           }
         ]
       }
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/compact.py\" --post"
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/compact.py\" --post"
           }
         ]
       }
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/format-guard.py\""
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/format-guard.py\""
           }
         ]
       }

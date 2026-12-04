@@ -1,11 +1,13 @@
-# claude-handoff
+# save-my-tokens
+
+> Formerly the `handoff` plugin. The repo keeps its name (`claude-handoff`) so existing links still work.
 
 **Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, and a handoff note to a fresh session at every task boundary.
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.9-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.4.0-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
-claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install handoff@claude-handoff
+claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff
 ```
 
 ## Results

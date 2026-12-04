@@ -8,9 +8,9 @@
   },
   "plugins": [
     {
-      "name": "handoff",
-      "source": "./plugins/handoff",
-      "description": "Keep Claude Code sessions cheap: the main session works directly, a lead subagent only with a stated reason (optional Opus-lead/Sonnet-worker and horizontal-collaboration modes), enforcement hooks for subagent read/write scope, output format and turn caps, and structured handoff notes that carry state into fresh sessions."
+      "name": "save-my-tokens",
+      "source": "./plugins/save-my-tokens",
+      "description": "Save Claude Code tokens and cost: the main session works directly, keeps tool results small, and writes structured handoff notes that carry state into fresh sessions. Optional lead/worker subagents only with a stated reason, with hooks enforcing subagent scope, output format and turn caps."
     }
   ]
 }
