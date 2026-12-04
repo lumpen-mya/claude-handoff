@@ -20,6 +20,15 @@ One-line basis: every call re-sends the whole session and ~80% of its growth is 
    - At the start of a task, if the tool/skill list is long, name what the task won't need and suggest turning it off next session. Never change them mid-session.
    - Keep global `CLAUDE.md` short; long procedures and history go to the skill or reference. Propose trims; edit only with the user's OK.
 
+## Where a task runs: here, a subagent, or its own session
+Decide when a request arrives, and again when work you notice comes up.
+- **Here:** quick things (a question, a read, one edit, a few tool calls), and the one follow-up that acts on what this session just found (the fix for what you diagnosed, a tweak to what you just built) while nothing else is in flight here — a new session would have to find it all again.
+- **A subagent:** a piece of the current task whose result you need in this turn (wide search, reading many files, running checks or a review). It reports back here; it is not a session.
+- **Its own session:** a task of its own — it ends in something of its own (a commit, branch or PR, a change in another repository), a short brief is enough to start it, and the user may want to open, steer or review it apart from this work. Several such tasks run in parallel only when no two touch the same files; say in each brief what it must not touch.
+- **Who decides:** a task the user named → ask once, "new session or here?", and follow the answer. Work you noticed yourself → propose it, start nothing until the user says so. "Run it separately / in the background" → start it without asking.
+- **How:** in the Claude desktop app, start it with the app's session tool and give a brief that stands alone (task, files, what done looks like, constraints, what not to touch); you get a note when it ends — check its result before saying it is done. Elsewhere (terminal `claude`, other agents), write the handoff note below and tell the user in one line to start a fresh session with it.
+- A new, unrelated request while you are mid-task → hand the current task off (note or session), then answer it. A small correction → just adjust.
+
 ## Handoff note (at a task boundary)
 Only at a boundary — compacting mid-task breaks prompt caching and can raise real cost.
 - **One task per session; hand off at every boundary** (work committed, or the user moves on), regardless of context size. Replay of a real 30-request session (15 paired runs, counting runs that finished every request): no plugin $19.85, plugin in one session $17.12 (×0.84), plugin + fresh session per boundary **$13.85 (×0.68)**.
