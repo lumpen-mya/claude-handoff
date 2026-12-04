@@ -26,12 +26,20 @@ Decide when a request arrives, and again when work you notice comes up.
 - **A subagent:** a piece of the current task whose result you need in this turn (wide search, reading many files, running checks or a review). It reports back here; it is not a session.
 - **Its own session:** a task of its own — it ends in something of its own (a commit, branch or PR, a change in another repository), a short brief is enough to start it, and the user may want to open, steer or review it apart from this work. Several such tasks run in parallel only when no two touch the same files; say in each brief what it must not touch.
 - **Who decides:** a task the user named → ask once, "new session or here?", and follow the answer. Work you noticed yourself → propose it, start nothing until the user says so. "Run it separately / in the background" → start it without asking.
-- **How:** in the Claude desktop app, start it with the app's session tool; elsewhere (terminal `claude`, other agents), write the handoff note below and tell the user in one line to start a fresh session with it.
-- **The brief carries everything.** A new session shares no conversation with this one — only the disk, the global `CLAUDE.md`, memory and this plugin's start hook (so these rules come along by themselves). Write the brief for someone who saw nothing here:
-  - the task in the user's words, the files or area, and what done looks like (how to verify, commit or not, push/deploy only after asking);
-  - decisions and constraints from this conversation (choices the user made, conventions, what was already tried), not "based on the findings";
-  - what it must not touch (files another session is editing, someone's uncommitted work), and which memory/notes to read first;
-  - how to report: **result first** — what changed (commit hashes), what was verified, what was not, what needs the user — because the parent may see only the first few hundred characters of its last report.
+- **Always a fresh session — no shared context.** That is the point: a clean, small context for the new task. In the desktop app start it with `context: "fresh"`, never `"fork"` (a fork copies this whole conversation and costs as much as staying here). Elsewhere (terminal `claude`, other agents), save the brief below as `handoff.md` in the task folder and tell the user in one line to start a fresh session with "read `<path>` and continue".
+- **The brief carries everything.** The new session sees nothing of this conversation — only the disk, the global `CLAUDE.md`, memory and this plugin's start hook (so these general rules come along by themselves). Fill every heading; write "none" when empty; paths and commit hashes, not "as found above":
+```
+# Brief — <title> (YYYY-MM-DD)
+1. Task: the user's request, near-verbatim
+2. Where: repository path, branch, files or area; how to build, run and test it
+3. Done when: the checks that must pass, what to look at with its own eyes, commit or not; push, deploy and anything outward only after asking the user
+4. Decisions and constraints: what the user chose or corrected in this conversation, conventions and preferences that apply
+5. Known and tried: facts with paths and commit hashes; approaches that failed (do not repeat)
+6. Do not touch: files another session is editing, someone's uncommitted work, other repositories
+7. Read first: memory files and notes, by path
+8. Report: result first — what changed (commits), what was verified, what was not, what needs the user; the parent may see only the first few hundred characters
+```
+  In the desktop app's session tool: headings 1–3 and 8 go in `prompt`, 4–7 in `background`.
 - **When it reports back:** its report is a claim, not proof — check the commits or files before telling the user it is done. Follow-ups go to the same session (it has the context), not a new one.
 - A new, unrelated request while you are mid-task → hand the current task off (note or session), then answer it. A small correction → just adjust.
 

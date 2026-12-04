@@ -37,7 +37,7 @@ Tested in Claude Code on front-end work only.
 3. At every task boundary (work committed, or moving on), write a handoff note and continue in a fresh session.
 4. Idle over an hour → fresh session (the cache has expired); a hook warns once.
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
-6. Decide where each task runs: here (quick things, the follow-up to what you just found), a subagent (a piece you need back now), or its own session (a self-contained task; parallel only when files do not overlap). The user picks for tasks they name; nothing you propose starts without their OK.
+6. Decide where each task runs: here (quick things, the follow-up to what you just found), a subagent (a piece you need back now), or its own session (a self-contained task; parallel only when files do not overlap). A new session is always fresh — no shared context — and gets a brief in a fixed 8-part form (task, where, done when, decisions, known and tried, do not touch, read first, report result first). The user picks for tasks they name; nothing you propose starts without their OK.
 
 Codex: the rules and note format can be copied; agents and hooks are Claude Code only — see [codex/](codex/README.md).
 
@@ -98,7 +98,7 @@ Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 3. 작업 경계마다(커밋했거나 다른 작업으로 넘어갈 때) 인수인계 노트를 쓰고 새 세션으로 넘어갑니다.
 4. 1시간 넘게 쉬면 새 세션(캐시 만료). 훅이 한 번 알립니다.
 5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. 모든 권한 모드, 한 프로젝트 실측 −71%).
-6. 일마다 어디서 할지 정합니다: 여기(빠른 일, 방금 찾은 것의 후속), 서브에이전트(지금 결과가 필요한 일부), 새 세션(그 자체로 끝나는 일, 파일이 겹치지 않을 때만 병렬). 사용자가 시킨 일은 사용자가 고르고, 제가 제안한 일은 허락 전엔 시작하지 않습니다.
+6. 일마다 어디서 할지 정합니다: 여기(빠른 일, 방금 찾은 것의 후속), 서브에이전트(지금 결과가 필요한 일부), 새 세션(그 자체로 끝나는 일, 파일이 겹치지 않을 때만 병렬). 새 세션은 언제나 맥락을 공유하지 않고 시작하며, 지시문은 정해진 8칸 양식(할 일·위치·완료 기준·결정·알아낸 것·건드리지 말 것·먼저 읽을 것·결과 먼저 보고)으로 씁니다. 사용자가 시킨 일은 사용자가 고르고, 제가 제안한 일은 허락 전엔 시작하지 않습니다.
 
 **서브에이전트 가드와 옵션 모드 (v0.3.9)** — 지시였던 제한을 훅으로 강제합니다(훅 입력에 `agent_type`·`agent_id`가 들어오는 것을 `claude -p`로 확인). scope-guard(에이전트별 읽기 줄 범위·읽기 금지·쓰기 허용·Bash 금지·거부 2회 상한), format-guard(최종 출력 JSON·diff 강제, 선택), 리드 외 에이전트의 `maxTurns`. 옵션 A(Opus 리드가 범위를 정하고 Sonnet 워커)와 옵션 B(역할 에이전트 3명 기본, 인원 지정 가능 수평 협업)는 요청할 때만 씁니다. 작은 작업 1회 측정: 노스킬 $0.47, 스킬 $0.58, 옵션 A $0.79~0.86, 옵션 B $1.05~1.17 — 에이전트 수에 따라 비용이 늘었습니다. 자세한 내용은 [docs/experiments/2026-12-04-structure-cost.md](docs/experiments/2026-12-04-structure-cost.md).
 
