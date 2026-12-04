@@ -26,7 +26,13 @@ Decide when a request arrives, and again when work you notice comes up.
 - **A subagent:** a piece of the current task whose result you need in this turn (wide search, reading many files, running checks or a review). It reports back here; it is not a session.
 - **Its own session:** a task of its own — it ends in something of its own (a commit, branch or PR, a change in another repository), a short brief is enough to start it, and the user may want to open, steer or review it apart from this work. Several such tasks run in parallel only when no two touch the same files; say in each brief what it must not touch.
 - **Who decides:** a task the user named → ask once, "new session or here?", and follow the answer. Work you noticed yourself → propose it, start nothing until the user says so. "Run it separately / in the background" → start it without asking.
-- **How:** in the Claude desktop app, start it with the app's session tool and give a brief that stands alone (task, files, what done looks like, constraints, what not to touch); you get a note when it ends — check its result before saying it is done. Elsewhere (terminal `claude`, other agents), write the handoff note below and tell the user in one line to start a fresh session with it.
+- **How:** in the Claude desktop app, start it with the app's session tool; elsewhere (terminal `claude`, other agents), write the handoff note below and tell the user in one line to start a fresh session with it.
+- **The brief carries everything.** A new session shares no conversation with this one — only the disk, the global `CLAUDE.md`, memory and this plugin's start hook (so these rules come along by themselves). Write the brief for someone who saw nothing here:
+  - the task in the user's words, the files or area, and what done looks like (how to verify, commit or not, push/deploy only after asking);
+  - decisions and constraints from this conversation (choices the user made, conventions, what was already tried), not "based on the findings";
+  - what it must not touch (files another session is editing, someone's uncommitted work), and which memory/notes to read first;
+  - how to report: **result first** — what changed (commit hashes), what was verified, what was not, what needs the user — because the parent may see only the first few hundred characters of its last report.
+- **When it reports back:** its report is a claim, not proof — check the commits or files before telling the user it is done. Follow-ups go to the same session (it has the context), not a new one.
 - A new, unrelated request while you are mid-task → hand the current task off (note or session), then answer it. A small correction → just adjust.
 
 ## Handoff note (at a task boundary)
