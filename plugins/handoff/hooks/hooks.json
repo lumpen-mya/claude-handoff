@@ -9,6 +9,15 @@
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/lead-gate.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Glob|Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/scope-guard.py\""
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -32,6 +41,16 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/compact.py\" --post"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/handoff/scripts/format-guard.py\""
           }
         ]
       }

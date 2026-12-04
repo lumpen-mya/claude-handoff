@@ -1,7 +1,7 @@
 {
   "name": "handoff",
-  "version": "0.3.8",
-  "description": "Keep Claude Code sessions cheap on any model: the main session does the work itself, a lead subagent is used only with a stated reason (parallel, long job, user request, bigger model after failure), and structured handoff notes carry the state into a fresh session at each task boundary. Includes output folding and context-size/idle-cache guard hooks.",
+  "version": "0.3.9",
+  "description": "Keep Claude Code sessions cheap: the main session works directly, a lead subagent only with a stated reason (optional Opus-lead/Sonnet-worker and horizontal-collaboration modes), enforcement hooks for subagent read/write scope, output format and turn caps, and structured handoff notes that carry state into fresh sessions.",
   "author": {
     "name": "lumpen-mya"
   },

@@ -2,7 +2,7 @@
 
 **Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, and a handoff note to a fresh session at every task boundary.
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.8-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.3.9-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install handoff@claude-handoff
@@ -37,6 +37,18 @@ Tested in Claude Code on front-end work only.
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
 
 Codex: the rules and note format can be copied; agents and hooks are Claude Code only — see [codex/](codex/README.md).
+
+## Subagent guards and option modes (v0.3.9)
+Hooks that make subagent limits real instead of instructions (`agent_type` and `agent_id` verified present in the hook input with `claude -p`, 2026-12-04):
+- **scope-guard** (PreToolUse): per-agent read line ranges, read-deny folders, write allowlist, optional Bash deny, and a denial cap (default 2, then "stop and report"). Policy files live in `~/.claude/handoffs/scope/<agent_type>.json`; no file means no limits.
+- **format-guard** (SubagentStop): force a subagent's final message to JSON or a unified diff, at most 2 retries (opt-in via `scope/format.json`).
+- **maxTurns** in every agent except the lead; `scope-clear.py` removes the per-task policies.
+
+Two opt-in modes, used only when you ask (default stays the single-model main):
+- **Option A** — Opus lead decides locations and ranges, Sonnet workers stay inside them (read sharing: the main passes what it already read).
+- **Option B** — horizontal collaboration, default 3 role agents (you can set the number) writing only their own board section.
+
+First measurement, one small bug-fix task (3 source files), one run each, Opus 5.5 main: no skill **$0.47** · skill **$0.58** · option A **$0.79–0.86** · option B **$1.05–1.17**. Cost followed the number of agents; read sharing helped option A slightly (−8%, within noise) and hurt option B (+11%) on a task this small. See [docs/experiments/2026-12-04-structure-cost.md](docs/experiments/2026-12-04-structure-cost.md).
 
 ## Model tiers
 The rules speak in tiers, never versions — agents use tier aliases, so they always run the latest model of that tier. The plugin targets Claude Code; on other tools apply the same tier.
@@ -83,6 +95,8 @@ Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 3. 작업 경계마다(커밋했거나 다른 작업으로 넘어갈 때) 인수인계 노트를 쓰고 새 세션으로 넘어갑니다.
 4. 1시간 넘게 쉬면 새 세션(캐시 만료). 훅이 한 번 알립니다.
 5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. 모든 권한 모드, 한 프로젝트 실측 −71%).
+
+**서브에이전트 가드와 옵션 모드 (v0.3.9)** — 지시였던 제한을 훅으로 강제합니다(훅 입력에 `agent_type`·`agent_id`가 들어오는 것을 `claude -p`로 확인). scope-guard(에이전트별 읽기 줄 범위·읽기 금지·쓰기 허용·Bash 금지·거부 2회 상한), format-guard(최종 출력 JSON·diff 강제, 선택), 리드 외 에이전트의 `maxTurns`. 옵션 A(Opus 리드가 범위를 정하고 Sonnet 워커)와 옵션 B(역할 에이전트 3명 기본, 인원 지정 가능 수평 협업)는 요청할 때만 씁니다. 작은 작업 1회 측정: 노스킬 $0.47, 스킬 $0.58, 옵션 A $0.79~0.86, 옵션 B $1.05~1.17 — 에이전트 수에 따라 비용이 늘었습니다. 자세한 내용은 [docs/experiments/2026-12-04-structure-cost.md](docs/experiments/2026-12-04-structure-cost.md).
 
 **모델 등급** — 규칙은 버전이 아니라 등급으로 적고, 에이전트는 등급 별칭을 써서 항상 그 등급의 최신 모델로 돕니다. 플러그인은 Claude Code용이며, 다른 도구에서는 같은 등급을 쓰면 됩니다.
 
