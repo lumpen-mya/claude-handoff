@@ -103,6 +103,10 @@ replay board has the classes: without a note 5/32, with a note or half of it 7/7
 is not ruled out, and over all long runs second tries passed less often with v0.5.4 (16/21) than with v0.5.2 (47/49).
 This also means section 2's 61 vs. 44 solved (save-my-tokens vs. TokenEconomizer) rests largely on such tasks, one run each.
 
+**Two general coding rules did not help, so they were not added.** "Reuse what the project already has instead of writing a
+second version" and "after a failed check, re-read the whole task for other gaps". Task 18 from the same two states, two
+graded tries, v0.5.4 note in both arms: solved 1/20 without the rules, 0/20 with them; board reused 3/20 and 2/20; same cost.
+
 ## Lesson
 Rules the model is asked to follow were followed unevenly; the same rules enforced by a hook worked. "Suggest
 turning off unused tools" saved nothing; denying them automatically after the session saved ~30%. "Do not write
