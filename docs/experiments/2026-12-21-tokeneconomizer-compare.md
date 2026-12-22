@@ -92,20 +92,26 @@ decided whether it worked (Sonnet 5.5, one-prompt tests):
 always solved: −19% vs. no plugin (47 tasks), +0.2% vs. v0.5.2.
 
 **Solved counts of the long runs are not a quality ranking.** A project stops at the first task failed twice, and a few
-tasks fail on the first try under every arm because the tests check things the prompt does not say. zustand run to the end:
-v0.5.2 4 of 6, v0.5.4 0 of 4, earlier note wordings 0 of 3. Of those 7 stops, 5 were task 18, which hides two such
-requirements (a late blog response must not drop the shared post; the replay board needs the game board's
-`.chess-pos-r-c` classes) and shows one failure at a time. One was an earlier test that also flaked under v0.5.2, and one
-lost its first try to our own parallel runs colliding in the test folder. calculator: v0.5.2 3 of 3, v0.5.4 0 of 1.
+tasks fail on the first try in nearly every run because the tests check things the prompt does not say. zustand task 18 hides two: a
+late blog response must not drop the shared post, and the replay board needs the game board's `.chess-pos-r-c` classes.
+Runs that reused the game board, or copied those classes, mostly passed; runs that drew a new board without them all failed.
 
-**Does the note cause it?** Task 18 alone was repeated from two restored end-of-task-17 states, counting first drafts whose
-replay board has the classes: without a note 5/32, with a note or half of it 7/72 (Fisher p = 0.51). No clear effect; a small one
-is not ruled out, and over all long runs second tries passed less often with v0.5.4 (16/21) than with v0.5.2 (47/49).
-This also means section 2's 61 vs. 44 solved (save-my-tokens vs. TokenEconomizer) rests largely on such tasks, one run each.
+**zustand from scratch, isolated (13 runs).** Each run had its own benchmark checkout and port range.
 
-**Two general coding rules did not help, so they were not added.** "Reuse what the project already has instead of writing a
-second version" and "after a failed check, re-read the whole task for other gaps". Task 18 from the same two states, two
-graded tries, v0.5.4 note in both arms: solved 1/20 without the rules, 0/20 with them; board reused 3/20 and 2/20; same cost.
+| Arm | Finished all 20 | Stopped at | Failed first tries fixed on the second | Cost, 19 tasks (without 18) |
+|---|---|---|---|---|
+| No plugin, continued session | 2 of 5 | 11, 11, 18 | 15/18 | $2.61 |
+| v0.5.2 | 2 of 4 | 14, 18 | 19/21 | $2.14 (−18%) |
+| **v0.5.4** | **3 of 4** | 18 | 19/20 | $2.18 (−16%) |
+
+Too few runs to rank the arms; no sign that the start note hurts. Section 2's 61 vs. 44 solved (save-my-tokens vs.
+TokenEconomizer) rests on such tasks too, one run each.
+
+**Withdrawn.** Earlier the same day v0.5.4 and its earlier wordings finished zustand 0 of 7 times and v0.5.2 4 of 6. Most
+of those runs overlapped, and every evaluator process starts at the same port and writes into the same test folder; at least
+one lost a try to that. We did not establish how much of the gap it explains. Repeating task 18 alone from a restored session is
+withdrawn as well, including its result on two general coding rules: the restored context was about 12K tokens smaller than the
+real one, probably the earlier thinking. The rules were not added.
 
 ## Lesson
 Rules the model is asked to follow were followed unevenly; the same rules enforced by a hook worked. "Suggest
@@ -113,4 +119,4 @@ turning off unused tools" saved nothing; denying them automatically after the se
 task progress as facts" was ignored; a prefix check in `add` fixed it.
 
 ## Not measured
-Whether the v0.5.4 note has a small effect on hard tasks, the 150K switch point, contexts past 150K, other agents (Codex, Copilot), Opus.
+More repeats of the long runs (4–5 per arm on zustand only), the 150K switch point, contexts past 150K, other agents (Codex, Copilot), Opus.

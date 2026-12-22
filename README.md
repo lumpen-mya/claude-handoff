@@ -56,7 +56,7 @@ Measured (Sonnet 5.5, diet on, vs. no plugin):
 | Long work: Web-Bench, 61 tasks in continued sessions | see below | **−19%** on the 47 tasks both always solved |
 | Very short sessions: SWE-Bench sympy, 60 one-prompt sessions | 40 (no plugin 41) | **−29%** (95% −34% to −23%) |
 
-Web-Bench stops a project at the first task failed twice, so totals swing on a few tasks with requirements the prompt does not state. v0.5.4 stopped early in all 5 of its runs of the two projects that have them, v0.5.2 in 2 of 9, no plugin in 1 of 2. Repeating the task that stopped runs most often, 104 times from the same state, showed no clear effect of the v0.5.4 note; a small one is not ruled out. Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-21-tokeneconomizer-compare.md).
+Web-Bench stops a project at the first task failed twice, so solved totals swing on a few tasks with requirements the prompt does not state. The project that stops most often (zustand, 20 tasks), run from scratch in isolated checkouts: finished 2 of 5 without the plugin, 2 of 4 with v0.5.2, 3 of 4 with v0.5.4 — too few runs to rank them, no sign that v0.5.4 does worse; cost −16% on the 19 other tasks. Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-21-tokeneconomizer-compare.md).
 
 ## Subagent guards and option modes (v0.3.9)
 Hooks that make subagent limits real instead of instructions (`agent_type` and `agent_id` verified present in the hook input with `claude -p`, 2026-12-04):
@@ -131,7 +131,7 @@ Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 | 큰 작업: Web-Bench 61과제, 세션을 이어감 | 아래 설명 | 둘 다 항상 푼 47과제에서 **−19%** |
 | 아주 짧은 세션: SWE-Bench sympy, 프롬프트 1개짜리 60세션 | 40 (플러그인 없음 41) | **−29%** (95% −34%~−23%) |
 
-Web-Bench는 한 과제를 두 번 실패하면 그 프로젝트를 멈춥니다. 그래서 설명에 없는 조건이 있는 몇 과제에 결과가 크게 흔들립니다. 그런 과제가 있는 두 프로젝트에서 v0.5.4는 5번 모두, v0.5.2는 9번 중 2번, 플러그인 없음은 2번 중 1번 중간에 멈췄습니다. 가장 자주 멈춘 과제를 같은 상태에서 104번 반복했을 때 v0.5.4 안내문의 뚜렷한 영향은 없었지만, 작은 영향까지 없다고 확인한 것은 아닙니다.
+Web-Bench는 한 과제를 두 번 실패하면 그 프로젝트를 멈춥니다. 그래서 설명에 없는 조건이 있는 몇 과제에 해결 개수가 크게 흔들립니다. 가장 자주 멈추는 프로젝트(zustand 20과제)를 채점 환경을 분리해 처음부터 여러 번 돌리면, 끝까지 푼 횟수는 플러그인 없음 5번 중 2번, v0.5.2 4번 중 2번, v0.5.4 4번 중 3번입니다. 순위를 매기기에는 적은 횟수지만 v0.5.4가 더 못 푼다는 징후는 없고, 나머지 19과제 비용은 −16%입니다.
 
 **서브에이전트 가드와 옵션 모드 (v0.3.9)** — 지시였던 제한을 훅으로 강제합니다(훅 입력에 `agent_type`·`agent_id`가 들어오는 것을 `claude -p`로 확인). scope-guard(에이전트별 읽기 줄 범위·읽기 금지·쓰기 허용·Bash 금지·거부 2회 상한), format-guard(최종 출력 JSON·diff 강제, 선택), 리드 외 에이전트의 `maxTurns`. 옵션 A(Opus 리드가 범위를 정하고 Sonnet 워커)와 옵션 B(역할 에이전트 3명 기본, 인원 지정 가능 수평 협업)는 요청할 때만 씁니다. 작은 작업 1회 측정: 노스킬 $0.47, 스킬 $0.58, 옵션 A $0.79~0.86, 옵션 B $1.05~1.17 — 에이전트 수에 따라 비용이 늘었습니다. 자세한 내용은 [docs/experiments/2026-12-04-structure-cost.md](docs/experiments/2026-12-04-structure-cost.md).
 
