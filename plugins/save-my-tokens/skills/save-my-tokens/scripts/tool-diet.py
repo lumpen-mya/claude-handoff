@@ -23,10 +23,12 @@ Agent back mid-session rewrites the prompt cache once.
   apply <settings>     merge the current deny list into a settings file (and drop rules this
                        script added earlier that no longer apply)
   show                 print the usage record and the deny list
+  --root <folder>      act on that folder instead of the current one (before show/apply/restore)
   restore [Tool ...]   give tools back (all if none named); a tool given back is never denied
                        again in this repository (TOOL_DIET=off stops the whole thing)
 
-State: ~/.claude/handoffs/tools/<repo>.json (outside the repo).
+State: ~/.claude/handoffs/tools/<repo>.json (outside the repo). <repo> is the git repository, or, outside
+git, the nearest folder with a .claude directory (never the home folder).
 """
 import hashlib
 import json
@@ -51,6 +53,18 @@ OPTIONAL = {
 
 
 def top(cwd):
+    root = git_top(cwd)
+    if root:
+        return root
+    d, home = os.path.realpath(cwd or "."), os.path.realpath(os.path.expanduser("~"))
+    while d != home and d != os.path.dirname(d):
+        if os.path.isdir(os.path.join(d, ".claude")):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+def git_top(cwd):
     try:
         r = subprocess.run(["git", "-C", cwd or ".", "rev-parse", "--path-format=absolute",
                             "--git-common-dir"], capture_output=True, text=True, timeout=10)
@@ -190,7 +204,7 @@ def skill_list(root, path):
 
 def session_start():
     data = json.load(sys.stdin)
-    root = top(data.get("cwd"))
+    root = top(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd"))
     if not root or switch() == "off":
         return
     st = load(state_path(root))
@@ -207,7 +221,7 @@ def session_start():
                 note = (f"Installed skills: {', '.join(names)}. When a request matches one of these names, look it up "
                         f"in {listing} (when to use it -> its file), read that file and follow it before answering. "
                         "Otherwise do not open the list.\n")
-        note += (f"Need a missing tool? Run `{me} restore <Tool>` here, then call it directly in the next step and "
+        note += (f"Need a missing tool? Run `{me} --root {shlex.quote(root)} restore <Tool>`, then call it directly in the next step and "
                  f"tell the user. Left out: {', '.join(out)}.")
         msg = f"도구 정리: 안 쓰는 도구 {len(out)}개를 뺐습니다. 필요하면 Claude에게 도구 이름을 말해 되살리세요."
         print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
@@ -242,7 +256,7 @@ def session_end():
         data = json.load(sys.stdin)
     except ValueError:
         return
-    root = top(data.get("cwd"))
+    root = top(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd"))
     if not root:
         return
     path = state_path(root)
@@ -281,9 +295,12 @@ def main(argv):
         print(f"tool diet {argv[0]}" + ("" if argv[0] == "on" else
               " (each repository gets its tools back when its next session ends, or now with `restore`)"))
         return 0
-    root = top(os.getcwd())
+    start = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    if argv[:1] == ["--root"] and len(argv) > 1:
+        start, argv = argv[1], argv[2:]
+    root = top(start)
     if not root:
-        print("not inside a git repository", file=sys.stderr)
+        print("not inside a git repository or a folder with .claude", file=sys.stderr)
         return 1
     path = state_path(root)
     st = load(path)
