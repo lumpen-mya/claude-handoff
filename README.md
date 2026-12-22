@@ -2,9 +2,9 @@
 
 > Formerly the `handoff` plugin. The repo keeps its name (`claude-handoff`) so existing links still work.
 
-**Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, and a handoff note to a fresh session at every task boundary.
+**Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, one session continued while its context is small, and a handoff note to a fresh session once it is large.
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.4.2-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.5.4-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff
@@ -12,7 +12,7 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 
 ## Results
 
-**Real work** — one real 30-request session replayed 15 times, same start commit, Opus main in all arms:
+**Real work** — one real 30-request session replayed 15 times, same start commit, Opus main in all arms (measured with v0.3.5, which started a fresh session at every task boundary; since v0.5.0 a session continues below ~150K tokens, and this replay has not been repeated):
 
 | | All work done | Cost (completed runs) | Time |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Runs that skipped a request (they asked a scoping question instead of implementi
 | Sonnet main → Sonnet lead | ×0.60–0.80 | lost an edge case (17/30 on the hardest) |
 | Sonnet main → Opus lead | ×1.38–1.52 | equal |
 
-Tested in Claude Code on front-end work only.
+These two were measured in Claude Code on front-end work only. The v0.5.4 benchmarks below also cover a Python library (sympy) and an Express server.
 
 ## Rules
 1. The main session does the work itself, on your model. A smaller model goes up to a bigger one only after the same fix fails twice or on request.
@@ -43,7 +43,7 @@ Codex: the rules and note format can be copied; agents and hooks are Claude Code
 
 ## What it records and changes on your machine (v0.5.4)
 Everything is local: no hook makes a network or model call. The parts that write files or settings:
-- **Tool diet — off until you turn it on.** Definitions of unused built-in tools are re-sent with every request. Once on, when a session ends it adds the optional tools that repository did not use in its last 2 sessions (WebSearch, WebFetch, Workflow, Cron…, Agent and Skill too) to `permissions.deny` in `<repo>/.claude/settings.local.json`, and adds that file to `.git/info/exclude`. It only ever denies tools, never allows any, and leaves your own rules alone. Each session start says what was left out; ask Claude for the tool and it comes back in the same session, for good.
+- **Tool diet — off until you turn it on.** Definitions of unused built-in tools are re-sent with every request. Once on, when a session ends it adds the optional tools that repository did not use in its last 2 sessions (WebSearch, WebFetch, Workflow, Cron…, Agent and Skill too) to `permissions.deny` in `<repo>/.claude/settings.local.json`, and adds that file to `.git/info/exclude`. It works only inside a git repository: a session opened in a plain parent folder that holds several repositories is not covered. It only ever denies tools, never allows any, and leaves your own rules alone. Each session start says what was left out; ask Claude for the tool and it comes back in the same session, for good.
   - With Skill left out, Claude still finds your own and plugin skills: it gets their names, and their descriptions stay in a file it opens only when a request matches. Skills bundled with Claude Code or claude.ai are not in that file: type `/name`, or restore Skill.
   - `python3 -I <skill>/scripts/tool-diet.py on` · `off` · `show` · `restore [Tool …]` (the last two inside the repository)
 - **Repo facts — on.** Short facts about a repository (a command that works, a missing tool), shown at session start once 3 sessions confirmed them; kept in `~/.claude/handoffs/facts/`. Secret-looking text is refused. `REPO_FACTS=off` stops it.
@@ -94,9 +94,9 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 ## 한국어
 
-**결과는 같게, 비용은 낮게 — 쓰던 모델 그대로.** 메인 세션이 직접 일하고, 서브에이전트 리드는 이유가 있을 때만 쓰며, 작업 경계마다 인수인계 노트로 새 세션을 엽니다.
+**결과는 같게, 비용은 낮게 — 쓰던 모델 그대로.** 메인 세션이 직접 일하고, 서브에이전트 리드는 이유가 있을 때만 쓰며, 맥락이 작으면 한 세션에서 이어가고 커지면 인수인계 노트로 새 세션을 엽니다.
 
-**실제 작업** (실제 세션의 요청 30개를 15회 재생, 같은 시작 커밋, 모두 Opus 메인)
+**실제 작업** (실제 세션의 요청 30개를 15회 재생, 같은 시작 커밋, 모두 Opus 메인. 작업 경계마다 새 세션을 열던 v0.3.5로 잰 값입니다. v0.5.0부터는 약 150K 미만이면 이어가며, 이 재생은 다시 재지 않았습니다)
 
 | | 작업 전부 완료 | 비용 (완료한 회차) | 시간 |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 **통제 실험** (작업 크기 7가지 × 30쌍, Opus 5.5 단독 대비, 숨긴 테스트 채점): Sonnet 메인 직접 ×0.38~0.63·품질 같음, Sonnet 메인→Sonnet 리드 ×0.60~0.80·경계 조건 누락, Sonnet 메인→Opus 리드 ×1.38~1.52.
 
-Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
+위 두 결과는 Claude Code에서 프론트엔드 작업으로만 쟀습니다. 아래 v0.5.4 벤치에는 파이썬 라이브러리(sympy)와 Express 서버도 들어 있습니다.
 
 **규칙**
 1. 메인이 쓰던 모델로 직접 일합니다. 작은 모델은 같은 수정이 2번 실패하거나 요청이 있을 때만 큰 모델로 올립니다.
@@ -118,7 +118,7 @@ Claude Code에서 프론트엔드 작업으로만 테스트했습니다.
 6. 일마다 어디서 할지 정합니다: 여기(빠른 일, 방금 찾은 것의 후속), 서브에이전트(지금 결과가 필요한 일부), 새 세션(그 자체로 끝나는 일, 파일이 겹치지 않을 때만 병렬). 새 세션은 언제나 맥락을 공유하지 않고 시작하며, 지시문은 정해진 8칸 양식(할 일·위치·완료 기준·결정·알아낸 것·건드리지 말 것·먼저 읽을 것·결과 먼저 보고)으로 씁니다. 사용자가 시킨 일은 사용자가 고르고, 제가 제안한 일은 허락 전엔 시작하지 않습니다.
 
 **내 컴퓨터에 기록하고 바꾸는 것 (v0.5.4)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다.
-- **도구 정리 (켜기 전까지 꺼짐)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 켜면 세션이 끝날 때, 그 저장소에서 최근 2세션 동안 안 쓴 도구(WebSearch, WebFetch, Workflow, Cron 등. Agent와 Skill도 포함)를 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 넣고, 이 파일을 `.git/info/exclude`에 추가합니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. 세션을 시작할 때 빠진 도구를 알려 주고, Claude에게 말하면 같은 세션에서 바로 되살아나며 다시 빠지지 않습니다.
+- **도구 정리 (켜기 전까지 꺼짐)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 켜면 세션이 끝날 때, 그 저장소에서 최근 2세션 동안 안 쓴 도구(WebSearch, WebFetch, Workflow, Cron 등. Agent와 Skill도 포함)를 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 넣고, 이 파일을 `.git/info/exclude`에 추가합니다. git 저장소 안에서만 동작하므로, 여러 저장소를 담은 일반 폴더에서 연 세션에는 적용되지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. 세션을 시작할 때 빠진 도구를 알려 주고, Claude에게 말하면 같은 세션에서 바로 되살아나며 다시 빠지지 않습니다.
   - Skill이 빠져도 직접 설치한 스킬과 플러그인 스킬은 Claude가 찾아 씁니다. 이름만 알려 주고, 설명은 파일에 두었다가 요청에 맞을 때만 엽니다. Claude Code와 claude.ai에 딸려 오는 스킬은 이 파일에 없으니 `/이름`으로 부르거나 Skill을 되살리세요.
   - `python3 -I <스킬 폴더>/scripts/tool-diet.py on` · `off` · `show` · `restore [도구 …]` (뒤의 둘은 저장소 안에서)
 - **저장소 사실 (켜짐)**: 되는 명령, 없는 도구 같은 짧은 사실을 3세션에서 확인되면 세션 시작 때 보여 줍니다. `~/.claude/handoffs/facts/`에 저장하고 비밀값처럼 보이는 글은 거부합니다. `REPO_FACTS=off`로 끕니다.
