@@ -4,7 +4,7 @@
 
 **Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, one session continued while its context is small, and a handoff note to a fresh session once it is large.
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.5.5-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.6.0-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff
@@ -41,11 +41,11 @@ These two were measured in Claude Code on front-end work only. The v0.5.4 benchm
 
 Codex: the rules and note format can be copied; agents and hooks are Claude Code only — see [codex/](codex/README.md).
 
-## What it records and changes on your machine (v0.5.5)
+## What it records and changes on your machine (v0.6.0)
 Everything is local: no hook makes a network or model call. The parts that write files or settings:
-- **Tool diet — off until you turn it on.** Definitions of unused built-in tools are re-sent with every request. Once on, when a session ends it adds the optional tools that repository did not use in its last 2 sessions (WebSearch, WebFetch, Workflow, Cron…, Agent and Skill too) to `permissions.deny` in `<repo>/.claude/settings.local.json`, and adds that file to `.git/info/exclude`. Outside git it uses the nearest folder with a `.claude` directory (v0.5.5), so a plain parent folder that holds several repositories is covered too; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. Each session start says what was left out; ask Claude for the tool and it comes back in the same session, for good.
+- **Tool diet — off until you say yes.** In a new session Claude asks once, at the end of its first reply, whether to turn it on (once more in a later session if you do not answer, then never again; never in `claude -p` or SDK runs). Turn it on with `python3 -I <skill>/scripts/tool-diet.py on`, off with `python3 -I <skill>/scripts/tool-diet.py off`. Definitions of unused built-in tools are re-sent with every request. Once on, when a session ends it adds the optional tools that repository did not use in its last 2 sessions (WebSearch, WebFetch, Workflow, Cron…, Agent and Skill too) to `permissions.deny` in `<repo>/.claude/settings.local.json`, and adds that file to `.git/info/exclude`. Outside git it uses the nearest folder with a `.claude` directory (v0.5.5), so a plain parent folder that holds several repositories is covered too; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. Each session start says what was left out; ask Claude for the tool and it comes back in the same session, for good.
   - With Skill left out, Claude still finds your own and plugin skills: it gets their names, and their descriptions stay in a file it opens only when a request matches. Skills bundled with Claude Code or claude.ai are not in that file: type `/name`, or restore Skill.
-  - `python3 -I <skill>/scripts/tool-diet.py on` · `off` · `show` · `restore [Tool …]` (the last two inside the repository)
+  - Also `python3 -I <skill>/scripts/tool-diet.py show` · `restore [Tool …]` (inside the repository)
 - **Repo facts — on.** Short facts about a repository (a command that works, a missing tool), shown at session start once 3 sessions confirmed them; kept in `~/.claude/handoffs/facts/`. Secret-looking text is refused. `REPO_FACTS=off` stops it.
 - **Session records.** The tool diet reads the ended session's transcript for tool names only, and keeps them in `~/.claude/handoffs/tools/`.
 
@@ -57,6 +57,15 @@ Measured (Sonnet 5.5, diet on, vs. no plugin):
 | Very short sessions: SWE-Bench sympy, 60 one-prompt sessions | 40 (no plugin 41) | **−29%** (95% −34% to −23%) |
 
 Web-Bench stops a project at the first task failed twice, so solved totals swing on a few tasks with requirements the prompt does not state. The project that stops most often (zustand, 20 tasks), run from scratch in isolated checkouts: finished 2 of 5 without the plugin, 2 of 4 with v0.5.2, 3 of 4 with v0.5.4 — too few runs to rank them, no sign that v0.5.4 does worse; cost −16% on the 19 other tasks. Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-21-tokeneconomizer-compare.md).
+
+Measured again with v0.5.5 (Sonnet 5.5, vs. no plugin, mean per task with 95% CI):
+
+| | Diet on: tokens | Diet on: cost | Default settings: tokens | Passed (none / diet) |
+|---|---|---|---|---|
+| Short: SWE-Bench sympy, 70 one-prompt sessions | **−39%** (27–48%) | −27% (18–34%) | +14% (−2% to +36%) | 54 / 56 of 70 |
+| Long: Web-Bench, 8 projects × 20 requests | **−32%** (24–39%) | −13% (5–21%) | +5% (−10% to +23%) | 130 / 133 of 160 |
+
+With default settings these runs show no saving: the saving comes from the diet. In sessions that outgrow 150K tokens, starting fresh (or `/compact`) at that point cost about 17% less per request than continuing (3 chains, 1 run). Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
 
 ## Subagent guards and option modes (v0.3.9)
 Hooks that make subagent limits real instead of instructions (`agent_type` and `agent_id` verified present in the hook input with `claude -p`, 2026-12-04):
@@ -117,10 +126,10 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. 모든 권한 모드, 한 프로젝트 실측 −71%).
 6. 일마다 어디서 할지 정합니다: 여기(빠른 일, 방금 찾은 것의 후속), 서브에이전트(지금 결과가 필요한 일부), 새 세션(그 자체로 끝나는 일, 파일이 겹치지 않을 때만 병렬). 새 세션은 언제나 맥락을 공유하지 않고 시작하며, 지시문은 정해진 8칸 양식(할 일·위치·완료 기준·결정·알아낸 것·건드리지 말 것·먼저 읽을 것·결과 먼저 보고)으로 씁니다. 사용자가 시킨 일은 사용자가 고르고, 제가 제안한 일은 허락 전엔 시작하지 않습니다.
 
-**내 컴퓨터에 기록하고 바꾸는 것 (v0.5.5)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다.
-- **도구 정리 (켜기 전까지 꺼짐)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 켜면 세션이 끝날 때, 그 저장소에서 최근 2세션 동안 안 쓴 도구(WebSearch, WebFetch, Workflow, Cron 등. Agent와 Skill도 포함)를 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 넣고, 이 파일을 `.git/info/exclude`에 추가합니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼습니다(v0.5.5). 그래서 여러 저장소를 담은 일반 폴더에서도 동작하며, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. 세션을 시작할 때 빠진 도구를 알려 주고, Claude에게 말하면 같은 세션에서 바로 되살아나며 다시 빠지지 않습니다.
+**내 컴퓨터에 기록하고 바꾸는 것 (v0.6.0)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다.
+- **도구 정리 (켜겠다고 하기 전까지 꺼짐)**: 새 세션에서 Claude가 첫 답변 끝에 켤지 한 번 묻습니다(답이 없으면 나중 세션에서 한 번 더 묻고, 그 뒤로는 묻지 않습니다. `claude -p`나 SDK 실행에서는 묻지 않습니다). 켜기는 `python3 -I <스킬 폴더>/scripts/tool-diet.py on`, 끄기는 `python3 -I <스킬 폴더>/scripts/tool-diet.py off`입니다. 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 켜면 세션이 끝날 때, 그 저장소에서 최근 2세션 동안 안 쓴 도구(WebSearch, WebFetch, Workflow, Cron 등. Agent와 Skill도 포함)를 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 넣고, 이 파일을 `.git/info/exclude`에 추가합니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼습니다(v0.5.5). 그래서 여러 저장소를 담은 일반 폴더에서도 동작하며, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. 세션을 시작할 때 빠진 도구를 알려 주고, Claude에게 말하면 같은 세션에서 바로 되살아나며 다시 빠지지 않습니다.
   - Skill이 빠져도 직접 설치한 스킬과 플러그인 스킬은 Claude가 찾아 씁니다. 이름만 알려 주고, 설명은 파일에 두었다가 요청에 맞을 때만 엽니다. Claude Code와 claude.ai에 딸려 오는 스킬은 이 파일에 없으니 `/이름`으로 부르거나 Skill을 되살리세요.
-  - `python3 -I <스킬 폴더>/scripts/tool-diet.py on` · `off` · `show` · `restore [도구 …]` (뒤의 둘은 저장소 안에서)
+  - 그 밖에 `python3 -I <스킬 폴더>/scripts/tool-diet.py show` · `restore [도구 …]` (저장소 안에서)
 - **저장소 사실 (켜짐)**: 되는 명령, 없는 도구 같은 짧은 사실을 3세션에서 확인되면 세션 시작 때 보여 줍니다. `~/.claude/handoffs/facts/`에 저장하고 비밀값처럼 보이는 글은 거부합니다. `REPO_FACTS=off`로 끕니다.
 - **세션 기록**: 도구 정리는 끝난 세션 기록에서 도구 이름만 읽어 `~/.claude/handoffs/tools/`에 남깁니다.
 
@@ -132,6 +141,15 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 | 아주 짧은 세션: SWE-Bench sympy, 프롬프트 1개짜리 60세션 | 40 (플러그인 없음 41) | **−29%** (95% −34%~−23%) |
 
 Web-Bench는 한 과제를 두 번 실패하면 그 프로젝트를 멈춥니다. 그래서 설명에 없는 조건이 있는 몇 과제에 해결 개수가 크게 흔들립니다. 가장 자주 멈추는 프로젝트(zustand 20과제)를 채점 환경을 분리해 처음부터 여러 번 돌리면, 끝까지 푼 횟수는 플러그인 없음 5번 중 2번, v0.5.2 4번 중 2번, v0.5.4 4번 중 3번입니다. 순위를 매기기에는 적은 횟수지만 v0.5.4가 더 못 푼다는 징후는 없고, 나머지 19과제 비용은 −16%입니다.
+
+v0.5.5로 다시 잰 결과 (Sonnet 5.5, 플러그인 없을 때와 비교, 과제당 평균과 95% 오차 범위):
+
+| | 도구 정리 켬: 토큰 | 도구 정리 켬: 비용 | 기본 설정: 토큰 | 통과 (없음 / 켬) |
+|---|---|---|---|---|
+| 짧은 작업: SWE-Bench sympy, 프롬프트 1개짜리 70세션 | **−39%** (27~48%) | −27% (18~34%) | +14% (−2%~+36%) | 70개 중 54 / 56 |
+| 긴 작업: Web-Bench 프로젝트 8개 × 요청 20개 | **−32%** (24~39%) | −13% (5~21%) | +5% (−10%~+23%) | 160개 중 130 / 133 |
+
+기본 설정만으로는 절약이 나타나지 않았습니다. 절약은 도구 정리에서 나옵니다. 맥락이 150K 토큰을 넘는 긴 세션에서는, 그 시점에 새 세션으로 넘기거나 `/compact`하면 계속 이어 갈 때보다 요청당 비용이 약 17% 적었습니다(사슬 3개, 1회). 자세한 내용: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
 
 **서브에이전트 가드와 옵션 모드 (v0.3.9)** — 지시였던 제한을 훅으로 강제합니다(훅 입력에 `agent_type`·`agent_id`가 들어오는 것을 `claude -p`로 확인). scope-guard(에이전트별 읽기 줄 범위·읽기 금지·쓰기 허용·Bash 금지·거부 2회 상한), format-guard(최종 출력 JSON·diff 강제, 선택), 리드 외 에이전트의 `maxTurns`. 옵션 A(Opus 리드가 범위를 정하고 Sonnet 워커)와 옵션 B(역할 에이전트 3명 기본, 인원 지정 가능 수평 협업)는 요청할 때만 씁니다. 작은 작업 1회 측정: 노스킬 $0.47, 스킬 $0.58, 옵션 A $0.79~0.86, 옵션 B $1.05~1.17 — 에이전트 수에 따라 비용이 늘었습니다. 자세한 내용은 [docs/experiments/2026-12-04-structure-cost.md](docs/experiments/2026-12-04-structure-cost.md).
 

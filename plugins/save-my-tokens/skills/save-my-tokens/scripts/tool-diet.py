@@ -14,7 +14,9 @@ looks the skill up, reads its SKILL.md and follows it. Typing /<skill> works eit
 Agent back mid-session rewrites the prompt cache once.
 
   on | off             turn the diet on or off for this user. Off until turned on: until then the
-                       hooks only record, and say once that it is available.
+                       hooks only record, and Claude asks the user whether to turn it on, in at most
+                       2 new sessions where someone can answer (never in `claude -p`, the SDK or a
+                       subagent). No answer: stays off, not asked again.
   --session-start      SessionStart hook: one line on what was left out and how to get it back
   --session-end        SessionEnd hook: record which tools this session used, then write the
                        deny list to <repo>/.claude/settings.local.json (TOOL_DIET_WRITE=off:
@@ -42,6 +44,7 @@ import time
 STATE_DIR = os.path.expanduser("~/.claude/handoffs/tools")
 SWITCH = os.path.join(STATE_DIR, "switch")
 SESSIONS = int(os.environ.get("TOOL_DIET_SESSIONS", "2"))
+ASKS = 2
 PROTECTED = {"Bash", "Read", "Edit", "Write", "MultiEdit", "Grep", "Glob", "LS",
              "ToolSearch"}
 OPTIONAL = {
@@ -202,6 +205,26 @@ def skill_list(root, path):
     return seen
 
 
+def may_ask(data):
+    # Claude Code sets CLAUDE_CODE_SESSION_ATTENDED for hooks: 1 with a person at the session, 0 for
+    # `claude -p` and the SDK. CLAUDE_CODE_ENTRYPOINT is inherited by nested runs, so it cannot tell.
+    # Not set (older versions): do not ask.
+    return (data.get("source") == "startup" and not data.get("agent_id")
+            and os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "1"
+            and os.environ.get("TOOL_DIET_WRITE", "on") != "off" and not os.path.exists(SWITCH))
+
+
+def take_ask():
+    os.makedirs(STATE_DIR, exist_ok=True)
+    for n in range(1, ASKS + 1):
+        try:
+            open(f"{SWITCH}.ask{n}", "x").close()  # one file per ask: parallel starts cannot exceed ASKS
+            return True
+        except FileExistsError:
+            pass
+    return False
+
+
 def session_start():
     data = json.load(sys.stdin)
     root = top(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd"))
@@ -227,11 +250,21 @@ def session_start():
         print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
             "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
         return
+    if may_ask(data) and take_ask():
+        note = ("save-my-tokens: finish the user's request first. Then end that reply with one short question, in the "
+                "user's language: turn on the tool diet? Say what it does (starts sessions without the built-in tools "
+                "this repository has not used recently; a tool comes back the moment it is needed), what was measured "
+                "(Sonnet 5.5, vs. no plugin: about 32-39% fewer tokens, 13-27% lower cost) and that it can be undone. "
+                f"Yes: run `{me} on`. No: run `{me} off`. No clear answer: run neither. Never turn it on without an "
+                "explicit yes.")
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
+        return
     could = deny_list(st)
-    if could and not os.path.exists(SWITCH + ".asked"):
+    if could and not os.path.exists(SWITCH + ".asked") and not os.path.exists(SWITCH + ".ask1"):
         open(SWITCH + ".asked", "w").close()
         print(json.dumps({"systemMessage": f"도구 정리: 이 저장소에서 안 쓰는 도구 {len(could)}개를 빼면 토큰을 "
-                          f"아낄 수 있습니다. 켜기: {me} on (지금은 꺼짐, 다시 묻지 않음)"}, ensure_ascii=False))
+                          f"아낄 수 있습니다. 켜기: {me} on (지금은 꺼짐)"}, ensure_ascii=False))
 
 
 def exclude(root):
