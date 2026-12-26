@@ -8,6 +8,9 @@ here = os.path.dirname(os.path.abspath(__file__))
 cfg = json.load(open(sys.argv[1]))
 load = lambda s: [json.loads(x) for x in open(p)] if os.path.exists(p := os.path.join(here, "results", cfg["name"] + s + ".jsonl")) else []
 R, G = load(""), {(g["chain"], g["arm"], g["request"], g["project"]): g for g in load("_grades")}
+cut = json.load(open(p)) if os.path.exists(p := os.path.join(here, "results", cfg["name"] + "_cut.json")) else {}
+ALL = R  # with the steps past a chain's shortened end, which count for no arm
+R = [r for r in R if r["request"] + (r["kind"] != "request") <= cut.get(r["chain"], 10**6)]
 KEYS, ARMS, MOVE = ("input", "cache_write", "cache_read", "output"), ["N", *cfg["limits"]], ("note", "start", "ask", "compact")
 P = {"sonnet-5-5": {"input": 2.0, "cache_write": 4.0, "cache_read": 0.10, "output": 10.0}, "opus-5-6": {"input": 4.0, "cache_write": 8.0, "cache_read": 0.20, "output": 20.0}}
 usd = lambda r, m="sonnet-5-5", keys=KEYS: sum(r[k] * P[m][k] for k in keys) / 1e6
@@ -122,7 +125,7 @@ table(["way", "prices", "context after", "one move at 150k $", "best size", "wit
 print("$/request here is only what depends on the size: re-reading the context, plus the moves spread over the requests between them.")
 
 print("\n## Checks")
-print("steps", len(R), "spent", round(cost(R), 4), "| errors", [(r["chain"], r["arm"], r["request"], r["kind"], r["error"]) for r in R if r["error"]], "| redone", sum(r["redone"] for r in R), "| blocked", sum(r["blocked"] for r in R),
+print("steps", len(R), "cost", round(cost(R), 4), "| past a shortened end", len(ALL) - len(R), round(cost(ALL) - cost(R), 4), "| ends", cut, "| errors", [(r["chain"], r["arm"], r["request"], r["kind"], r["error"]) for r in R if r["error"]], "| redone", sum(r["redone"] for r in R), "| blocked", sum(r["blocked"] for r in R),
       "| touched other projects", [(r["chain"], r["arm"], r["request"], r["touched"]) for r in req if r["touched"]], "| outside", sum(r["outside"] for r in R), "| other ports", [(r["chain"], r["arm"], r["request"], r["other_ports"]) for r in R if r["other_ports"]],
       "| port busy", sum(r["port_busy"] for r in R), "| denied changed", sum(r["denied_changed"] for r in R))
 print("automatic compactions", [(r["chain"], r["arm"], r["request"], k) for r in R for k in r["compactions"] if k["trigger"] != "manual"])

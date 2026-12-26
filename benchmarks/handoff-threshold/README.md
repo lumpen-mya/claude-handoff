@@ -20,6 +20,15 @@ calculation puts the best size at 40k to 50k, below every planned arm, so withou
 main run had started at 10:41 with H200; it was stopped after 1 or 2 shared requests per chain, which are kept. Because the first fork is
 now at 50k, the comparison below starts there instead of at 100k; the rest of the rule is unchanged.
 
+**Change, 2026-12-26 11:06, before any arm had run a request after its fork** (approved by the user): the last project of c1 (`grid`) and of c2
+(`less`) was removed, for every arm alike. Reason: budget. canvas added 119k of context instead of the estimated 48k, and the expected total
+rose to $84-95 against the agreed $80. These two were chosen because they are the projects added from other chains (`grid` and `less` also run
+in c3) and no arm, N included, had reached them. The run had been stopped at 11:04 with N at request 50, 111 and 75; those requests are kept.
+
+**If the total still threatens to pass $78**, the harness shortens chains by itself (`trim()` in `run.py`, written at the same time): 5 requests at a
+time off the end of the chain with the largest final context, the same requests for every arm. It looks only at the expected total, and only once N is
+complete. The ends are then in `results/main_cut.json`; steps past them are left out of every table.
+
 ## Decision rule (written 2026-12-26, before any main-run result)
 
 1. Cost per request is compared over the same requests in every arm: from the request where N first passed 50k to the chain's end, all chains
@@ -39,7 +48,7 @@ cache prices) for Sonnet 5.5 and Opus 5.6 prices, to compare with the measuremen
 
 `results/main.json`, drawn once by `draw.py` with seed 20261227 before the pilot was finished. Pool: the 18 validated projects the A/B/C run
 did not measure. Six are dealt to each chain; then projects of the other chains are added until the estimated final context reaches 280k
-(estimate: growth per project in arm C against the size of the reference source, 8 projects). `flex` was used for a crash test of the old
+(two projects were removed later, see above; estimate: growth per project in arm C against the size of the reference source, 8 projects). `flex` was used for a crash test of the old
 harness, never measured.
 
 ## Pilot (2026-12-26, `results/pilot.jsonl`, `results/pilot_summary.txt`)

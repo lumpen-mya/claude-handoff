@@ -20,8 +20,7 @@
    "stylus",
    "calculator-files",
    "svelte",
-   "vue",
-   "grid"
+   "vue"
   ],
   "c2": [
    "esmodule",
@@ -30,8 +29,7 @@
    "table",
    "survey",
    "flex",
-   "sass",
-   "less"
+   "sass"
   ],
   "c3": [
    "unocss",
@@ -41,5 +39,9 @@
    "react-no-ts",
    "bom"
   ]
+ },
+ "removed": {
+  "c1": "grid",
+  "c2": "less"
  }
 }

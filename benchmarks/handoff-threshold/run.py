@@ -35,10 +35,13 @@ NAME, CHAINS, LIMITS = CFG.get("name"), CFG.get("chains", {}), CFG.get("limits",
 ROOT = os.path.join(BENCH, "threshold", str(NAME))
 LIVE = f"/Users/Shared/smallapps/{NAME}"
 OUT, GRADES = (os.path.join(HERE, "results", f"{NAME}{s}.jsonl") for s in ("", "_grades"))
+CUT = os.path.join(HERE, "results", f"{NAME}_cut.json")  # chain -> last request, where trim() shortened it
 BUDGET = 78.5  # USD at list price over every run in results/, below the agreed 80 because three chains can be mid-step
+FIT = 78.0  # trim() keeps the expected total below this
 GRADERS = 3
 lock, stop = threading.Lock(), threading.Event()
 jobs = queue.Queue()
+trimming, steps = threading.Lock(), [0]
 
 PREFACE = """This folder holds several small web projects, one per subfolder; each app's source is in its src/. In this session I will send you requests one at a time, each starting with the project it is for. Implement it by changing files under that project's src/.
 
@@ -68,6 +71,65 @@ W.home = home  # session_files, read_session and cost_state look below home(<cha
 
 def reqs(chain):
     return [(p, k, t) for p in CHAINS[chain] for k, t in enumerate(tasks(p), 1)][:CFG.get("requests")]
+
+
+def last_req(chain):
+    n = len(reqs(chain))
+    return min(n, json.load(open(CUT)).get(chain, n)) if os.path.exists(CUT) else n
+
+
+def expected(ends):
+    """Expected total of the run if every chain ends at ends[chain], known once N is complete. Arms are modelled on N's calls, output and
+    context growth per request; one common factor, all arms together, corrects the model by what the arms really cost so far."""
+    rs, rd, left, real, model, done = rows(OUT), 0.10e-6, 0.0, 0.0, 0.0, 0
+    for c in CHAINS:
+        n = {r["request"]: r for r in rs if r["chain"] == c and r["arm"] == "N"}
+        for x, limit in LIMITS.items():
+            own = [r for r in rs if r["chain"] == c and r["arm"] == x]
+            if not own:
+                continue
+            at, ctx, fork = max([r["request"] for r in own if r["kind"] == "request"], default=own[0]["request"]), 16000, own[0]["request"]
+            real += sum(r["cost"] for r in own)
+            done += at - fork
+            model += 0.13 + 3 * rd * limit
+            for k in range(fork + 1, max(at, ends[c]) + 1):
+                if k not in n:
+                    continue
+                y = n[k]["cost"] - n[k]["cache_read"] * rd + n[k]["record"]["calls"] * rd * ctx
+                ctx += max(0, n[k]["context"] - n[k - 1]["context"])
+                if ctx > limit and k < ends[c]:
+                    y, ctx = y + 0.095 + 3 * rd * ctx, 16000
+                if k <= at:
+                    model += y
+                else:
+                    left += y
+    return spent() + left * (real / model if done >= 60 else 1)
+
+
+def trim():
+    """If the total will pass FIT, shorten chains from the end, the same requests in every arm. Looks at the total only."""
+    ends, before = {c: last_req(c) for c in CHAINS}, None
+    rs = rows(OUT)
+    ctx = {(r["chain"], r["request"]): r["context"] for r in rs if r["arm"] == "N" and r["kind"] == "request"}
+    if any((c, ends[c]) not in ctx for c in CHAINS):
+        return  # N comes first and is not complete yet
+    before = now = expected(ends)
+    old = dict(ends)
+    while now > FIT:
+        # five requests off the chain that still ends with the largest context, among those where that saves anything
+        for c in sorted(CHAINS, key=lambda c: -ctx[c, ends[c]]):
+            t = expected({**ends, c: ends[c] - 5})
+            if t < now - 0.01 and ends[c] > 65:
+                ends[c], now = ends[c] - 5, t
+                break
+        else:
+            break
+    if ends != old:
+        with open(CUT + ".tmp", "w") as f:
+            json.dump(ends, f)
+        os.replace(CUT + ".tmp", CUT)
+        event(what="chains shortened to stay in the budget", ends=ends, expected_before=round(before, 2), expected_after=round(now, 2))
+        print("TRIM", ends, f"expected total ${before:.2f} -> ${now:.2f}", flush=True)
 
 
 def ports(chain):
@@ -368,7 +430,7 @@ def step(chain, arm, st):
     a.pop("how", None)
     if kind == "request":
         a["done"] = n
-        if arm != "N" and n < len(allreq) and (context or 0) > LIMITS[arm]:
+        if arm != "N" and n < last_req(chain) and (context or 0) > LIMITS[arm]:
             a["next"] = "ask" if arm[0] == "K" else "note"
     elif kind == "note":
         a.update(next="start", sid=None, moves=a["moves"] + 1)
@@ -379,7 +441,7 @@ def step(chain, arm, st):
         row["line_ok"] = bool(m)
     else:
         a["next"] = "request"
-    if arm == "N" and kind == "request" and n < len(allreq):
+    if arm == "N" and kind == "request" and n < last_req(chain):
         for x in LIMITS:
             if x not in st["arms"] and (context or 0) > LIMITS[x]:
                 for s, live in spots(chain).items():
@@ -430,8 +492,12 @@ def chain_run(chain):
         restore_snap(chain)
         a.update(sending=False, redo=True)
         save_state(chain, st)
-    last = len(reqs(chain))
     while not stop.is_set():
+        with trimming:
+            steps[0] += 1
+            if steps[0] % 15 == 0:
+                trim()
+        last = last_req(chain)
         # A fresh copy hands off at once, while the cache of the original is warm; then N to its end; then the others one by one.
         todo = sorted((not a.get("fresh", False), x != "N", x) for x, a in st["arms"].items() if a["done"] < last)
         if not todo:
