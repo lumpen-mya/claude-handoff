@@ -1,0 +1,27 @@
+tasks 70, with tokens recorded in all three arms 70
+no token record: []
+ended with an error: []
+A {'input': 840, 'cache_write': 628955, 'cache_read': 9684795, 'output': 125929} total 10440519 cost $4.745 solved 54 of 70 turns 477 minutes 57.1
+B {'input': 818, 'cache_write': 669291, 'cache_read': 9644622, 'output': 125253} total 10439984 cost $4.896 solved 56 of 70 turns 469 minutes 52.1
+C {'input': 812, 'cache_write': 402358, 'cache_read': 4880412, 'output': 117947} total 5401529 cost $3.279 solved 56 of 70 turns 468 minutes 51.8
+
+B vs A  (positive = saved)
+  tokens: mean of tasks -13.5% (95% -35.7% to +1.6%), median -2.9%, of the total +0.0% (95% -19.6% to +15.7%)
+    min -626.9% (sympy__sympy-22456), max +68.4% (sympy__sympy-15017), used more in 42 of 70; saved in total 535.0000
+  cost: mean of tasks -8.7% (95% -19.6% to -0.8%), median -5.0%, of the total -3.2% (95% -15.2% to +7.4%)
+    min -293.8% (sympy__sympy-22456), max +62.8% (sympy__sympy-15017), used more in 43 of 70; saved in total -0.1505
+  solved only by B: ['15017', '17655', '21612']; only by A: ['19783']
+
+C vs A  (positive = saved)
+  tokens: mean of tasks +38.9% (95% +27.4% to +48.0%), median +47.5%, of the total +48.3% (95% +33.5% to +59.6%)
+    min -230.6% (sympy__sympy-22456), max +92.6% (sympy__sympy-15017), used more in 3 of 70; saved in total 5,038,990.0000
+  cost: mean of tasks +26.7% (95% +17.7% to +34.1%), median +31.8%, of the total +30.9% (95% +18.8% to +41.5%)
+    min -155.8% (sympy__sympy-22456), max +86.1% (sympy__sympy-15017), used more in 9 of 70; saved in total 1.4667
+  solved only by C: ['15017', '17655', '21612']; only by A: ['18698']
+
+C vs B  (positive = saved)
+  tokens: mean of tasks +44.4% (95% +38.1% to +49.7%), median +49.7%, of the total +48.3% (95% +37.9% to +55.6%)
+    min -107.9% (sympy__sympy-15599), max +83.7% (sympy__sympy-16597), used more in 2 of 70; saved in total 5,038,455.0000
+  cost: mean of tasks +32.2% (95% +25.9% to +37.4%), median +36.5%, of the total +33.0% (95% +24.6% to +39.8%)
+    min -101.8% (sympy__sympy-15599), max +75.5% (sympy__sympy-22080), used more in 3 of 70; saved in total 1.6172
+  solved only by C: ['19783']; only by B: ['18698']

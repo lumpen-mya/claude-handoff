@@ -9,3 +9,17 @@ A = no plugin, B = plugin v0.5.5 with defaults, C = plugin with the tool diet on
 - `run.py setup`, then `caffeinate -i -s python run.py run results/<name>.jsonl <task ids>`: at most 2 runs at a time, one row
   saved per run.
 - `results/pilot.jsonl`: 3 tasks, one run per arm. In C the diet was active only on the third task (it needs 2 earlier sessions).
+
+## Main run (2026-12-25, `results/main.jsonl`, summary in `results/main_summary.txt`)
+
+70 tasks (the 73 gradable ones minus the 3 pilot tasks), one run per arm, Claude Code 2.1.358. C started with the diet already
+active (24 tools denied in all 70 runs). Costs are list-price estimates reported by the CLI.
+
+| | Solved | Tokens | Cost | Tokens saved, mean of tasks (95%) | Cost saved, mean of tasks (95%) |
+|---|---|---|---|---|---|
+| A | 54 | 10,440,519 | $4.745 | | |
+| B | 56 | 10,439,984 | $4.896 | -13.5% (-35.7 to +1.6) | -8.7% (-19.6 to -0.8) |
+| C | 56 | 5,401,529 | $3.279 | +38.9% (+27.4 to +48.0) | +26.7% (+17.7 to +34.1) |
+
+Negative = used more. Nothing is excluded: sympy-22456 cost B 7.3x and C 3.3x the tokens of A. One run per arm, one-prompt
+sessions, one library, one model; long sessions are not covered.

@@ -103,6 +103,9 @@ def one(task, arm, out):
                    output=s("outputTokens"), cost=r.get("total_cost_usd"), turns=r.get("num_turns"), models=mu,
                    main_usage={k: v for k, v in (r.get("usage") or {}).items() if isinstance(v, int)},
                    cache_ttl=(r.get("usage") or {}).get("cache_creation"))
+        if r.get("is_error") and (r.get("api_error_status") in (401, 403, 429) or "limit" in str(r.get("result")).lower()[:300]):
+            row["error"] = "limit"  # stopped by the account, not by the task: run it again later
+            row["api_status"] = r.get("api_error_status")
     except subprocess.TimeoutExpired:
         row.update(ok=False, error="timeout")
     except ValueError:
@@ -129,12 +132,12 @@ def run(out, ids):
         sys.exit("token file is missing")
     os.makedirs(os.path.join(BENCH, "raw"), exist_ok=True)
     # a run that never produced tokens (login, usage limit) is not done; every other row, failures included, is kept
-    done = {(r["task"], r["arm"]) for r in map(json.loads, open(out)) if r.get("output") or r["error"] == "timeout"} if os.path.exists(out) else set()
+    done = {(r["task"], r["arm"]) for r in map(json.loads, open(out)) if r["error"] != "limit" and (r.get("output") or r["error"] == "timeout")} if os.path.exists(out) else set()
     for i, tid in enumerate(ids):  # one task at a time; the arm order rotates; each arm runs its tasks in the same order
         arms = [a for a in ARMS[i % 3:] + ARMS[:i % 3] if (tid, a) not in done]
         with cf.ThreadPoolExecutor(2) as ex:
             rows = list(ex.map(lambda a: one(TASKS[tid], a, out), arms))
-        if any(not r.get("output") and r["error"] != "timeout" for r in rows):
+        if any(r["error"] == "limit" or (not r.get("output") and r["error"] != "timeout") for r in rows):
             sys.exit("a run produced no tokens (login or usage limit?): stopping")
 
 
