@@ -77,9 +77,9 @@ for a in ARMS:
         w += sum(Q[c, a][n][0] is False and Q[c, "N"].get(n, (None,))[0] is True for n in ns)
     per[a] = k / max(1, m)
     p1 = sum(math.comb(b + w, i) for i in range(w, b + w + 1)) / 2 ** (b + w)
-    worse = a != "N" and (p1 < 0.05 or ps / max(1, m) < body[0][3] / max(1, body[0][1]) - 0.10)
-    body.append([a, m, per[a], ps, b, w, p1, "excluded" if worse else ""])
-table(["arm", "requests", "cost/request", "passed", "only arm passed", "only N passed", "p one-sided", "rule"], body)
+    worse = a != "N" and (p1 < 0.05 or ps / max(1, m) < body[0][4] / max(1, body[0][1]) - 0.10)
+    body.append([a, m, per[a], sum(cost(A[c, a][0]) for c in chains), ps, b, w, p1, "excluded" if worse else ""])
+table(["arm", "requests", "cost/request", "cost of the whole chains", "passed", "only arm passed", "only N passed", "p one-sided", "rule"], body)
 if len({b[1] for b in body}) == 1:
     ok = [b[0] for b in body if not b[-1]]
     best = min(ok, key=per.get)

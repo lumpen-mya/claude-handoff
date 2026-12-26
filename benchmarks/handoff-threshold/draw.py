@@ -39,5 +39,5 @@ for c, own in chains.items():  # top up from the other chains' projects, none ta
 if os.path.exists(sys.argv[1]):
     sys.exit(f"{sys.argv[1]} exists: the draw is made once")
 json.dump({"name": "main", "seed": SEED, "rule": "shuffle the pool, deal 6 per chain, then add projects of the other chains until the estimated final context reaches 280k", "estimated_context": {c: est(ps) for c, ps in chains.items()},
-           "limits": {"H100": 100000, "H150": 150000, "K150": 150000, "H200": 200000}, "chains": chains}, open(sys.argv[1], "w"), indent=1)
+           "limits": {"H50": 50000, "H100": 100000, "H150": 150000, "K150": 150000}, "chains": chains}, open(sys.argv[1], "w"), indent=1)
 print(json.dumps(chains, indent=1))

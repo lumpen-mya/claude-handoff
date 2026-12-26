@@ -388,11 +388,6 @@ def step(chain, arm, st):
                 st["arms"][x] = {**json.loads(json.dumps(a)), "next": "ask" if x[0] == "K" else "note", "sid": sid, "fresh": True,
                                  "how": ["--resume", a["sid"], "--fork-session", "--session-id", sid]}
                 row.setdefault("forks", []).append(x)
-        for x, size in CFG.get("keep", {}).items():  # only saved, for an arm that may be added later
-            if x not in st.setdefault("kept", {}) and (context or 0) > size:
-                for s, live in spots(chain).items():
-                    clone(live, os.path.join(ROOT, "kept", chain, x, s))
-                st["kept"][x] = json.loads(json.dumps(a))
     if a.get("fresh") and a["next"] in ("start", "request"):
         a["fresh"] = False
     st["last"] = [arm, kind, n]

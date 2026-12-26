@@ -1,27 +1,30 @@
 # At what context size should save-my-tokens hand off?
 
 The plugin tells people to write a handoff note and start a new session from 150k tokens on. That number was never measured. Here long
-chains of [Web-Bench](https://github.com/bytedance/web-bench) projects run in one conversation, which is copied when it passes 100k, 150k
-and 200k, so that every way of going on starts from the same state. Model `claude-sonnet-5-5`, plugin v0.5.5 (`8fe7928`) with the tool
+chains of [Web-Bench](https://github.com/bytedance/web-bench) projects run in one conversation, which is copied when it passes 50k, 100k
+and 150k, so that every way of going on starts from the same state. Model `claude-sonnet-5-5`, plugin v0.5.5 (`8fe7928`) with the tool
 diet on, as arm C of [`../webbench-abc`](../webbench-abc), whose harness, grading and hiding rules are reused.
 
-**State: pilot done, main run started 2026-12-26 with the arms and the rule below unchanged.**
+**State: pilot done, main run started 2026-12-26 ; one arm was changed right after, see below.**
 
 ## Arms
 
 | | When the context has passed | What happens at the end of that request |
 |---|---|---|
 | N | - | goes on; Claude Code's automatic compaction stays at its default and is recorded if it happens |
-| H100, H150, H200 | 100k, 150k, 200k | writes `handoff.md` in the skill's format, then a new session reads it and gets the next request; again at every later passing |
+| H50, H100, H150 | 50k, 100k, 150k | writes `handoff.md` in the skill's format, then a new session reads it and gets the next request; again at every later passing |
 | K150 | 150k | asks for the `/compact <what must survive>` line the plugin recommends, then runs it in the same session; again at every later passing |
 
-No arm hands off below 100k, though the pilot's calculation puts the best size there. N's state right after 50k is therefore saved in every chain
-(`keep` in `results/main.json`), so that an H50 arm could be added later; it is not part of this run or its rule.
+**Change, 2026-12-26 10:43, before any fork and before any result was looked at** (approved by the user): H200 was replaced by H50. The pilot's
+calculation puts the best size at 40k to 50k, below every planned arm, so without a smaller one the run could only have said "100k or less". The
+main run had started at 10:41 with H200; it was stopped after 1 or 2 shared requests per chain, which are kept. Because the first fork is
+now at 50k, the comparison below starts there instead of at 100k; the rest of the rule is unchanged.
 
 ## Decision rule (written 2026-12-26, before any main-run result)
 
-1. Cost per request is compared over the same requests in every arm: from each chain's first fork (100k) to the chain's end, all chains
-   pooled, handoff and compaction cost included. An arm that forks later carries N's shared requests until then.
+1. Cost per request is compared over the same requests in every arm: from the request where N first passed 50k to the chain's end, all chains
+   pooled, handoff and compaction cost included. An arm that forks later carries N's shared requests until then. The cost of the whole
+   chains is reported next to it.
 2. An arm is excluded if it passes clearly fewer of those requests than N: one-sided exact McNemar p < 0.05 on the paired requests, or a
    pass rate more than 10 points lower.
 3. Of the rest the cheapest wins. If it is less than 5% cheaper than H150, 150k stays.
@@ -41,8 +44,8 @@ harness, never measured.
 
 ## Pilot (2026-12-26, `results/pilot.jsonl`, `results/pilot_summary.txt`)
 
-calculator (20 requests) and svg-solar (first 4), neither in the pool, with the limits lowered to 16k, 20k and 24k: 121 steps, $3.34 at list price.
-Its costs and passes say nothing about 100k to 200k; it only shows that the parts work.
+calculator (20 requests) and svg-solar (first 4), neither in the pool, with the limits lowered to 16k, 20k and 24k (arms H100, H150, K150, H200 then): 121 steps, $3.34 at list price.
+Its costs and passes say nothing about the real sizes; it only shows that the parts work.
 
 - A copied conversation read 21784 of the original's 21786 tokens from cache (K150). The H copies read all but 115 to 264 tokens and wrote about
   6.3k new ones, the skill text of the handoff command.
@@ -51,7 +54,7 @@ Its costs and passes say nothing about 100k to 200k; it only shows that the part
 - The harness was killed once on purpose and went on at the same request. Without compaction, the recorded calls add up to the CLI's totals in every step.
 - Notes grow by an addendum per handoff, as the skill says: after 12 handoffs one had 172 lines, and reading it cost $0.038 instead of $0.013.
 
-**Calculated from the pilot, the best size is about 40k to 50k, below every arm of the main run.** Opus 5.6 costs exactly twice Sonnet 5.5 for input,
+**Calculated from the pilot, the best size is about 40k to 50k, below every arm planned at that time.** Opus 5.6 costs exactly twice Sonnet 5.5 for input,
 1h cache writes, cache reads and output, so the calculated size is the same for both unless Opus works differently.
 
 `results/main_estimate.txt` (`estimate.py`): expected contexts, cost and time of the main run.
