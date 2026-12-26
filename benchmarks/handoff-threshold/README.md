@@ -68,6 +68,11 @@ choose H50**, 6.9% cheaper than H150. That view leaves out the one chain where H
 - Moving on at 150k instead of never saved 17% per request, with no clear loss of passes (126 against 130, p = 0.17).
 - H100's exclusion is weaker than its p-value. The test treats requests as independent, but a break in a project fails later requests too: 12 of the
   16 requests only N passed are in two projects (`survey` in c2, `sass` in c3), and `sass` also lost 4 in H150 and 6 in K150. H100 was 12% cheaper than H150.
+- **The exclusion hangs on one slip.** At request 86 (`survey`) H100 used a variable one line before declaring it (`this.body = body` above
+  `const body`), so no question could be created and all 15 requests up to 100 failed; 8 of them N passed. The request before (85) passes, the last
+  handoff was 20 requests earlier, and nothing in the slip points to the note. Without those 8, H100 would have 8 against 4 (p = 0.19), would not be
+  excluded, and the rule would choose 100k. Dropping them after seeing the result would change the rule, so 150k stays, but 100k is not refuted.
+  Checked after the run: the saved sources of requests 86 to 95 were graded again with the same result, so it is not a grading fault.
 - Three chains, one run each.
 
 **Why H50 cost so much in c1.** Two canvas requests (21 and 22) asked for the full HTML in the reply. H50's first note, after request 24, wrote that
