@@ -1,4 +1,5 @@
-"""python3 analyze.py <config.json>: tables, the decision rule, and the calculated break-even. Written before the main run."""
+"""python3 analyze.py <config.json> [ends=c1:60] [chains=c2,c3] [arms=N,H50]: tables, the decision rule, and the calculated break-even.
+Written before the main run; the three options were added after it stopped at the budget, to compare the same requests in every arm shown."""
 import json
 import math
 import os
@@ -9,9 +10,11 @@ cfg = json.load(open(sys.argv[1]))
 load = lambda s: [json.loads(x) for x in open(p)] if os.path.exists(p := os.path.join(here, "results", cfg["name"] + s + ".jsonl")) else []
 R, G = load(""), {(g["chain"], g["arm"], g["request"], g["project"]): g for g in load("_grades")}
 cut = json.load(open(p)) if os.path.exists(p := os.path.join(here, "results", cfg["name"] + "_cut.json")) else {}
+OPT = dict(x.split("=") for x in sys.argv[2:])
+cut.update((k, int(v)) for k, v in (x.split(":") for x in OPT.get("ends", "").split(",") if x))
 ALL = R  # with the steps past a chain's shortened end, which count for no arm
 R = [r for r in R if r["request"] + (r["kind"] != "request") <= cut.get(r["chain"], 10**6)]
-KEYS, ARMS, MOVE = ("input", "cache_write", "cache_read", "output"), ["N", *cfg["limits"]], ("note", "start", "ask", "compact")
+KEYS, ARMS, MOVE = ("input", "cache_write", "cache_read", "output"), OPT["arms"].split(",") if "arms" in OPT else ["N", *cfg["limits"]], ("note", "start", "ask", "compact")
 P = {"sonnet-5-5": {"input": 2.0, "cache_write": 4.0, "cache_read": 0.10, "output": 10.0}, "opus-5-6": {"input": 4.0, "cache_write": 8.0, "cache_read": 0.20, "output": 20.0}}
 usd = lambda r, m="sonnet-5-5", keys=KEYS: sum(r[k] * P[m][k] for k in keys) / 1e6
 cost = lambda rs: sum(r["cost"] for r in rs)
@@ -34,7 +37,8 @@ def path(c, a):
     return [r for r in n if r["request"] <= f] + own, f
 
 
-chains = [c for c in cfg["chains"] if any(r["chain"] == c for r in R)]
+chains = [c for c in cfg["chains"] if any(r["chain"] == c for r in R) and c in OPT.get("chains", c).split(",")]
+R = [r for r in R if r["chain"] in chains and r["arm"] in ARMS]
 A = {(c, a): path(c, a) for c in chains for a in ARMS}
 
 

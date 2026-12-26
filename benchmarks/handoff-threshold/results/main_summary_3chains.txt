@@ -1,0 +1,68 @@
+
+## c1: dom1, canvas, stylus, calculator-files, svelte, vue; first fork after request 24
+
+| arm | forked after | requests | tokens | cost | of it handoff/compact | tokens of it | times | max context | passed | project so far all passed | chain so far all passed | ungraded | cost/request since the first fork |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N | None | 60 | 17396949 | 4.5897 | 0 | 0 | 0 | 248338 | 37 | 12 | 3 | 0 | 0.1096 |
+| H50 | 24 | 60 | 14318118 | 13.3292 | 3.4977 | 4097760 | 20 | 149961 | 37 | 14 | 3 | 0 | 0.3523 |
+| H100 | 32 | 60 | 8680864 | 3.8294 | 0.2292 | 711601 | 2 | 115013 | 36 | 12 | 3 | 0 | 0.0884 |
+| H150 | 40 | 60 | 9268616 | 3.8215 | 0.1268 | 516299 | 1 | 165880 | 36 | 12 | 3 | 0 | 0.0882 |
+
+## c2: esmodule, float, threejs, table, survey, flex, sass; first fork after request 38
+
+| arm | forked after | requests | tokens | cost | of it handoff/compact | tokens of it | times | max context | passed | project so far all passed | chain so far all passed | ungraded | cost/request since the first fork |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N | None | 130 | 33500538 | 6.1790 | 0 | 0 | 0 | 253377 | 103 | 58 | 17 | 0 | 0.0598 |
+| H50 | 38 | 130 | 11254546 | 4.7025 | 0.6720 | 1242159 | 7 | 63311 | 110 | 70 | 17 | 0 | 0.0438 |
+| H100 | 66 | 130 | 13665082 | 4.2222 | 0.1867 | 583932 | 2 | 109087 | 96 | 60 | 17 | 0 | 0.0386 |
+| H150 | 88 | 130 | 21958210 | 5.2415 | 0.1100 | 499804 | 1 | 160233 | 104 | 60 | 17 | 0 | 0.0496 |
+
+## c3: unocss, grid, less, sass, react-no-ts, bom; first fork after request 29
+
+| arm | forked after | requests | tokens | cost | of it handoff/compact | tokens of it | times | max context | passed | project so far all passed | chain so far all passed | ungraded | cost/request since the first fork |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N | None | 90 | 22182504 | 4.9139 | 0 | 0 | 0 | 241545 | 65 | 36 | 9 | 0 | 0.0694 |
+| H50 | 29 | 90 | 9430900 | 4.2415 | 0.6442 | 1171136 | 7 | 61091 | 65 | 36 | 9 | 0 | 0.0584 |
+| H100 | 50 | 90 | 12492530 | 3.9858 | 0.2157 | 693828 | 2 | 109341 | 61 | 36 | 9 | 0 | 0.0542 |
+| H150 | 61 | 90 | 14745331 | 4.2666 | 0.1195 | 495179 | 1 | 158906 | 61 | 36 | 9 | 0 | 0.0588 |
+
+## All chains, requests after each chain's first fork
+
+| arm | requests | cost/request | cost of the whole chains | passed | only arm passed | only N passed | p one-sided | rule |
+|---|---|---|---|---|---|---|---|---|
+| N | 189 | 0.0724 | 15.6826 | 130 | 0 | 0 | 1.0000 |  |
+| H50 | 189 | 0.1073 | 22.2732 | 137 | 13 | 6 | 0.9682 |  |
+| H100 | 189 | 0.0531 | 12.0374 | 118 | 4 | 16 | 0.0059 | excluded |
+| H150 | 189 | 0.0600 | 13.3295 | 126 | 3 | 7 | 0.1719 |  |
+
+rule: cheapest H150; against H150 +0.0% -> keep 150k
+
+## Calculated break-even
+N: 2.350 calls and 1478 tokens of context per request
+
+| way | prices | context after | one move at 150k $ | best size | within 5% of the best (context part only) | $/request at 100k | 150k | 200k |
+|---|---|---|---|---|---|---|---|---|
+| note + new session | sonnet-5-5 | 40463 | 0.1530 | 80280 | 66k-102k | 0.0200 | 0.0244 | 0.0298 |
+| note + new session + work done again | sonnet-5-5 | 40463 | 0.3208 | 101252 | 81k-131k | 0.0242 | 0.0267 | 0.0313 |
+| note + new session | opus-5-6 | 40463 | 0.3061 | 80280 | 66k-102k | 0.0400 | 0.0489 | 0.0596 |
+| note + new session + work done again | opus-5-6 | 40463 | 0.6415 | 101252 | 81k-131k | 0.0483 | 0.0534 | 0.0627 |
+$/request here is only what depends on the size: re-reading the context, plus the moves spread over the requests between them.
+
+## Checks
+steps 778 cost 48.7304 | past a shortened end 386 26.4476 | ends {'c1': 60, 'c2': 130, 'c3': 90} | errors [] | redone 5 | blocked 0 | touched other projects [] | outside 0 | other ports [] | port busy 0 | denied changed 0
+automatic compactions []
+record mismatch outside compactions [('c2', 'N', 30, 'request'), ('c2', 'H150', 106, 'request'), ('c1', 'H100', 40, 'request'), ('c1', 'H50', 39, 'request')]
+list price check, largest difference 5.00000000069889e-07
+
+fork: first call of a copied conversation against the original's last call
+c2 H50 original 50340 | copy read 49669 wrote 6866
+c1 H50 original 52666 | copy read 52077 wrote 6786
+c3 H50 original 50628 | copy read 50157 wrote 6665
+c1 H100 original 100964 | copy read 100597 wrote 6562
+c2 H100 original 100917 | copy read 100611 wrote 6501
+c3 H100 original 100602 | copy read 99794 wrote 7001
+c2 H150 original 152004 | copy read 151336 wrote 6864
+c1 H150 original 156825 | copy read 155940 wrote 7080
+c3 H150 original 150285 | copy read 149802 wrote 6677
+cold cache at the start of a request []
+notes [('c2', 'H50', 38, {'lines': 12, 'new_lines': 12, 'chars': 3185, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 24, {'lines': 14, 'new_lines': 14, 'chars': 3116, 'kept_old': True, 'headings': 7}), ('c3', 'H50', 29, {'lines': 14, 'new_lines': 14, 'chars': 3234, 'kept_old': True, 'headings': 7}), ('c1', 'H100', 32, {'lines': 15, 'new_lines': 15, 'chars': 3483, 'kept_old': True, 'headings': 7}), ('c2', 'H100', 66, {'lines': 18, 'new_lines': 18, 'chars': 3007, 'kept_old': True, 'headings': 7}), ('c3', 'H100', 50, {'lines': 18, 'new_lines': 18, 'chars': 4133, 'kept_old': True, 'headings': 7}), ('c2', 'H150', 88, {'lines': 19, 'new_lines': 19, 'chars': 3285, 'kept_old': True, 'headings': 7}), ('c1', 'H150', 40, {'lines': 16, 'new_lines': 16, 'chars': 4777, 'kept_old': True, 'headings': 7}), ('c3', 'H150', 61, {'lines': 14, 'new_lines': 14, 'chars': 3825, 'kept_old': True, 'headings': 7}), ('c2', 'H100', 100, {'lines': 34, 'new_lines': 16, 'chars': 5648, 'kept_old': True, 'headings': 7}), ('c3', 'H100', 74, {'lines': 34, 'new_lines': 16, 'chars': 8025, 'kept_old': True, 'headings': 7}), ('c1', 'H100', 46, {'lines': 41, 'new_lines': 26, 'chars': 8510, 'kept_old': True, 'headings': 0}), ('c2', 'H50', 54, {'lines': 24, 'new_lines': 12, 'chars': 6168, 'kept_old': True, 'headings': 0}), ('c2', 'H50', 69, {'lines': 37, 'new_lines': 13, 'chars': 8943, 'kept_old': True, 'headings': 0}), ('c3', 'H50', 46, {'lines': 33, 'new_lines': 19, 'chars': 6384, 'kept_old': True, 'headings': 0}), ('c2', 'H50', 80, {'lines': 50, 'new_lines': 13, 'chars': 12031, 'kept_old': True, 'headings': 0}), ('c3', 'H50', 55, {'lines': 46, 'new_lines': 13, 'chars': 9297, 'kept_old': True, 'headings': 0}), ('c2', 'H50', 95, {'lines': 62, 'new_lines': 12, 'chars': 15559, 'kept_old': True, 'headings': 0}), ('c3', 'H50', 63, {'lines': 66, 'new_lines': 20, 'chars': 12539, 'kept_old': True, 'headings': 0}), ('c2', 'H50', 111, {'lines': 75, 'new_lines': 13, 'chars': 18169, 'kept_old': True, 'headings': 0}), ('c3', 'H50', 71, {'lines': 79, 'new_lines': 13, 'chars': 15146, 'kept_old': True, 'headings': 0}), ('c2', 'H50', 124, {'lines': 90, 'new_lines': 15, 'chars': 21432, 'kept_old': True, 'headings': 0}), ('c3', 'H50', 77, {'lines': 94, 'new_lines': 15, 'chars': 17937, 'kept_old': True, 'headings': 0}), ('c3', 'H50', 84, {'lines': 115, 'new_lines': 21, 'chars': 21303, 'kept_old': True, 'headings': 0}), ('c1', 'H50', 28, {'lines': 24, 'new_lines': 10, 'chars': 6092, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 30, {'lines': 39, 'new_lines': 15, 'chars': 9112, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 31, {'lines': 54, 'new_lines': 15, 'chars': 12076, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 32, {'lines': 68, 'new_lines': 14, 'chars': 14082, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 33, {'lines': 81, 'new_lines': 13, 'chars': 16171, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 34, {'lines': 96, 'new_lines': 15, 'chars': 18847, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 35, {'lines': 111, 'new_lines': 15, 'chars': 21317, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 36, {'lines': 127, 'new_lines': 16, 'chars': 24368, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 37, {'lines': 143, 'new_lines': 16, 'chars': 26719, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 38, {'lines': 158, 'new_lines': 15, 'chars': 30118, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 39, {'lines': 174, 'new_lines': 16, 'chars': 33225, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 40, {'lines': 189, 'new_lines': 15, 'chars': 36677, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 46, {'lines': 205, 'new_lines': 16, 'chars': 40266, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 49, {'lines': 223, 'new_lines': 18, 'chars': 44187, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 52, {'lines': 240, 'new_lines': 17, 'chars': 47898, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 54, {'lines': 254, 'new_lines': 14, 'chars': 51695, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 56, {'lines': 269, 'new_lines': 15, 'chars': 55522, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 58, {'lines': 285, 'new_lines': 16, 'chars': 58942, 'kept_old': True, 'headings': 7}), ('c1', 'H50', 59, {'lines': 300, 'new_lines': 15, 'chars': 61798, 'kept_old': True, 'headings': 7})]

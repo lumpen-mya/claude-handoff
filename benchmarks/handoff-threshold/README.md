@@ -5,7 +5,7 @@ chains of [Web-Bench](https://github.com/bytedance/web-bench) projects run in on
 and 150k, so that every way of going on starts from the same state. Model `claude-sonnet-5-5`, plugin v0.5.5 (`8fe7928`) with the tool
 diet on, as arm C of [`../webbench-abc`](../webbench-abc), whose harness, grading and hiding rules are reused.
 
-**State: pilot done, main run started 2026-12-26 ; one arm was changed right after, see below.**
+**Result: 150k stays, on incomplete data.** The main run stopped at its budget on 2026-12-26 before one arm of one chain had run. See Results.
 
 ## Arms
 
@@ -43,6 +43,51 @@ of the chain so far passes. Neither changes the decision.
 
 Separately, `analyze.py` calculates the break-even size from recorded values (calls per request, context growth per request, cost of a move,
 cache prices) for Sonnet 5.5 and Opus 5.6 prices, to compare with the measurement.
+
+## Results (2026-12-26)
+
+**What is missing.** The run stopped by itself at $78.56 (pilot included). c2 (130 requests) and c3 (90) are complete in all arms. c1 is complete
+to request 60 in N, H50, H100 and H150; **K150 never ran in c1**. `trim()` had already shortened the chains (`results/main_cut.json`: c1 65, c2 130,
+c3 90) but could not foresee what H50 cost in c1. So the rule's "all chains, all arms" does not exist; there are two partial views, chosen after the
+stop by what was complete. $26 of the spending lies past the shortened ends and is in no table.
+
+Cost per request from the request where N first passed 50k, moves included; whole-chain cost next to it.
+
+| | three chains, c1 to request 60 (189 requests) | whole chains | passed | c2 and c3 only (153 requests) | whole chains | passed |
+|---|---|---|---|---|---|---|
+| N | $0.0724 | $15.68 | 130 | $0.0637 | $11.09 | 111 |
+| H50 | $0.1073 | $22.27 | 137 | $0.0496 | $8.94 | 118 |
+| H100 | $0.0531 | $12.04 | 118 (p = 0.006, excluded) | $0.0448 | $8.21 | 100 (p = 0.010, excluded) |
+| H150 | $0.0600 | $13.33 | 126 | $0.0533 | $9.51 | 108 |
+| K150 | not run in c1 | | | $0.0513 | $9.20 | 109 |
+
+**The rule** on three chains: H100 is excluded for fewer passes, H150 is the cheapest of the rest, 150k stays. **On c2 and c3 alone the same rule would
+choose H50**, 6.9% cheaper than H150. That view leaves out the one chain where H50 went wrong, so it is not used for the decision.
+
+**How firm this is**
+- Moving on at 150k instead of never saved 17% per request, with no clear loss of passes (126 against 130, p = 0.17).
+- H100's exclusion is weaker than its p-value. The test treats requests as independent, but a break in a project fails later requests too: 12 of the
+  16 requests only N passed are in two projects (`survey` in c2, `sass` in c3), and `sass` also lost 4 in H150 and 6 in K150. H100 was 12% cheaper than H150.
+- Three chains, one run each.
+
+**Why H50 cost so much in c1.** Two canvas requests (21 and 22) asked for the full HTML in the reply. H50's first note, after request 24, wrote that
+down as a standing rule for all canvas requests. From then on 14 of its 16 canvas replies pasted whole files (651,000 characters; no other arm had one reply over
+4,000), which filled the new session past 50k and caused a handoff after nearly every request. This is one event, but each handoff is a chance for
+such a mistake, and smaller limits mean more handoffs. H100's note carried the same wish as "when asked" and did no harm.
+
+**Notes only grow.** The skill adds an addendum per handoff and never shortens. After 20 handoffs the note in c1 was 62 kB; the new session started at
+36k of context instead of 11k, and its start cost $0.107 instead of $0.016.
+
+**Calculated against measured.** On c2 and c3 the calculation puts the best size at 52k to 58k (within 5%: about 42k to 76k), with three chains, H50's trouble
+included, at 80k to 101k. Opus 5.6 gives the same sizes, since all four prices are double. Measured cost agrees that less than 150k is cheaper, but
+H100 beat H50 in every chain. The calculation knows neither passes nor growing notes.
+
+**Checks.** No request ended in an error, no automatic compaction in any arm (N reached 253k in the compared range), nothing written outside the project, list
+prices match the CLI's to $0.001. 5 steps cut off by stopping the harness were rolled back and sent again. The plugin's cold-cache warning blocked K150's
+first request after the fork in c2 and c3, about 80 minutes after the compaction; it was sent again.
+
+Tables: `results/main_summary_3chains.txt` (`ends=c1:60 arms=N,H50,H100,H150`), `results/main_summary_2chains.txt` (`chains=c2,c3`). These options were added to
+`analyze.py` after the stop; the calculation and the rule in it are unchanged.
 
 ## Chains
 
