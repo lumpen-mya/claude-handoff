@@ -5,7 +5,7 @@ chains of [Web-Bench](https://github.com/bytedance/web-bench) projects run in on
 and 200k, so that every way of going on starts from the same state. Model `claude-sonnet-5-5`, plugin v0.5.5 (`8fe7928`) with the tool
 diet on, as arm C of [`../webbench-abc`](../webbench-abc), whose harness, grading and hiding rules are reused.
 
-**State: pilot only. The main run has not been started.**
+**State: pilot done, main run started 2026-12-26 with the arms and the rule below unchanged.**
 
 ## Arms
 
@@ -14,6 +14,9 @@ diet on, as arm C of [`../webbench-abc`](../webbench-abc), whose harness, gradin
 | N | - | goes on; Claude Code's automatic compaction stays at its default and is recorded if it happens |
 | H100, H150, H200 | 100k, 150k, 200k | writes `handoff.md` in the skill's format, then a new session reads it and gets the next request; again at every later passing |
 | K150 | 150k | asks for the `/compact <what must survive>` line the plugin recommends, then runs it in the same session; again at every later passing |
+
+No arm hands off below 100k, though the pilot's calculation puts the best size there. N's state right after 50k is therefore saved in every chain
+(`keep` in `results/main.json`), so that an H50 arm could be added later; it is not part of this run or its rule.
 
 ## Decision rule (written 2026-12-26, before any main-run result)
 
