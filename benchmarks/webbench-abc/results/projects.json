@@ -1,0 +1,47 @@
+{
+ "seed": 20261226,
+ "rule": "random.Random(seed).sample(sorted(pool), 8)",
+ "pool": [
+  "bom",
+  "calculator-files",
+  "canvas",
+  "dom",
+  "dom1",
+  "draw",
+  "esmodule",
+  "flex",
+  "float",
+  "form",
+  "grid",
+  "less",
+  "pull-loading",
+  "react",
+  "react-no-ts",
+  "sass",
+  "styled-components",
+  "stylus",
+  "survey",
+  "svelte",
+  "svg",
+  "table",
+  "tailwind",
+  "threejs",
+  "unocss",
+  "vue"
+ ],
+ "excluded": {
+  "angular": "reference src fails or flakes on its own tests",
+  "calculator": "pilot",
+  "svg-solar": "reference src fails or flakes on its own tests"
+ },
+ "picked": [
+  "draw",
+  "svg",
+  "tailwind",
+  "dom",
+  "react",
+  "form",
+  "styled-components",
+  "pull-loading"
+ ]
+}
