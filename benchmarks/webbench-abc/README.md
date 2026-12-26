@@ -4,12 +4,25 @@ How many tokens and dollars does save-my-tokens save in a long session? Tasks: [
 (Apache-2.0, commit `7b31ca2`). Each project's `task-1`..`task-20` are sent in order to one Claude Code session with `--resume`, in three
 arms: A no plugin, B plugin with defaults, C plugin with the tool diet on. Model `claude-sonnet-5-5`, plugin v0.5.5 (`8fe7928`).
 
-Status: preparation and pilot only. The main run (`results/projects.json`, 8 projects x 20 requests x 3 arms) has not been started.
+## Main run (2026-12-26, `results/main.jsonl`, all tables in `results/main_summary.txt`)
+
+8 projects x 20 requests x 3 arms, one session per project and arm, Claude Code 2.1.358. All 480 requests finished without a timeout, a
+limit or a resend. Costs are list-price estimates reported by the CLI.
+
+| | Passed (of 160) | Tokens | Cost | Tokens saved, mean of projects (95%) | Cost saved, mean of projects (95%) |
+|---|---|---|---|---|---|
+| A | 130 | 14813852 | $5.426173 | | |
+| B | 135 | 14750890 | $5.234876 | -5.3% (-22.5 to 9.9) | -3.2% (-18.7 to 11.4) |
+| C | 133 | 9884741 | $4.583316 | 32.2% (24.1 to 38.6) | 13.3% (5.4 to 21.2) |
+
+The interval resamples the 8 projects. With one session per cell, chance differences between sessions are part of it. The largest
+context was 114424 tokens, so the plugin's 150k advice never appeared.
 
 ## Files
 
 - `validate.py`: grades every candidate's reference `src` twice and draws the 8 projects. `results/validate.jsonl`, `results/projects.json`.
 - `run.py`: `setup` makes the three homes; `run <out.jsonl> <requests> <project>...` runs, and continues where it stopped.
+- `analyze.py <rows.jsonl>`: the tables, written before the results were known.
 - `grade.py`: Playwright grading in a separate checkout. `results/pilot.jsonl`: calculator, first 5 requests, one row per request.
 
 ```
@@ -45,5 +58,5 @@ pass gave them 10 s per test instead of their own 30 s.
 ## Limits
 
 - `--resume` starts a new process per request, so B and C run their session-start hooks 20 times instead of once.
-- The plugin suggests `/compact` from 150k tokens on. Nobody follows the suggestion here, so that saving is not measured.
+- The plugin suggests `/compact` from 150k tokens on. No session got that far, so that saving is not measured.
 - A and B share a cached prompt prefix; C has its own tool list, so C's first session after an hour's pause writes it again.
