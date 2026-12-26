@@ -1,0 +1,45 @@
+{
+ "name": "main",
+ "seed": 20261227,
+ "rule": "shuffle the pool, deal 6 per chain, then add projects of the other chains until the estimated final context reaches 280k",
+ "estimated_context": {
+  "c1": 289803,
+  "c2": 343452,
+  "c3": 289950
+ },
+ "limits": {
+  "H100": 100000,
+  "H150": 150000,
+  "K150": 150000,
+  "H200": 200000
+ },
+ "chains": {
+  "c1": [
+   "dom1",
+   "canvas",
+   "stylus",
+   "calculator-files",
+   "svelte",
+   "vue",
+   "grid"
+  ],
+  "c2": [
+   "esmodule",
+   "float",
+   "threejs",
+   "table",
+   "survey",
+   "flex",
+   "sass",
+   "less"
+  ],
+  "c3": [
+   "unocss",
+   "grid",
+   "less",
+   "sass",
+   "react-no-ts",
+   "bom"
+  ]
+ }
+}

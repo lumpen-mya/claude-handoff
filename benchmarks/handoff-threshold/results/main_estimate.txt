@@ -1,0 +1,12 @@
+growth x0.8 c1: 140 requests, final context of N 233902, N $7.06 moves 0, H100 $3.11 moves 2, H150 $2.00 moves 1, K150 $2.00 moves 1, H200 $0.79 moves 1 | 1.2 h
+growth x0.8 c2: 160 requests, final context of N 276822, N $8.85 moves 0, H100 $4.15 moves 3, H150 $3.23 moves 1, K150 $3.23 moves 1, H200 $1.76 moves 1 | 1.5 h
+growth x0.8 c3: 120 requests, final context of N 234020, N $6.05 moves 0, H100 $2.70 moves 2, H150 $1.75 moves 1, K150 $1.75 moves 1, H200 $0.70 moves 1 | 1.0 h
+growth x0.8: total $49.1, agent time 1.5 h, grading 2.0 h in parallel
+growth x1.0 c1: 140 requests, final context of N 289803, N $7.94 moves 0, H100 $3.73 moves 3, H150 $3.17 moves 2, K150 $3.17 moves 2, H200 $1.75 moves 1 | 1.4 h
+growth x1.0 c2: 160 requests, final context of N 343452, N $10.05 moves 0, H100 $4.49 moves 3, H150 $3.87 moves 2, K150 $3.87 moves 2, H200 $3.03 moves 1 | 1.8 h
+growth x1.0 c3: 120 requests, final context of N 289950, N $6.80 moves 0, H100 $3.24 moves 3, H150 $2.74 moves 2, K150 $2.74 moves 2, H200 $1.53 moves 1 | 1.2 h
+growth x1.0: total $62.1, agent time 1.8 h, grading 2.4 h in parallel
+growth x1.3 c1: 140 requests, final context of N 373654, N $9.27 moves 0, H100 $4.22 moves 4, H150 $3.67 moves 2, K150 $3.67 moves 2, H200 $3.17 moves 1 | 1.6 h
+growth x1.3 c2: 160 requests, final context of N 443398, N $11.86 moves 0, H100 $5.02 moves 4, H150 $4.80 moves 3, K150 $4.80 moves 3, H200 $4.20 moves 2 | 2.0 h
+growth x1.3 c3: 120 requests, final context of N 373845, N $7.94 moves 0, H100 $3.67 moves 4, H150 $3.16 moves 2, K150 $3.16 moves 2, H200 $2.76 moves 1 | 1.4 h
+growth x1.3: total $75.4, agent time 2.0 h, grading 2.7 h in parallel

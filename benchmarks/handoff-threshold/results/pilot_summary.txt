@@ -1,0 +1,51 @@
+
+## p1: calculator, svg-solar; first fork after request 7
+
+| arm | forked after | requests | tokens | cost | of it handoff/compact | tokens of it | times | max context | passed | project so far all passed | chain so far all passed | ungraded | cost/request since the first fork |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N | None | 24 | 1381397 | 0.4450 | 0 | 0 | 0 | 39483 | 19 | 17 | 13 | 0 | 0.0201 |
+| H100 | 7 | 24 | 1992647 | 1.3925 | 0.8633 | 942186 | 12 | 30040 | 18 | 18 | 14 | 0 | 0.0759 |
+| H150 | 11 | 24 | 1249980 | 0.6582 | 0.1916 | 295873 | 3 | 29648 | 18 | 17 | 13 | 0 | 0.0327 |
+| K150 | 11 | 24 | 1447473 | 0.9351 | 0.3036 | 255066 | 5 | 24827 | 18 | 14 | 10 | 0 | 0.0490 |
+| H200 | 14 | 24 | 1250971 | 0.5820 | 0.1439 | 209411 | 2 | 33768 | 17 | 17 | 13 | 0 | 0.0282 |
+
+## All chains, requests after each chain's first fork
+
+| arm | requests | cost/request | passed | only arm passed | only N passed | p one-sided | rule |
+|---|---|---|---|---|---|---|---|
+| N | 17 | 0.0201 | 12 | 0 | 0 | 1.0000 |  |
+| H100 | 17 | 0.0759 | 11 | 1 | 2 | 0.5000 |  |
+| H150 | 17 | 0.0327 | 11 | 0 | 1 | 0.5000 |  |
+| K150 | 17 | 0.0490 | 11 | 0 | 1 | 0.5000 |  |
+| H200 | 17 | 0.0282 | 10 | 0 | 2 | 0.2500 | excluded |
+
+rule: cheapest N; against H150 -38.4% -> choose N
+
+## Calculated break-even
+N: 2.375 calls and 1204 tokens of context per request
+
+| way | prices | context after | one move at 150k $ | best size | within 5% of the best (context part only) | $/request at 100k | 150k | 200k |
+|---|---|---|---|---|---|---|---|---|
+| note + new session | sonnet-5-5 | 15835 | 0.1059 | 42381 | 34k-55k | 0.0151 | 0.0206 | 0.0264 |
+| note + new session + work done again | sonnet-5-5 | 15835 | 0.1197 | 44897 | 36k-59k | 0.0153 | 0.0208 | 0.0265 |
+| note + new session | opus-5-6 | 15835 | 0.2117 | 42381 | 34k-55k | 0.0302 | 0.0413 | 0.0528 |
+| note + new session + work done again | opus-5-6 | 15835 | 0.2393 | 44897 | 36k-59k | 0.0305 | 0.0415 | 0.0530 |
+| /compact | sonnet-5-5 | 16741 | 0.0868 | 41453 | 34k-54k | 0.0150 | 0.0206 | 0.0264 |
+| /compact + work done again | sonnet-5-5 | 16741 | 0.1333 | 49627 | 40k-65k | 0.0156 | 0.0210 | 0.0267 |
+| /compact | opus-5-6 | 16741 | 0.1737 | 41453 | 34k-54k | 0.0299 | 0.0412 | 0.0527 |
+| /compact + work done again | opus-5-6 | 16741 | 0.2666 | 49627 | 40k-65k | 0.0313 | 0.0420 | 0.0534 |
+$/request here is only what depends on the size: re-reading the context, plus the moves spread over the requests between them.
+
+## Checks
+steps 121 spent 3.3425 | errors [] | redone 1 | blocked 0 | touched other projects [] | outside 0 | other ports [] | port busy 0 | denied changed 0
+automatic compactions []
+record mismatch outside compactions []
+list price check, largest difference 0.0006511999999999907
+
+fork: first call of a copied conversation against the original's last call
+p1 H100 original 16154 | copy read 16039 wrote 6252
+p1 H150 original 21786 | copy read 21522 wrote 6467
+p1 K150 original 21786 | copy read 21784 wrote 161
+p1 H200 original 25616 | copy read 25363 wrote 6456
+cold cache at the start of a request []
+notes [('p1', 'H100', 7, {'lines': 15, 'new_lines': 15, 'chars': 1791, 'kept_old': True, 'headings': 7}), ('p1', 'H150', 11, {'lines': 15, 'new_lines': 15, 'chars': 2451, 'kept_old': True, 'headings': 7}), ('p1', 'H200', 14, {'lines': 16, 'new_lines': 16, 'chars': 3349, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 11, {'lines': 32, 'new_lines': 17, 'chars': 3694, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 13, {'lines': 46, 'new_lines': 14, 'chars': 5540, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 15, {'lines': 60, 'new_lines': 14, 'chars': 7366, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 16, {'lines': 75, 'new_lines': 15, 'chars': 9291, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 17, {'lines': 89, 'new_lines': 14, 'chars': 11269, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 18, {'lines': 103, 'new_lines': 14, 'chars': 12906, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 19, {'lines': 116, 'new_lines': 13, 'chars': 14445, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 20, {'lines': 130, 'new_lines': 14, 'chars': 16220, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 21, {'lines': 145, 'new_lines': 15, 'chars': 17859, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 22, {'lines': 159, 'new_lines': 14, 'chars': 19821, 'kept_old': True, 'headings': 7}), ('p1', 'H100', 23, {'lines': 172, 'new_lines': 13, 'chars': 21549, 'kept_old': True, 'headings': 7}), ('p1', 'H150', 16, {'lines': 30, 'new_lines': 15, 'chars': 4459, 'kept_old': True, 'headings': 7}), ('p1', 'H150', 21, {'lines': 44, 'new_lines': 14, 'chars': 6600, 'kept_old': True, 'headings': 7}), ('p1', 'H200', 21, {'lines': 38, 'new_lines': 22, 'chars': 6738, 'kept_old': True, 'headings': 7})]
