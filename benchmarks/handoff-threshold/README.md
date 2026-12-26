@@ -49,7 +49,7 @@ cache prices) for Sonnet 5.5 and Opus 5.6 prices, to compare with the measuremen
 **What is missing.** The run stopped by itself at $78.56 (pilot included). c2 (130 requests) and c3 (90) are complete in all arms. c1 is complete
 to request 60 in N, H50, H100 and H150; **K150 never ran in c1**. `trim()` had already shortened the chains (`results/main_cut.json`: c1 65, c2 130,
 c3 90) but could not foresee what H50 cost in c1. So the rule's "all chains, all arms" does not exist; there are two partial views, chosen after the
-stop by what was complete. $26 of the spending lies past the shortened ends and is in no table.
+stop by what was complete. $23 of the spending lies past the compared ends and is in no table.
 
 Cost per request from the request where N first passed 50k, moves included; whole-chain cost next to it.
 
@@ -82,7 +82,7 @@ such a mistake, and smaller limits mean more handoffs. H100's note carried the s
 included, at 80k to 101k. Opus 5.6 gives the same sizes, since all four prices are double. Measured cost agrees that less than 150k is cheaper, but
 H100 beat H50 in every chain. The calculation knows neither passes nor growing notes.
 
-**Checks.** No request ended in an error, no automatic compaction in any arm (N reached 253k in the compared range), nothing written outside the project, list
+**Checks.** No request ended in an error, no automatic compaction in the compared range (N reached 253k there; once later, in c1 N after request 103, at 368k), nothing written outside the project, list
 prices match the CLI's to $0.001. 5 steps cut off by stopping the harness were rolled back and sent again. The plugin's cold-cache warning blocked K150's
 first request after the fork in c2 and c3, about 80 minutes after the compaction; it was sent again.
 
