@@ -15,6 +15,43 @@ def codex_size(d):
     return (p.get('info') or {}).get('last_token_usage') or None
 
 
+def grok_state(lines):
+    # Grok Build's updates.jsonl: `_meta.totalTokens` is the context after the latest reply; `turn_completed`
+    # ends a turn (in the middle of one the idle time counts from the turn before, and nobody asks for it).
+    tok = end = None
+    for line in reversed(lines):
+        if '"totalTokens"' not in line and '"turn_completed"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+            p = d['params']
+            meta = p.get('_meta') or {}
+            tok = tok or meta.get('totalTokens')
+            if (not end and p['update'].get('sessionUpdate') == 'turn_completed'
+                    and meta.get('cancellationCategory') != 'HookDenied'):  # a prompt the idle notice held is no turn
+                end = d['timestamp']
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        if tok and end:
+            break
+    if tok:
+        print(int(datetime.now(timezone.utc).timestamp() - end) if end else 0, tok, end or 0)
+
+
+def grok_after_compact(data):
+    at = data.rfind(b'"sessionUpdate":"auto_compact_completed"')
+    if at >= 0:
+        for line in data[data.find(b'\n', at) + 1:].split(b'\n'):
+            if b'"totalTokens"' in line:
+                try:
+                    tok = (json.loads(line)['params'].get('_meta') or {}).get('totalTokens')
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    continue
+                if tok:
+                    print(tok)
+                    return
+
+
 def codex_after_compact(data):
     at = data.rfind(b'"type":"compacted"')
     for line in data[data.find(b'\n', at) + 1:].split(b'\n') if at >= 0 else []:
@@ -35,6 +72,8 @@ def after_compact(path):
         f.seek(0, 2)
         f.seek(max(0, f.tell() - 64_000_000))
         data = f.read()
+    if os.path.basename(path) == 'updates.jsonl':
+        return grok_after_compact(data)
     at = data.rfind(b'"subtype":"compact_boundary"')
     if at < 0:
         return codex_after_compact(data)
@@ -61,6 +100,8 @@ def main():
         f.seek(0, 2)
         f.seek(max(0, f.tell() - 2_000_000))
         lines = f.read().decode('utf-8', 'ignore').splitlines()
+    if os.path.basename(sys.argv[1]) == 'updates.jsonl':
+        return grok_state(lines)
     for line in reversed(lines):
         try:
             d = json.loads(line)

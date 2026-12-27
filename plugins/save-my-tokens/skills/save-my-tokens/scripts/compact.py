@@ -96,6 +96,14 @@ EXACT = {"cat", "head", "tail", "sed", "awk", "less", "more", "echo", "printf", 
 BOUNDED = re.compile(r"\|\s*(head|tail|wc|less|more)\b|(^|[^0-9&])>\s*[^&\s]")
 
 
+def untouched(cmd):
+    if "__hc_log" in cmd or "HANDOFF_RAW=1" in cmd or BOUNDED.search(cmd):
+        return True
+    first = re.sub(r"^\s*(cd [^;&]*(;|&&)\s*)*", "", cmd)
+    first = re.sub(r"^([A-Za-z_]\w*=\S*\s+)*", "", first).split(" ", 1)[0]
+    return first in EXACT
+
+
 def post():
     import json
     if os.environ.get("HANDOFF_COMPACT", "on") == "off":
@@ -114,13 +122,11 @@ def post():
         pass
     cmd = (data.get("tool_input") or {}).get("command") or ""
     res = data.get("tool_response")
+    if "GROK_PLUGIN_ROOT" in os.environ:
+        return post_grok(cmd, res)
     if not isinstance(res, dict) or res.get("isImage") or res.get("backgroundTaskId"):
         return
-    if "__hc_log" in cmd or "HANDOFF_RAW=1" in cmd or BOUNDED.search(cmd):
-        return
-    first = re.sub(r"^\s*(cd [^;&]*(;|&&)\s*)*", "", cmd)
-    first = re.sub(r"^([A-Za-z_]\w*=\S*\s+)*", "", first).split(" ", 1)[0]
-    if first in EXACT:
+    if untouched(cmd):
         return
     out, err = res.get("stdout") or "", res.get("stderr") or ""
     if not isinstance(out, str) or not isinstance(err, str):
@@ -147,6 +153,76 @@ def post():
     upd["stdout"], upd["stderr"] = so, se
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
                                              "updatedToolOutput": upd}}, ensure_ascii=False))
+    if os.getpid() % 50 == 0:
+        prune()
+
+
+# Grok Build cuts a result itself: the model reads the start and the end, 20,000 characters or more, errors in
+# between are lost, and the whole output stays in a file of the session. So fold that file, and point to it.
+GROK_HEAD = re.compile(r"(exit: .*?)(?: \[truncated: .* full output at: (.+)\])?")
+
+
+def grok_fold(text, path, cut):
+    """`text` as Grok would show it -> the folded whole output, or None to leave it alone."""
+    full, limit = text, 10_000_000
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(limit)
+            if os.path.getsize(path) > 2 * limit:
+                f.seek(-limit, 2)
+                raw += "\n… error lines from here on were not searched …\n".encode()
+            full = (raw + f.read()).decode("utf-8", "replace")
+    except (OSError, TypeError, ValueError):
+        path = None
+    log = path or os.path.join(LOG_DIR, time.strftime("grok-%Y%m%d-%H%M%S-") + str(os.getpid()) + ".log")
+    lines = clean(full)
+    out = shrink(lines, log)
+    if out is lines and cut and path:  # Grok cut it, but it is short once redraws and repeats are gone
+        out = lines + [f"… redraws and repeated lines removed — full output: {log} …"]
+    new = "\n".join(out) + "\n"
+    if out is lines or len(new) >= len(text):
+        record(len(text), len(text))
+        return None
+    if not path:
+        try:
+            os.makedirs(LOG_DIR, exist_ok=True)
+            with open(log, "w") as f:
+                f.write(full)
+        except OSError:
+            return None
+    record(len(text), len(new))
+    return new
+
+
+def post_grok(cmd, res):
+    import json
+    new = None
+    if isinstance(res, dict) and res.get("type") == "TaskOutput":  # a command that went to the background
+        for t in [res.get("Result")] + ((res.get("MultiResult") or {}).get("results") or []):
+            if (isinstance(t, dict) and isinstance(t.get("output"), str)
+                    and "/terminal/" in str(t.get("output_file")) and not untouched(t.get("command") or "")):
+                text = grok_fold(t["output"], t["output_file"], t.get("truncated"))
+                if text:
+                    t["output"], t["truncated"], new = text, False, res
+    elif not untouched(cmd):
+        text, path, code = res, None, None  # a result over 128 KiB arrives as text only
+        if isinstance(res, dict):
+            text, path, code = res.get("output_for_prompt"), res.get("output_file"), res.get("exit_code")
+        if not isinstance(text, str):
+            return
+        head, _, body = text.partition("\n")
+        m = GROK_HEAD.fullmatch(head)
+        if m:
+            head, path = m.group(1), m.group(2) or path
+        elif isinstance(res, dict) and isinstance(res.get("output"), list):  # Grok's background service
+            head, body = f"exit: {code}", bytes(res["output"]).decode("utf-8", "replace")
+        else:
+            return
+        body = grok_fold(body, path, bool(m and m.group(2)))
+        new = body and head + "\n" + body
+    if new:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                                 "updatedToolOutput": new}}, ensure_ascii=False))
     if os.getpid() % 50 == 0:
         prune()
 

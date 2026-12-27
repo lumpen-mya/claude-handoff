@@ -41,12 +41,16 @@ def main():
         data = json.load(sys.stdin)
     except ValueError:
         return
-    if data.get("tool_name") not in (None, "Bash"):
+    if data.get("tool_name") not in (None, "Bash", "run_terminal_command", "Shell"):  # the last two: Grok Build
         return
     event = data.get("hook_event_name") or "PostToolUse"
     cmd = str((data.get("tool_input") or {}).get("command") or "")
     cmd = re.sub(r"^\. .*?/codex-fold\.sh'?; ", "", cmd)  # Codex: what compact.py --pre put in front
     res = data.get("tool_response", data.get("error"))
+    if "GROK_PLUGIN_ROOT" in os.environ and isinstance(res, dict):
+        code = res.get("exit_code")
+        res = {"stdout": str(res.get("output_for_prompt") or "").partition("\n")[2],
+               "stderr": f"exit code {abs(code)}"} if code else {"backgroundTaskId": res.get("task_id")}
     if not cmd or (isinstance(res, dict) and res.get("backgroundTaskId")):
         return
     sid = re.sub(r"[^\w-]", "_", str(data.get("session_id") or "x"))[:80]

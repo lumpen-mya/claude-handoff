@@ -96,7 +96,7 @@ def key(line):
 
 
 def session_id(data=None):
-    return ((data or {}).get("session_id") or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    return ((data or {}).get("session_id") or os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("GROK_SESSION_ID")
             or os.environ.get("CLAUDE_PID") or "?")
 
 
@@ -157,7 +157,7 @@ def tool_hook():
     cmd = re.sub(r"^\. .*?/codex-fold\.sh'?; ", "", cmd)  # Codex: what compact.py --pre put in front
     res = data.get("tool_response", data.get("error"))
     if isinstance(res, dict):
-        text = "\n".join(str(res.get(f) or "") for f in ("stdout", "stderr", "error"))
+        text = "\n".join(str(res.get(f) or "") for f in ("stdout", "stderr", "error", "output_for_prompt"))
         failed = bool(res.get("interrupted")) or "error" in data
     else:
         text, failed = str(res or ""), "error" in data
@@ -176,6 +176,11 @@ def tool_hook():
              and any(f"`{w}`" in l for w in ran) and "Python module" not in l)
     if missing:
         drop(path, lambda l: l.startswith("- cmd:") and any(re.search(r"`%s\b" % re.escape(w), l) for w in missing))
+    if "GROK_PLUGIN_ROOT" in os.environ:  # Grok drops what SessionStart hooks say: tell it with the first command
+        mark = os.path.join(os.environ.get("TMPDIR") or "/tmp", "smt-facts-" + re.sub(r"[^\w-]", "_", session_id(data)))
+        if not os.path.exists(mark):
+            open(mark, "w").close()
+            inject(path, "PostToolUse")
 
 
 def session_start():
@@ -185,14 +190,17 @@ def session_start():
         data = json.load(sys.stdin)
     except ValueError:
         data = {}
-    path = path_for(data.get("cwd"))
+    inject(path_for(data.get("cwd")), "SessionStart")
+
+
+def inject(path, event):
     got = facts(path) if path else []
     if not got:
         return
     ctx = ("이 저장소에서 이전 세션들이 확인한 사실(save-my-tokens repo facts, " + path + "). "
            "다시 찾지 말고 그대로 쓰되, 실행 결과가 다르면 그 줄에 'Correction:'을 덧붙여 고친다:\n"
            + "\n".join(got))
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart",
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": event,
                                              "additionalContext": ctx}}, ensure_ascii=False))
 
 

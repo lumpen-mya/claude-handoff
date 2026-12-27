@@ -41,6 +41,8 @@ These two were measured in Claude Code on front-end work only. The v0.5.4 benchm
 
 Codex: the plugin installs there too, with output folding and the context, idle and repeated-failure notices; agents and the automatic tool diet are Claude Code only — see [codex/](codex/README.md).
 
+Grok Build: the same, installed with `grok plugin install`, or taken over from Claude Code without a step of its own — see [grok/](grok/README.md).
+
 ## What it records and changes on your machine (v0.6.1)
 Everything is local: no hook makes a network or model call. The parts that write files or settings:
 - **Tool diet — on by default (v0.6.1).** Definitions of unused built-in tools are re-sent with every request, so sessions start without the optional ones (Skill, WebSearch, Workflow, Cron…, Monitor, worktree tools, …) and Claude keeps only their names. When one is needed, Claude gives it back itself, in the same session, without asking; it then stays in that repository, as does any tool used in the last 2 sessions. How: when a session ends, the names go to `permissions.deny` in `<repo>/.claude/settings.local.json`, and that file to `.git/info/exclude`. A session's tool list is fixed at launch, so the first session in a new folder still has every tool; `python3 -I <skill>/scripts/tool-diet.py seed <folder …>` skips that wait. Subagents (Agent) are never left out: once missing at launch they cannot come back in that session. Outside git it uses the nearest folder with a `.claude` directory; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. **Turn it off with `python3 -I <skill>/scripts/tool-diet.py off`.**

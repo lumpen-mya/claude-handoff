@@ -43,7 +43,8 @@ import time
 
 STATE_DIR = os.path.expanduser("~/.claude/handoffs/tools")
 SWITCH = os.path.join(STATE_DIR, "switch")
-CODEX = "PLUGIN_ROOT" in os.environ  # Codex runs these hooks too, but does not read Claude's deny rules
+# Codex and Grok Build run these hooks too, but a deny rule does not take a tool off their list.
+CODEX = "PLUGIN_ROOT" in os.environ or "GROK_PLUGIN_ROOT" in os.environ
 SESSIONS = int(os.environ.get("TOOL_DIET_SESSIONS", "2"))
 PROTECTED = {"Bash", "Read", "Edit", "Write", "MultiEdit", "Grep", "Glob", "LS",
              "ToolSearch"}
