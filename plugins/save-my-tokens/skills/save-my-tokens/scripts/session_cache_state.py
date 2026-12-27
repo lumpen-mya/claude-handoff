@@ -6,6 +6,29 @@ def size(u):
     return sum(u.get(k) or 0 for k in ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'))
 
 
+def codex_size(d):
+    # Codex's session file: one token_count event per request (input_tokens includes the cached part). Right
+    # after a compaction input_tokens is 0 and total_tokens holds Codex's own estimate.
+    p = d.get('payload')
+    if d.get('type') != 'event_msg' or not isinstance(p, dict) or p.get('type') != 'token_count':
+        return None
+    return (p.get('info') or {}).get('last_token_usage') or None
+
+
+def codex_after_compact(data):
+    at = data.rfind(b'"type":"compacted"')
+    for line in data[data.find(b'\n', at) + 1:].split(b'\n') if at >= 0 else []:
+        if b'"token_count"' not in line:
+            continue
+        try:
+            u = codex_size(json.loads(line))
+        except ValueError:
+            continue
+        if u and u.get('input_tokens'):
+            print(u['input_tokens'])
+            return
+
+
 def after_compact(path):
     # Context of the first request after the last compaction: what /compact brings this session back to.
     with open(path, 'rb') as f:
@@ -14,7 +37,7 @@ def after_compact(path):
         data = f.read()
     at = data.rfind(b'"subtype":"compact_boundary"')
     if at < 0:
-        return
+        return codex_after_compact(data)
     for line in data[data.find(b'\n', at) + 1:].split(b'\n'):
         if b'"usage"' not in line:
             continue
@@ -43,13 +66,14 @@ def main():
             d = json.loads(line)
         except Exception:
             continue
-        if d.get('type') != 'assistant' or d.get('isSidechain'):
+        codex = codex_size(d)
+        if not codex and (d.get('type') != 'assistant' or d.get('isSidechain')):
             continue
-        u = (d.get('message') or {}).get('usage') or {}
+        u = codex or (d.get('message') or {}).get('usage') or {}
         ts = d.get('timestamp')
         if not u or not ts:
             continue
-        tok = size(u)
+        tok = (u.get('input_tokens') or u.get('total_tokens') or 0) if codex else size(u)
         t = datetime.fromisoformat(ts.replace('Z', '+00:00'))
         idle = int((datetime.now(timezone.utc) - t).total_seconds())
         print(idle, tok, ts)

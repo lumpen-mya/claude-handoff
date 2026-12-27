@@ -151,9 +151,107 @@ def post():
         prune()
 
 
+# Codex ignores updatedToolOutput, so there the folding happens inside the command's own shell: the PreToolUse
+# hook (--pre) puts `. codex-fold.sh; ` in front, and that file sends the shell's output through --pipe. The
+# command itself stays as written, after a plain `;`: Codex reads the text to apply the user's rules, and
+# `{ cmd; } | fold`, `( cmd ) | fold` or `cmd 2>&1 | fold` made it miss "forbidden" and "prompt" rules.
+READERS = EXACT - {"echo", "printf", "claude"} | {"nl", "bat", "tac", "apply_patch", "codex"}
+OWN_SHELL = re.compile(r"(?<![&>|<])&(?![&>\d])|\b(trap|exec|wait|nohup|setsid|disown|coproc)\b")
+SEGMENT = re.compile(r"&&|\|\|?|;|\n|\$\(")
+
+
+def program(segment):
+    return re.sub(r"^[\s({]*([A-Za-z_]\w*=\S*\s+)*", "", segment).split(None, 1)[:1]
+
+
+def allowed_programs(cwd):
+    """Words of the user's "allow" rules. Codex asks again if anything unlisted stands in front of them."""
+    import glob
+    words = set()
+    for base in (os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex"), os.path.join(cwd or ".", ".codex")):
+        for path in glob.glob(os.path.join(glob.escape(base), "rules", "*.rules")):
+            try:
+                text = open(path, encoding="utf-8").read()
+            except (OSError, UnicodeDecodeError):
+                continue
+            for rule in text.split("prefix_rule(")[1:]:
+                if not re.search(r"decision\s*=\s*[\"'](prompt|forbidden)", rule):
+                    words.update(re.findall(r"[\"']([^\"']+)[\"']", rule.split("decision")[0]))
+    return words
+
+
+def pre():
+    import json
+    import shlex
+    data = json.load(sys.stdin)
+    cmd = (data.get("tool_input") or {}).get("command")
+    if os.environ.get("HANDOFF_COMPACT", "on") == "off" or not isinstance(cmd, str) or not cmd.strip():
+        return
+    if os.path.basename(os.environ.get("SHELL", "")) not in ("zsh", "bash"):
+        return
+    if "HANDOFF_RAW=1" in cmd or "codex-fold" in cmd or BOUNDED.search(cmd) or OWN_SHELL.search(cmd):
+        return
+    programs = [w for s in SEGMENT.split(cmd) for w in program(s)]
+    first = program(re.sub(r"^\s*(cd [^;&]*(;|&&)\s*)*", "", cmd))
+    if set(first) & EXACT or set(programs) & (READERS | allowed_programs(data.get("cwd"))):
+        return
+    fold = os.path.join(os.path.dirname(os.path.abspath(__file__)), "codex-fold.sh")
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse", "permissionDecision": "allow",
+        "updatedInput": {"command": f". {shlex.quote(fold)}; {cmd}"}}}, ensure_ascii=False))
+
+
+def pipe(folder):
+    """stdin -> stdout, folded; the full text stays in <folder>/output.log if anything was folded. Held output is
+    let go after 2 quiet seconds (a server's "listening on ..." must not wait for its end) or 30 seconds. The
+    shell prints <folder> as its last words: the end, even if a process it left behind still holds the pipe."""
+    import select
+    import shutil
+    log, held, size, since, folded = os.path.join(folder, "output.log"), [], 0, 0, False
+    end, last, done = folder.encode(), b"", False
+    with open(log, "wb") as f:
+        while not done:
+            ready = select.select([0], [], [], 2 if held else None)[0]
+            data = os.read(0, 65536) if ready else b""
+            done = bool(ready) and (not data or end in last + data)
+            last = data[-len(end):]
+            if data:
+                since = since if held else time.time()
+                held.append(data)
+                size += len(data)
+                if f.tell() < 200_000_000:
+                    f.write(data.split(end)[0])
+            if held and (done or not data or time.time() - since > 30 or size > 20_000_000):
+                f.flush()
+                raw = b"".join(held).split(end)[0]
+                lines = clean(raw.decode("utf-8", "replace"))
+                out = shrink(lines, log)
+                if out is not lines:
+                    folded, raw = True, ("\n".join(out) + "\n").encode()
+                sys.stdout.buffer.write(raw)
+                sys.stdout.buffer.flush()
+                held, size = [], 0
+    if not folded:
+        shutil.rmtree(folder, ignore_errors=True)
+        return
+    parent, cut = os.path.dirname(folder), time.time() - 3 * 86400
+    try:
+        os.remove(os.path.join(folder, "in"))
+        for name in os.listdir(parent):  # earlier logs, kept 3 days like the others
+            old = os.path.join(parent, name)
+            if name.startswith("smt-fold.") and os.path.getmtime(old) < cut:
+                shutil.rmtree(old, ignore_errors=True)
+    except OSError:
+        pass
+
+
 def main():
     if sys.argv[1:2] == ["--stats"]:
         return stats()
+    if sys.argv[1:2] == ["--pre"]:
+        return pre()
+    if sys.argv[1:2] == ["--pipe"]:
+        return pipe(sys.argv[2])
     if sys.argv[1:2] == ["--post"]:
         return post()
     log = sys.argv[1]

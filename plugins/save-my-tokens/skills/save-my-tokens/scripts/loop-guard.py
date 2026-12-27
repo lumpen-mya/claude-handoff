@@ -45,6 +45,7 @@ def main():
         return
     event = data.get("hook_event_name") or "PostToolUse"
     cmd = str((data.get("tool_input") or {}).get("command") or "")
+    cmd = re.sub(r"^\. .*?/codex-fold\.sh'?; ", "", cmd)  # Codex: what compact.py --pre put in front
     res = data.get("tool_response", data.get("error"))
     if not cmd or (isinstance(res, dict) and res.get("backgroundTaskId")):
         return

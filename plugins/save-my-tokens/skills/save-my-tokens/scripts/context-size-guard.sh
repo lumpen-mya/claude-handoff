@@ -14,7 +14,17 @@ mark="${TMPDIR:-/tmp}/claude-context-guard-$sid"
 printf '%s' "$bucket" >"$mark"
 cost=$(awk -v t="$tok" 'BEGIN{printf "%.2f", t*0.5/1e6}')
 base=$(python3 -I "$(dirname "$0")/session_cache_state.py" "$tp" --after-compact)
-if [ "${base:-0}" -ge "${CONTEXT_GUARD_FLOOR:-$((lim * 2 / 3))}" ]; then
+if [ -n "$PLUGIN_ROOT" ]; then  # Codex: other prices, /compact takes no text, /new starts a fresh session
+  fresh="새 노트 파일(40줄 이내, 아직 맞고 필요한 것만, 앞 노트는 경로 한 줄)을 쓰고, 답 끝에 새 대화(/new)와 거기에 붙여 넣을 한 줄(노트 경로 포함)을 코드 블록으로 권한다"
+  ctx="맥락이 약 $((tok / 1000))k 토큰이고 매 요청마다 다시 읽는다. 지금 작업이 끝나는 지점(커밋 직후·답을 다 한 뒤)에서 "
+  if [ "${base:-0}" -ge "${CONTEXT_GUARD_FLOOR:-$((lim * 2 / 3))}" ]; then
+    ctx="$ctx$fresh. 이 대화는 지난 압축 직후에도 약 $((base / 1000))k에서 다시 시작했으므로 /compact는 권하지 않는다."
+  else
+    ctx="${ctx}답 끝에 /compact를 권한다. 다음 일이 지금 일과 이어지지 않으면 대신 $fresh."
+  fi
+  ctx="$ctx 작업 중간이면 이번 답에는 넣지 말고 경계에서 권한다. 사용자 허락 없이 새 대화를 시작하지 않는다."
+  msg="맥락 약 $((tok / 1000))k 토큰 — 작업 경계에서 /compact 하거나 새 대화(/new)로 넘기세요."
+elif [ "${base:-0}" -ge "${CONTEXT_GUARD_FLOOR:-$((lim * 2 / 3))}" ]; then
   # Compacting did not help here: the session came back large, so only a fresh session makes it small.
   ctx="맥락이 약 $((tok / 1000))k 토큰(매 턴 다시 읽음, 캐시 적중 기준 Opus 약 \$$cost/턴). 이 대화는 지난 압축 직후에도 약 $((base / 1000))k에서 다시 시작했으므로 /compact를 권하지 않는다. 지금 작업이 끝나는 지점(커밋 직후·답을 다 한 뒤)에서 새 노트 파일(40줄 이내, 아직 맞고 필요한 것만, 앞 노트는 경로 한 줄)을 쓰고, 답 끝에 새 대화로 넘기자고 권한다: 데스크톱 앱이면 맥락을 공유하지 않는 새 세션(fresh)을 제안하고, 그 밖에선 새 대화에 붙여 넣을 한 줄(노트 경로 포함)을 코드 블록으로 준다. 사용자 허락 없이 새 세션을 시작하지 않는다. 작업 중간이면 이번 답에는 넣지 말고 경계에서 권한다."
   msg="맥락 약 $((tok / 1000))k 토큰 — 압축해도 약 $((base / 1000))k에서 다시 시작하는 대화입니다. 작업 경계에서 새 대화로 넘기세요."

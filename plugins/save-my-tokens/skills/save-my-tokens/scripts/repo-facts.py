@@ -154,6 +154,7 @@ def tool_hook():
     if not path:
         return
     cmd = str((data.get("tool_input") or {}).get("command") or "")
+    cmd = re.sub(r"^\. .*?/codex-fold\.sh'?; ", "", cmd)  # Codex: what compact.py --pre put in front
     res = data.get("tool_response", data.get("error"))
     if isinstance(res, dict):
         text = "\n".join(str(res.get(f) or "") for f in ("stdout", "stderr", "error"))

@@ -39,7 +39,7 @@ These two were measured in Claude Code on front-end work only. The v0.5.4 benchm
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
 6. Decide where each task runs: here (quick things, the follow-up to what you just found), a subagent (a piece you need back now), or its own session (a self-contained task; parallel only when files do not overlap). A new session is always fresh — no shared context — and gets a brief in a fixed 8-part form (task, where, done when, decisions, known and tried, do not touch, read first, report result first). The user picks for tasks they name; nothing you propose starts without their OK.
 
-Codex: the rules and note format can be copied; agents and hooks are Claude Code only — see [codex/](codex/README.md).
+Codex: the plugin installs there too, with output folding and the context, idle and repeated-failure notices; agents and the automatic tool diet are Claude Code only — see [codex/](codex/README.md).
 
 ## What it records and changes on your machine (v0.6.1)
 Everything is local: no hook makes a network or model call. The parts that write files or settings:
