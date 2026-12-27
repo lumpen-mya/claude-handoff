@@ -2,7 +2,36 @@
 import json, os, sys
 from datetime import datetime, timezone
 
+def size(u):
+    return sum(u.get(k) or 0 for k in ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'))
+
+
+def after_compact(path):
+    # Context of the first request after the last compaction: what /compact brings this session back to.
+    with open(path, 'rb') as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 64_000_000))
+        data = f.read()
+    at = data.rfind(b'"subtype":"compact_boundary"')
+    if at < 0:
+        return
+    for line in data[data.find(b'\n', at) + 1:].split(b'\n'):
+        if b'"usage"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get('type') == 'assistant' and not d.get('isSidechain'):
+            tok = size((d.get('message') or {}).get('usage') or {})
+            if tok:
+                print(tok)
+                return
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[2] == '--after-compact':
+        return after_compact(sys.argv[1]) if os.path.isfile(sys.argv[1]) else None
     if len(sys.argv) < 2 or not os.path.isfile(sys.argv[1]):
         return
     with open(sys.argv[1], 'rb') as f:
@@ -20,7 +49,7 @@ def main():
         ts = d.get('timestamp')
         if not u or not ts:
             continue
-        tok = u.get('input_tokens', 0) + u.get('cache_read_input_tokens', 0) + u.get('cache_creation_input_tokens', 0)
+        tok = size(u)
         t = datetime.fromisoformat(ts.replace('Z', '+00:00'))
         idle = int((datetime.now(timezone.utc) - t).total_seconds())
         print(idle, tok, ts)

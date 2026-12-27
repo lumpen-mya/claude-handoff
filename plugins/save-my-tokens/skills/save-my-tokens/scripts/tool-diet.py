@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Tool diet: stop loading built-in tools this repository never uses.
+"""Tool diet: start without the optional built-in tools, give one back the moment it is needed.
 
-Every loaded tool's definition is re-sent on every request. A tool that went unused in the
-last TOOL_DIET_SESSIONS sessions (default 2) in this repository is denied from the NEXT session
-on, through a bare-name `permissions.deny` rule, which removes it from the tool list (not just
-refuses the call). Core tools (Bash, Read, Edit, Write, Grep, Glob, ...) are never denied.
+Every loaded tool's definition is re-sent on every request. On by default: every session after the
+first one in a repository starts without the optional built-in tools, through bare-name
+`permissions.deny` rules, which remove them from the tool list (not just refuse the call); Claude
+keeps only their names. (A session's list is fixed at launch, so a brand-new folder needs one
+session, or `seed`.) A tool used in the last TOOL_DIET_SESSIONS sessions (default 2) or given back
+once stays. Core tools (Bash, Read, Edit, Write, Grep, Glob, ...) are never denied.
 
 Leave them out, add them back when needed: a tool given back with `restore` works at once, in the
 same session, so the SessionStart hook tells the user and Claude what was left out and how. The
 Skill tool re-sends the description of every skill, bundled ones included, so when it is cut the
 installed skills are listed in a file (<repo>.skills.md) and Claude gets one line pointing there: it
-looks the skill up, reads its SKILL.md and follows it. Typing /<skill> works either way. Giving
-Agent back mid-session rewrites the prompt cache once.
+looks the skill up, reads its SKILL.md and follows it. Typing /<skill> works either way.
 
-  on | off             turn the diet on or off for this user. Off until turned on: until then the
-                       hooks only record, and Claude asks the user whether to turn it on, in at most
-                       2 new sessions where someone can answer (never in `claude -p`, the SDK or a
-                       subagent). No answer: stays off, not asked again.
+  on | off             turn the diet on or off for this user (on unless turned off)
+  seed <folder ...>    leave the tools out of these folders now, before a session has ended there
+                       (not while one is open there: its tools would start to fail)
   --session-start      SessionStart hook: one line on what was left out and how to get it back
   --session-end        SessionEnd hook: record which tools this session used, then write the
                        deny list to <repo>/.claude/settings.local.json (TOOL_DIET_WRITE=off:
@@ -43,15 +43,16 @@ import time
 
 STATE_DIR = os.path.expanduser("~/.claude/handoffs/tools")
 SWITCH = os.path.join(STATE_DIR, "switch")
+CODEX = "PLUGIN_ROOT" in os.environ  # Codex runs these hooks too, but does not read Claude's deny rules
 SESSIONS = int(os.environ.get("TOOL_DIET_SESSIONS", "2"))
-ASKS = 2
 PROTECTED = {"Bash", "Read", "Edit", "Write", "MultiEdit", "Grep", "Glob", "LS",
              "ToolSearch"}
+# Only tools that come back mid-session once their rule is gone (tested, Claude Code 2.1.358). Agent does
+# not: denied at launch it stays "disabled for this session", so it is never left out.
 OPTIONAL = {
-    "Task", "Agent", "Workflow", "TaskStop", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet",
-    "TodoWrite", "SendMessage", "ListAgents", "CronCreate", "CronDelete", "CronList",
+    "Workflow", "TaskStop", "SendMessage", "ListAgents", "CronCreate", "CronDelete", "CronList",
     "ScheduleWakeup", "RemoteTrigger", "Monitor", "EnterWorktree", "ExitWorktree",
-    "NotebookEdit", "ReportFindings", "WebFetch", "WebSearch", "Skill",
+    "NotebookEdit", "ReportFindings", "WebSearch", "Skill",
 }
 
 
@@ -111,8 +112,6 @@ def used_tools(transcript):
 
 def deny_list(st):
     recent = [s for s in st["sessions"] if s["used"]][-SESSIONS:]
-    if len(recent) < SESSIONS:
-        return []
     used = set().union(*(set(s["used"]) for s in recent))
     return sorted(OPTIONAL - used - PROTECTED - set(st.get("kept", [])))
 
@@ -121,18 +120,22 @@ def apply(settings_path, st, want=None):
     want = deny_list(st) if want is None else want
     try:
         cfg = json.load(open(settings_path, encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
         cfg = {}
+    if not isinstance(cfg, dict):  # like a file that does not parse: not ours to overwrite
+        raise ValueError(settings_path)
     perms = cfg.setdefault("permissions", {})
-    ours = set(st.get("added", []))
-    deny = [r for r in perms.get("deny", []) if r not in ours]
-    deny += [t for t in want if t not in deny]
-    perms["deny"] = deny
+    ours, before = set(st.get("added", [])), perms.get("deny", [])
+    deny = [r for r in before if r not in ours]
+    want = [t for t in want if t not in deny]  # a tool the user denied stays the user's rule
+    st["added"] = want
+    if before == deny + want:
+        return want
+    perms["deny"] = deny + want
     os.makedirs(os.path.dirname(settings_path) or ".", exist_ok=True)
     with open(settings_path, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    st["added"] = want
     return want
 
 
@@ -141,9 +144,9 @@ def switch():
     if env in ("on", "off"):
         return env
     try:
-        return open(SWITCH, encoding="utf-8").read().strip()
+        return "off" if open(SWITCH, encoding="utf-8").read().strip() == "off" else "on"
     except OSError:
-        return ""
+        return "on"
 
 
 def frontmatter(path):
@@ -205,66 +208,36 @@ def skill_list(root, path):
     return seen
 
 
-def may_ask(data):
-    # Claude Code sets CLAUDE_CODE_SESSION_ATTENDED for hooks: 1 with a person at the session, 0 for
-    # `claude -p` and the SDK. CLAUDE_CODE_ENTRYPOINT is inherited by nested runs, so it cannot tell.
-    # Not set (older versions): do not ask.
-    return (data.get("source") == "startup" and not data.get("agent_id")
-            and os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "1"
-            and os.environ.get("TOOL_DIET_WRITE", "on") != "off" and not os.path.exists(SWITCH))
-
-
-def take_ask():
-    os.makedirs(STATE_DIR, exist_ok=True)
-    for n in range(1, ASKS + 1):
-        try:
-            open(f"{SWITCH}.ask{n}", "x").close()  # one file per ask: parallel starts cannot exceed ASKS
-            return True
-        except FileExistsError:
-            pass
-    return False
-
-
 def session_start():
     data = json.load(sys.stdin)
     root = top(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd"))
-    if not root or switch() == "off":
+    if not root or switch() == "off" or CODEX:
         return
-    st = load(state_path(root))
+    path = state_path(root)
+    st = load(path)
+    # Claude Code fixes a session's tool list when it launches: rules written here would only make visible
+    # tools fail. So the list is written when a session ends (or by `seed`) and counts from the next one.
+    out = st.get("added", [])
     me = "python3 -I " + shlex.quote(os.path.abspath(__file__))
-    if switch() == "on":
-        out = st.get("added", [])
-        if not out:
-            return
-        note = ""
-        if "Skill" in out:
-            listing = state_path(root)[:-5] + ".skills.md"
-            names = skill_list(root, listing)
-            if names:
-                note = (f"Installed skills: {', '.join(names)}. When a request matches one of these names, look it up "
-                        f"in {listing} (when to use it -> its file), read that file and follow it before answering. "
-                        "Otherwise do not open the list.\n")
-        note += (f"Need a missing tool? Run `{me} --root {shlex.quote(root)} restore <Tool>`, then call it directly in the next step and "
-                 f"tell the user. Left out: {', '.join(out)}.")
-        msg = f"도구 정리: 안 쓰는 도구 {len(out)}개를 뺐습니다. 필요하면 Claude에게 도구 이름을 말해 되살리세요."
-        print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
-            "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
+    if not out:
+        if not st["sessions"] and data.get("source") == "startup" and os.environ.get("TOOL_DIET_WRITE", "on") != "off":
+            print(json.dumps({"systemMessage": "도구 정리: 이 폴더의 다음 대화부터 안 쓰는 도구를 빼고 시작합니다. "
+                              f"필요하면 Claude가 되살립니다. 끄기: {me} off"}, ensure_ascii=False))
         return
-    if may_ask(data) and take_ask():
-        note = ("save-my-tokens: finish the user's request first. Then end that reply with one short question, in the "
-                "user's language: turn on the tool diet? Say what it does (starts sessions without the built-in tools "
-                "this repository has not used recently; a tool comes back the moment it is needed), what was measured "
-                "(Sonnet 5.5, vs. no plugin: about 32-39% fewer tokens, 13-27% lower cost) and that it can be undone. "
-                f"Yes: run `{me} on`. No: run `{me} off`. No clear answer: run neither. Never turn it on without an "
-                "explicit yes.")
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
-        return
-    could = deny_list(st)
-    if could and not os.path.exists(SWITCH + ".asked") and not os.path.exists(SWITCH + ".ask1"):
-        open(SWITCH + ".asked", "w").close()
-        print(json.dumps({"systemMessage": f"도구 정리: 이 저장소에서 안 쓰는 도구 {len(could)}개를 빼면 토큰을 "
-                          f"아낄 수 있습니다. 켜기: {me} on (지금은 꺼짐)"}, ensure_ascii=False))
+    note = ""
+    if "Skill" in out:
+        listing = path[:-5] + ".skills.md"
+        names = skill_list(root, listing)
+        if names:
+            note = (f"Installed skills: {', '.join(names)}. When a request matches one of these names, look it up "
+                    f"in {listing} (when to use it -> its file), read that file and follow it before answering. "
+                    "Otherwise do not open the list. For a skill that is not named here (Claude Code ships some of its own), "
+                    "restore Skill.\n")
+    note += (f"Need a missing tool? Do not ask and do not work around it: run `{me} --root {shlex.quote(root)} restore <Tool>`, "
+             f"then call it directly in the next step and tell the user. Left out: {', '.join(out)}.")
+    msg = f"도구 정리: 안 쓰는 도구 {len(out)}개를 빼고 시작합니다. 필요하면 Claude가 되살립니다."
+    print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
+        "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
 
 
 def exclude(root):
@@ -290,7 +263,7 @@ def session_end():
     except ValueError:
         return
     root = top(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd"))
-    if not root:
+    if not root or CODEX:
         return
     path = state_path(root)
     st = load(path)
@@ -305,19 +278,16 @@ def session_end():
     used = used_tools(data.get("transcript_path", ""))
     if used:
         st["sessions"] = (st["sessions"] + [{"id": sid, "used": sorted(used)}])[-20:]
-    if switch() == "on" and os.environ.get("TOOL_DIET_WRITE", "on") != "off":
+    if os.environ.get("TOOL_DIET_WRITE", "on") != "off":
         apply(os.path.join(root, ".claude", "settings.local.json"), st)
         exclude(root)
     save(path, st)
 
 
 def main(argv):
-    if argv[:1] == ["--session-end"]:
-        session_end()
-        return 0
-    if argv[:1] == ["--session-start"]:
+    if argv[:1] in (["--session-start"], ["--session-end"]):
         try:
-            session_start()
+            (session_start if argv[0] == "--session-start" else session_end)()
         except Exception:
             pass
         return 0
@@ -327,6 +297,19 @@ def main(argv):
             f.write(argv[0])
         print(f"tool diet {argv[0]}" + ("" if argv[0] == "on" else
               " (each repository gets its tools back when its next session ends, or now with `restore`)"))
+        return 0
+    if argv[:1] == ["seed"]:
+        for root in sorted({top(d) or "" for d in argv[1:]} - {""}):
+            path = state_path(root)
+            st = load(path)
+            try:
+                n = len(apply(os.path.join(root, ".claude", "settings.local.json"), st))
+            except (OSError, ValueError) as e:
+                print(f"skipped {root}: {e}")
+                continue
+            exclude(root)
+            save(path, st)
+            print(f"{n} tools left out: {root}")
         return 0
     start = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
     if argv[:1] == ["--root"] and len(argv) > 1:
