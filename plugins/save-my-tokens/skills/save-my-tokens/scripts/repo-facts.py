@@ -97,7 +97,7 @@ def key(line):
 
 def session_id(data=None):
     return ((data or {}).get("session_id") or os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("GROK_SESSION_ID")
-            or os.environ.get("CLAUDE_PID") or "?")
+            or os.environ.get("ANTIGRAVITY_CONVERSATION_ID") or os.environ.get("CLAUDE_PID") or "?")
 
 
 def pending_path(path):

@@ -52,6 +52,38 @@ def grok_after_compact(data):
                     return
 
 
+ANTIGRAVITY = ('transcript.jsonl', 'transcript_full.jsonl')
+
+
+def antigravity_state(lines):
+    # Antigravity's transcript: one PLANNER_RESPONSE per request, input_tokens without the cached part. After a
+    # compaction (CHECKPOINT) the size is not known until the next answer.
+    for line in reversed(lines):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get('type') == 'CHECKPOINT':
+            return
+        if d.get('type') == 'PLANNER_RESPONSE' and d.get('input_tokens') is not None and d.get('created_at'):
+            t = datetime.fromisoformat(d['created_at'].replace('Z', '+00:00'))
+            tok = sum(d.get(k) or 0 for k in ('input_tokens', 'cache_read_tokens', 'output_tokens'))
+            print(int((datetime.now(timezone.utc) - t).total_seconds()), tok, d['created_at'])
+            return
+
+
+def antigravity_after_compact(data):
+    at = data.rfind(b'"type":"CHECKPOINT"')
+    for line in data[data.find(b'\n', at) + 1:].split(b'\n') if at >= 0 else []:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get('type') == 'PLANNER_RESPONSE' and d.get('input_tokens') is not None:
+            print(d['input_tokens'] + (d.get('cache_read_tokens') or 0))
+            return
+
+
 def codex_after_compact(data):
     at = data.rfind(b'"type":"compacted"')
     for line in data[data.find(b'\n', at) + 1:].split(b'\n') if at >= 0 else []:
@@ -74,6 +106,8 @@ def after_compact(path):
         data = f.read()
     if os.path.basename(path) == 'updates.jsonl':
         return grok_after_compact(data)
+    if os.path.basename(path) in ANTIGRAVITY:
+        return antigravity_after_compact(data)
     at = data.rfind(b'"subtype":"compact_boundary"')
     if at < 0:
         return codex_after_compact(data)
@@ -102,6 +136,8 @@ def main():
         lines = f.read().decode('utf-8', 'ignore').splitlines()
     if os.path.basename(sys.argv[1]) == 'updates.jsonl':
         return grok_state(lines)
+    if os.path.basename(sys.argv[1]) in ANTIGRAVITY:
+        return antigravity_state(lines)
     for line in reversed(lines):
         try:
             d = json.loads(line)
