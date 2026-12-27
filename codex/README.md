@@ -1,6 +1,6 @@
 # Using save-my-tokens with Codex
 
-Checked with Codex CLI 0.180.0 on macOS (zsh) against a local stand-in for the OpenAI server that records every request. That shows what Codex sends to the model, in characters. **How well GPT works with it, and what it saves in real tokens or money, is not measured yet.** The savings figures in the main README are from Claude Code only.
+Checked with Codex CLI 0.180.0 on macOS (zsh) against a local stand-in for the OpenAI server that records every request. That shows what Codex sends to the model, in characters. **How well GPT works with it, and what it saves in real tokens or money, is not measured yet** (the comparison is ready in [benchmarks/codex-abc](../benchmarks/codex-abc/README.md)). The savings figures in the main README are from Claude Code only.
 
 ## Install
 ```
@@ -12,7 +12,7 @@ Then start `codex`, open `/hooks` and trust the plugin's hooks: until you do, Co
 ## What works
 | | Without | With |
 |---|---|---|
-| **Long output folded** (6,000-line failing test run) | 41,022 characters, both error lines lost in Codex's own cut | 4,104 characters, both error lines kept, exit status kept, path to the full output |
+| **Long output folded** (6,000-line failing test run) | 41,022 characters, both error lines lost in Codex's own cut | 3,907 characters, both error lines kept, exit status kept, path to the full output |
 | **Context notice** at 150K tokens, again every +50K | — | suggests `/compact`, or a note and `/new` if the last compaction did not help |
 | **Idle notice** after 60 minutes with 100K+ tokens | — | holds the first message once; send it again to go on |
 | **Repeated failure notice**, **repo facts** at session start | — | as in Claude Code |
@@ -69,7 +69,7 @@ Not worth turning off with this model: an MCP server (75 characters, with 20 too
 Codex CLI 0.180.0(macOS, zsh)에서, 요청을 기록하는 가짜 서버로 확인했습니다. 모델에 보내는 글자 수만 잰 것이고, **GPT가 일을 잘하는지와 실제 토큰·비용 절감은 아직 재지 않았습니다.** 메인 README의 절감 수치는 Claude Code에서 잰 값입니다.
 
 - **설치**: 위 두 명령을 실행한 뒤 `codex`에서 `/hooks`를 열어 이 플러그인의 훅을 신뢰해 주세요. 그 전에는 오류 없이 건너뜁니다. `python3`와 `jq`가 필요합니다.
-- **되는 것**: 긴 출력 접기(6,000줄 테스트 출력 41,022자 → 4,104자, 오류 줄·종료 코드·전체 출력 경로 유지), 맥락 15만 토큰 알림, 60분 휴식 알림, 반복 실패 알림, 저장소 사실, 규칙과 노트 형식.
+- **되는 것**: 긴 출력 접기(6,000줄 테스트 출력 41,022자 → 3,907자, 오류 줄·종료 코드·전체 출력 경로 유지), 맥락 15만 토큰 알림, 60분 휴식 알림, 반복 실패 알림, 저장소 사실, 규칙과 노트 형식.
 - **접기 방식**: 명령 앞에 `. …/codex-fold.sh; `를 붙입니다. 사용자의 `forbidden`·`prompt` 규칙은 그대로 적용됩니다. 파일 읽기, 백그라운드 명령, `allow` 규칙에 있는 프로그램, 읽기 전용 샌드박스에서는 접지 않습니다. 끄기는 `HANDOFF_COMPACT=off`.
 - **도구 빼기(선택, 직접 설정)**: 웹 검색과 서브에이전트를 빼면 첫 요청이 66,896자 → 51,754자(−23%)로 줄어듭니다. 위 `light.config.toml`을 만들고 `codex -p light`로 시작하세요. 대화 중간에 모델이 스스로 되살릴 수 없어서 자동으로 켜지 않습니다.
 - **효과 없는 것**: `gpt-6.2-sol`에서는 MCP 서버(75자)나 스킬(개당 약 55자)을 꺼도 거의 줄지 않습니다.
