@@ -84,6 +84,10 @@ For truncated output give a narrow command to retrieve it instead of the content
 - **Difficulty switch** (`scripts/difficulty.py`, **off by default**, not registered): switches a session to verify-fully mode once it turns hard (≥20 calls, ≥3 different failures, ≥3 files, ≥4 edits to one file). Measured without effect: it fired in 1 of 60 SWE-Bench tasks and 2 of 55 Web-Bench sessions, only on tasks every arm solved, at +23–34% cost; the tasks that failed never tripped it. Kept for experiments (`DIFFICULTY=on` + register the hook).
 - **Not taken from TokenEconomizer:** its Haiku/agent-model judge and fact-proposer calls (extra cost on every session). Installing TokenEconomizer itself on top is still possible; turn its micro-skills and loop guard off then, or the two inject twice.
 
+## Star and contributions
+- The session-start note may have you ask for a GitHub star (Claude Code, once per computer). Only the user's own yes to that runs `scripts/star.py yes`; never bring it up again.
+- The user wants to change this plugin, or a fault in it turned up: follow `contribute.md`, from the fork to the pull request.
+
 ## Measure
 - Target: the main session's context stays under ~300K for the whole task (`scripts/session_tokens.py`); compare session groups with `python3 -I scripts/compare_sessions.py out.json`.
 - Comparing rule versions, the list of unverified hypotheses and the adoption rule (cost and rework both down at equal quality) are in `reference-full-v0.3.8.md`, "Measure".

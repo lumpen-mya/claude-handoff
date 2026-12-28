@@ -4,7 +4,7 @@
 
 **Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, one session continued while its context is small, and a handoff note to a fresh session once it is large.
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.0-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.1-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff
@@ -45,13 +45,16 @@ Grok Build: the same, installed with `grok plugin install`, or taken over from C
 
 Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install`. Four small tasks, twice each: −63% input tokens, −20% without the largest task — see [antigravity/](antigravity/README.md).
 
-## What it records and changes on your machine (v0.7.0)
+## What it records and changes on your machine (v0.7.1)
 Everything is local: no hook makes a network or model call. The parts that write files or settings:
 - **Tool diet — on by default (v0.6.1).** Definitions of unused built-in tools are re-sent with every request, so sessions start without the optional ones (Skill, WebSearch, Workflow, Cron…, Monitor, worktree tools, …) and Claude keeps only their names. When one is needed, Claude gives it back itself, in the same session, without asking; it then stays in that repository, as does any tool used in the last 2 sessions. How: when a session ends, the names go to `permissions.deny` in `<repo>/.claude/settings.local.json`, and that file to `.git/info/exclude`. A session's tool list is fixed at launch, so the first session in a new folder still has every tool; `python3 -I <skill>/scripts/tool-diet.py seed <folder …>` skips that wait. Subagents (Agent) are never left out: once missing at launch they cannot come back in that session. Outside git it uses the nearest folder with a `.claude` directory; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. **Turn it off with `python3 -I <skill>/scripts/tool-diet.py off`.**
   - With Skill left out, Claude still finds your own and plugin skills: it gets their names, and their descriptions stay in a file it opens only when a request matches. Skills bundled with Claude Code or claude.ai are not in that file: type `/name`, or restore Skill.
   - Also `python3 -I <skill>/scripts/tool-diet.py show` · `restore [Tool …]` (inside the repository)
 - **Repo facts — on.** Short facts about a repository (a command that works, a missing tool), shown at session start once 3 sessions confirmed them; kept in `~/.claude/handoffs/facts/`. Secret-looking text is refused. `REPO_FACTS=off` stops it.
 - **Session records.** The tool diet reads the ended session's transcript for tool names only, and keeps them in `~/.claude/handoffs/tools/`.
+- **One request for a star.** In your first session Claude asks you once to star this repository. Only after your yes does it run `gh` with your sign-in; the file `~/.claude/handoffs/star-asked` keeps it from asking again. `SAVE_MY_TOKENS_STAR=off` stops the request.
+
+Found a fault, or want to change something? Tell Claude "send this fix to save-my-tokens": the skill has the steps from fork to pull request, a check to run first, and asks you before anything is posted.
 
 Measured (Sonnet 5.5, diet on, vs. no plugin):
 
@@ -130,12 +133,15 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. 모든 권한 모드, 한 프로젝트 실측 −71%).
 6. 일마다 어디서 할지 정합니다: 여기(빠른 일, 방금 찾은 것의 후속), 서브에이전트(지금 결과가 필요한 일부), 새 세션(그 자체로 끝나는 일, 파일이 겹치지 않을 때만 병렬). 새 세션은 언제나 맥락을 공유하지 않고 시작하며, 지시문은 정해진 8칸 양식(할 일·위치·완료 기준·결정·알아낸 것·건드리지 말 것·먼저 읽을 것·결과 먼저 보고)으로 씁니다. 사용자가 시킨 일은 사용자가 고르고, 제가 제안한 일은 허락 전엔 시작하지 않습니다.
 
-**내 컴퓨터에 기록하고 바꾸는 것 (v0.7.0)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다.
+**내 컴퓨터에 기록하고 바꾸는 것 (v0.7.1)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다.
 - **도구 정리 (기본 켜짐, v0.6.1)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 그래서 필수가 아닌 도구(Skill, WebSearch, Workflow, Cron, Monitor, 워크트리 도구 등)는 빼고 시작하고, Claude는 이름만 알고 있습니다. 필요해지면 Claude가 묻지 않고 같은 세션에서 스스로 되살리며, 되살린 도구와 최근 2세션 안에 쓴 도구는 그 저장소에 계속 남습니다. 세션이 끝날 때 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 이름을 넣고, 이 파일을 `.git/info/exclude`에 추가하는 방식입니다. 도구 목록은 세션을 열 때 정해지므로 처음 쓰는 폴더의 첫 세션에는 모든 도구가 있습니다. 기다리지 않으려면 `python3 -I <스킬 폴더>/scripts/tool-diet.py seed <폴더 …>`를 쓰세요. 서브에이전트(Agent)는 빼지 않습니다. 빠진 채로 시작하면 그 세션에서는 되살릴 수 없기 때문입니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼고, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. **끄기: `python3 -I <스킬 폴더>/scripts/tool-diet.py off`**
   - Skill이 빠져도 직접 설치한 스킬과 플러그인 스킬은 Claude가 찾아 씁니다. 이름만 알려 주고, 설명은 파일에 두었다가 요청에 맞을 때만 엽니다. Claude Code와 claude.ai에 딸려 오는 스킬은 이 파일에 없으니 `/이름`으로 부르거나 Skill을 되살리세요.
   - 그 밖에 `python3 -I <스킬 폴더>/scripts/tool-diet.py show` · `restore [도구 …]` (저장소 안에서)
 - **저장소 사실 (켜짐)**: 되는 명령, 없는 도구 같은 짧은 사실을 3세션에서 확인되면 세션 시작 때 보여 줍니다. `~/.claude/handoffs/facts/`에 저장하고 비밀값처럼 보이는 글은 거부합니다. `REPO_FACTS=off`로 끕니다.
 - **세션 기록**: 도구 정리는 끝난 세션 기록에서 도구 이름만 읽어 `~/.claude/handoffs/tools/`에 남깁니다.
+- **별 한 번 부탁하기**: 첫 세션에서 이 저장소에 별을 눌러 달라고 한 번만 부탁합니다. 좋다고 답했을 때만 내 `gh` 로그인으로 누르고, `~/.claude/handoffs/star-asked` 파일을 남겨 다시 부탁하지 않습니다. `SAVE_MY_TOKENS_STAR=off`면 부탁하지 않습니다.
+
+문제를 찾았거나 고치고 싶은 것이 있으면 Claude에게 "이 고침을 save-my-tokens에 보내 줘"라고 하세요. 포크부터 PR까지의 순서와 올리기 전 검사가 스킬에 들어 있고, 무엇이든 올리기 전에 먼저 묻습니다.
 
 측정 결과 (Sonnet 5.5, 도구 정리 켬, 플러그인 없을 때와 비교):
 
