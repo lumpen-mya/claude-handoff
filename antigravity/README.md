@@ -45,7 +45,7 @@ One task with many files makes most of the total, so expect something nearer the
 
 The three real runs in this table are one run each, from before the short rules. Tokens are input + cache reads + output. Antigravity's own `total_tokens` leaves cache reads out.
 
-- Folding follows the same rule as in Claude Code: over 80 lines or 8,000 characters → first 25 lines, last 40, up to 40 error lines. The command itself is not changed, so approvals and interactive programs work as before. It reads Antigravity's own file of the whole output and points to it; no second copy is made.
+- Folding follows the same rule as in Claude Code: over 80 lines or 8,000 characters → first 25 lines, last 40 (fewer if they are long), up to 40 error lines. The command itself is not changed, so approvals and interactive programs work as before. It reads Antigravity's own file of the whole output and points to it; no second copy is made.
 - Long lines: when that comes out longer than Antigravity's own cut and the cut has lost error lines, the result has the first errors that fit, how many more there are, and the path. It is never longer than the cut. If the cut lost no error line, it stays.
 - The short rules are there because the model rarely opened the skill by itself. They stay after a compaction and reach subagents and agents with their own tool list. To go without them, delete the folder `rules` in the installed copy; installing again brings it back.
 - Not folded: file reads (`cat`, `sed` …, `read_file`), output already cut or redirected, subagent reports. If the file of the full output is missing, Antigravity's cut version stays.

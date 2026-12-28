@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 import tasks
 
 # setup -> git ref of the plugin (None: no plugin). "light" is extra: ask for it with --setups.
-SETUPS = {"plain": None, "v0.6.1": "d979fbd", "codex-support": "feat/codex-support", "light": "feat/codex-support"}
+SETUPS = {"plain": None, "v0.6.1": "d979fbd", "codex-support": "HEAD", "light": "HEAD"}
 LIGHT = 'web_search = "disabled"\n\n[agents]\nenabled = false\n'
 FIRST = 16500  # tokens of a first request, about 66,700 characters / 4
 FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens")
@@ -274,7 +274,7 @@ def main():
     ap.add_argument("--report", metavar="FILE")
     ap.add_argument("--login", metavar="FOLDER")
     ap.add_argument("--codex", default=shutil.which("codex") or "codex", help="the codex command")
-    ap.add_argument("--repo", default=HERE, help="a clone of claude-handoff that has the compared versions")
+    ap.add_argument("--repo", default=os.path.dirname(os.path.dirname(HERE)), help="a clone of claude-handoff that has the compared versions")
     ap.add_argument("--out", default="codex-abc-results")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--setups", default="plain,v0.6.1,codex-support", help="any of: " + ", ".join(SETUPS))

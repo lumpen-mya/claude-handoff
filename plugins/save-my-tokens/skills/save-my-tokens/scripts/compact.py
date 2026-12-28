@@ -41,10 +41,26 @@ def clean(text):
     return out
 
 
-def shrink(lines, log):
+def fitting(lines, most, room):
+    """How many of `lines` fit in `room` characters, `most` at the most."""
+    n = 0
+    while n < min(most, len(lines)) and room > len(lines[n]):
+        room -= len(lines[n]) + 1
+        n += 1
+    return n
+
+
+def shrink(lines, log, size):
+    """`lines` folded, or `lines` itself if they are short or folding would not be shorter than `size`, the length
+    of the text they came from."""
     if len(lines) <= LINES and sum(len(l) + 1 for l in lines) <= CHARS:
         return lines
-    head, tail, mid = lines[:HEAD], lines[-TAIL:], lines[HEAD:-TAIL]
+    first, last = HEAD, TAIL
+    if len(lines) <= max(LINES, HEAD + TAIL):  # few but long lines: count characters, or start and end overlap
+        first = fitting(lines, HEAD, CHARS * HEAD // (HEAD + TAIL))
+        last = fitting(lines[first:][::-1], TAIL, CHARS * TAIL // (HEAD + TAIL))
+    end = len(lines) - last
+    head, tail, mid = lines[:first], lines[end:], lines[first:end]
     keep = [l for l in mid if IMPORTANT.search(l)]
     shown = keep[:KEEP]
     note = [f"… {len(mid)} lines folded"]
@@ -52,7 +68,8 @@ def shrink(lines, log):
         note[0] += f"; {len(keep)} error/warning-looking lines kept" + (
             f" (first {KEEP})" if len(keep) > KEEP else "")
     note[0] += f" — full output: {log} …"
-    return head + note + shown + (["…"] if shown else []) + tail
+    out = head + note + shown + (["…"] if shown else []) + tail
+    return out if sum(len(l) + 1 for l in out) < size else lines
 
 
 def stats():
@@ -135,7 +152,7 @@ def post():
     new = {}
     for key, text in (("stdout", out), ("stderr", err)):
         lines = clean(text)
-        folded = shrink(lines, log)
+        folded = shrink(lines, log, len(text))
         new[key] = "\n".join(folded) if folded is not lines else None
     if new["stdout"] is None and new["stderr"] is None:
         record(len(out) + len(err), len(out) + len(err))
@@ -177,7 +194,7 @@ def grok_fold(text, path, cut, fit=None):
         path = None
     log = path or os.path.join(LOG_DIR, time.strftime("grok-%Y%m%d-%H%M%S-") + str(os.getpid()) + ".log")
     lines = clean(full)
-    out = shrink(lines, log)
+    out = shrink(lines, log, len(full))
     if out is lines and cut and path:  # Grok cut it, but it is short once redraws and repeats are gone
         out = lines + [f"… redraws and repeated lines removed — full output: {log} …"]
     new = "\n".join(out) + "\n"
@@ -303,8 +320,9 @@ def pipe(folder):
             if held and (done or not data or time.time() - since > 30 or size > 20_000_000):
                 f.flush()
                 raw = b"".join(held).split(end)[0]
-                lines = clean(raw.decode("utf-8", "replace"))
-                out = shrink(lines, log)
+                text = raw.decode("utf-8", "replace")
+                lines = clean(text)
+                out = shrink(lines, log, len(text))
                 if out is not lines:
                     folded, raw = True, ("\n".join(out) + "\n").encode()
                 sys.stdout.buffer.write(raw)
@@ -340,7 +358,7 @@ def main():
     except OSError:
         return
     lines = clean(text)
-    out = shrink(lines, log)
+    out = shrink(lines, log, len(text))
     body = "\n".join(out)
     if body:
         print(body)

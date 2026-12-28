@@ -19,7 +19,7 @@ Then start `codex`, open `/hooks` and trust the plugin's hooks: until you do, Co
 | The skill: rules and handoff note | — | listed under `/skills` (about 200 characters per request) |
 
 ### How folding works here
-Codex ignores a hook's replacement output, so a PreToolUse hook puts `. …/codex-fold.sh; ` in front of the command. That file folds what the command's own shell prints, by the same rule as in Claude Code: over 80 lines or 8,000 characters → first 25 lines, last 40, up to 40 error lines. You see this prefix when Codex asks you to approve a command.
+Codex ignores a hook's replacement output, so a PreToolUse hook puts `. …/codex-fold.sh; ` in front of the command. That file folds what the command's own shell prints, by the same rule as in Claude Code: over 80 lines or 8,000 characters → first 25 lines, last 40 (fewer if they are long), up to 40 error lines. You see this prefix when Codex asks you to approve a command.
 - The full output is in the temporary folder (`$TMPDIR/smt-fold.*`), kept 3 days.
 - Your `forbidden` and `prompt` rules still apply (tested). A wrapper such as `{ cmd; } | fold` would have hidden the command from them.
 - Not folded: file reads (`cat`, `sed`, `nl` …), output already cut or redirected, background commands, programs named in your `allow` rules (Codex would start asking about them again), and anything in a read-only sandbox.

@@ -28,7 +28,7 @@ Up to v0.6.1 that automatic copy did harm in Grok: folding did nothing, and at t
 | The skill: rules and handoff note | — | listed among the skills (about 640 characters per request) |
 
 - Grok drops what a hook says at session start or with a prompt, so the notes travel with command results.
-- Folding follows the same rule as in Claude Code: over 80 lines or 8,000 characters → first 25 lines, last 40, up to 40 error lines. It reads Grok's own file of the whole output in the session folder and points to it; no second copy is made.
+- Folding follows the same rule as in Claude Code: over 80 lines or 8,000 characters → first 25 lines, last 40 (fewer if they are long), up to 40 error lines. It reads Grok's own file of the whole output in the session folder and points to it; no second copy is made.
 - Not folded: file reads (`cat`, `sed` …), Grok's `read_file` and `grep`, output already cut or redirected, subagent reports.
 - `HANDOFF_COMPACT=off` turns it off, `HANDOFF_RAW=1` in a command skips that one. `compact.py --stats` counts Grok too.
 - Each command takes about 0.2–0.4 seconds longer (measured on a busy machine). Grok runs hooks one after the other, so the four checks share one.
