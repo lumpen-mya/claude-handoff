@@ -235,8 +235,11 @@ def session_start():
                     "Otherwise do not open the list. For a skill that is not named here (Claude Code ships some of its own), "
                     "restore Skill.\n")
     note += (f"Need a missing tool? Do not ask and do not work around it: run `{me} --root {shlex.quote(root)} restore <Tool>`, "
-             f"then call it directly in the next step and tell the user. Left out: {', '.join(out)}.")
-    msg = f"도구 정리: 안 쓰는 도구 {len(out)}개를 빼고 시작합니다. 필요하면 Claude가 되살립니다."
+             f"then call it directly in the next step and tell the user. Left out: {', '.join(t for t in out if t in OPTIONAL)}.")
+    late = [t for t in out if t not in OPTIONAL]  # left out by an earlier version
+    if late:
+        note += f" {', '.join(late)}: may not come back in this session, but will in the next one."
+    msg = f"도구 정리: 안 쓰는 도구 {len(out)}개를 빼고 시작합니다. 필요하면 Claude가 되살립니다. 끄기: {me} off"
     print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
         "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
 

@@ -13,7 +13,7 @@ Plugin v0.5.5, Claude Sonnet 5.5, list prices. Scripts and raw per-request recor
 | Passed: none / default / diet | 54 / 56 / 56 of 70 | 130 / 135 / 133 of 160 |
 
 - The diet was already in effect at the start of every run. After installation it needs two sessions to know which tools to leave out.
-- With default settings neither suite shows a saving. That is why Claude now asks whether to turn the diet on.
+- With default settings neither suite shows a saving. That is why the diet is on by default since v0.6.1.
 - The percentage shrinks as a session grows: 47% in requests 1–5, 28% in requests 16–20. The tokens saved per request stay about the same.
 - About 98% of the tokens saved in the long suite are cache reads, so cost falls less than tokens.
 
