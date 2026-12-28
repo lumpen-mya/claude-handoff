@@ -41,6 +41,32 @@ def step(text, shown=""):
     return {"systemMessage": {"systemMessage": text, **({"metadata": {"user_markdown": shown}} if shown else {})}}
 
 
+def fit(compact, lines, log, text):
+    """The usual fold is longer than Antigravity's own cut (`text`) when the lines are long. If that cut lost error
+    lines: what fits of the usual fold, the first errors before the rest of the end and the start. Else None."""
+    n, there = len(lines), set(compact.clean(text))
+    errors = [i for i in range(5, n - 5) if compact.IMPORTANT.search(lines[i])]
+    if all(lines[i] in there for i in errors):
+        return None
+    keep = {*range(5), *range(max(n - 5, 0), n)}
+    room = len(text) - sum(len(lines[i]) + 1 for i in keep) - len(log) - 200  # 200: the two notes
+    for i in [*errors, *range(n - 6, max(4, n - 1 - compact.TAIL), -1), *range(5, min(compact.HEAD, n - 5))]:
+        if i not in keep:
+            room -= len(lines[i]) + 1
+            if room < 0:
+                break
+            keep.add(i)
+    gone = [i for i in range(n) if i not in keep]
+    if not gone:
+        return "\n".join(lines + [f"… long lines shortened, redraws and repeated lines removed — full output: {log} …"]) + "\n"
+    first, last = gone[0], gone[-1] + 1
+    errors = [i for i in errors if first <= i < last]
+    shown = [lines[i] for i in errors if i in keep]
+    left = len(errors) - len(shown)
+    return "\n".join([*lines[:first], f"… {last - first} lines folded; {len(shown)} of {len(errors)} error/warning-looking lines kept — full output: {log} …",
+                      *shown, f"… {left} more error/warning-looking lines are only in that file …" if left else "…", *lines[last:]]) + "\n"
+
+
 def fold(data, cmd, text):
     """The result as the model would get it -> folded, or None. Over 10,240 characters Antigravity cuts it itself,
     errors in the middle included, and names the file of the whole output."""
@@ -57,7 +83,7 @@ def fold(data, cmd, text):
             return None  # only the cut text is left, and it is the best there is
     if os.getpid() % 50 == 0:
         compact.prune()
-    return compact.grok_fold(text, path, cut)
+    return compact.grok_fold(text, path, cut, lambda lines, log: fit(compact, lines, log, text))
 
 
 def post(data):

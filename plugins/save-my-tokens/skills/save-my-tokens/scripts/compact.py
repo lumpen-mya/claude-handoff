@@ -162,8 +162,9 @@ def post():
 GROK_HEAD = re.compile(r"(exit: .*?)(?: \[truncated: .* full output at: (.+)\])?")
 
 
-def grok_fold(text, path, cut):
-    """`text` as Grok would show it -> the folded whole output, or None to leave it alone."""
+def grok_fold(text, path, cut, fit=None):
+    """`text` as Grok would show it -> the folded whole output, or None to leave it alone. If that would be longer
+    than `text`, `fit` (Antigravity only) may have another try."""
     full, limit = text, 10_000_000
     try:
         with open(path, "rb") as f:
@@ -180,6 +181,8 @@ def grok_fold(text, path, cut):
     if out is lines and cut and path:  # Grok cut it, but it is short once redraws and repeats are gone
         out = lines + [f"… redraws and repeated lines removed — full output: {log} …"]
     new = "\n".join(out) + "\n"
+    if fit and cut and path and len(new) >= len(text):
+        new = fit(lines, log) or new
     if out is lines or len(new) >= len(text):
         record(len(text), len(text))
         return None

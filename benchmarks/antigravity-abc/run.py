@@ -81,7 +81,7 @@ def project(work, notes, setup):
     if plugin:
         to = os.path.join(work, ".agents", "plugins", "save-my-tokens")
         os.makedirs(to)
-        for name in (".antigravity-plugin", "skills"):
+        for name in (".antigravity-plugin", "rules", "skills"):
             shutil.copytree(os.path.join(PLUGIN, name), os.path.join(to, name), ignore=shutil.ignore_patterns("__pycache__"))
         with open(os.path.join(PLUGIN, "hooks.json"), encoding="utf-8") as f:
             hooks = json.load(f)
