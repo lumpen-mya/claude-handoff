@@ -36,6 +36,15 @@
     ],
     "PostToolUse": [
       {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/star.py\" --answer"
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -73,10 +82,6 @@
           {
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/tool-diet.py\" --session-start"
-          },
-          {
-            "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/star.py\" --session-start"
           }
         ]
       }
@@ -92,6 +97,16 @@
           {
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/repo-facts.py\" --tool"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/star.py\" --stop"
           }
         ]
       }

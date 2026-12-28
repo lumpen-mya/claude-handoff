@@ -85,7 +85,7 @@ For truncated output give a narrow command to retrieve it instead of the content
 - **Not taken from TokenEconomizer:** its Haiku/agent-model judge and fact-proposer calls (extra cost on every session). Installing TokenEconomizer itself on top is still possible; turn its micro-skills and loop guard off then, or the two inject twice.
 
 ## Star and contributions
-- The session-start note may have you ask for a GitHub star (Claude Code, once per computer). Only the user's own yes to that runs `scripts/star.py yes`; never bring it up again.
+- After the first finished answer a Stop hook has you ask for a GitHub star with two buttons (Claude Code, once per computer). A hook gives the star when the user presses the star button; if they say yes in words instead, run `scripts/star.py yes`. Never bring it up again.
 - The user wants to change this plugin, or a fault in it turned up: follow `contribute.md`, from the fork to the pull request.
 
 ## Measure
