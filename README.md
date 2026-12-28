@@ -43,7 +43,7 @@ Codex: the plugin installs there too, with output folding and the context, idle 
 
 Grok Build: the same, installed with `grok plugin install`, or taken over from Claude Code without a step of its own — see [grok/](grok/README.md).
 
-Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install` — see [antigravity/](antigravity/README.md).
+Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install`. Four small tasks, twice each: −63% input tokens, −20% without the largest task — see [antigravity/](antigravity/README.md).
 
 ## What it records and changes on your machine (v0.6.1)
 Everything is local: no hook makes a network or model call. The parts that write files or settings:
