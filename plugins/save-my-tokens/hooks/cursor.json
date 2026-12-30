@@ -1,6 +1,12 @@
 {
   "version": 1,
   "hooks": {
+    "sessionStart": [
+      {
+        "command": "python3 -I \"${CURSOR_PLUGIN_ROOT}/skills/save-my-tokens/scripts/cursor.py\" --rules",
+        "timeout": 10
+      }
+    ],
     "preToolUse": [
       {
         "command": "python3 -I \"${CURSOR_PLUGIN_ROOT}/skills/save-my-tokens/scripts/cursor.py\"",

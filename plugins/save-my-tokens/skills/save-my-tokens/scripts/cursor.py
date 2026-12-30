@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""preToolUse hook for Cursor's agent. Cursor cannot replace a shell result afterwards, so the command is changed
-before it runs, the way it is done for Codex (compact.py --pre, codex-fold.sh). Only the answer's format differs.
+"""Hooks for Cursor's agent.
+
+--rules (sessionStart): the short rules of rules/AGENTS.md. The command line does not load rules out of a plugin.
+
+Without an argument (preToolUse): folds long output. Cursor cannot replace a shell result afterwards, so the command is
+changed before it runs, as for Codex (compact.py --pre, codex-fold.sh). Only the answer's format differs.
 No "permission" in the answer: whether the command may run stays the user's own setting."""
 import contextlib
 import io
@@ -9,10 +13,19 @@ import os
 import sys
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 
 
-def main():
+def rules():
+    try:
+        with open(os.path.join(HERE, "..", "..", "..", "rules", "AGENTS.md"), encoding="utf-8") as f:
+            print(json.dumps({"additional_context": f.read()}, ensure_ascii=False))
+    except OSError:
+        print("{}")
+
+
+def fold():
     try:
         import compact
         data = json.load(sys.stdin)
@@ -26,4 +39,5 @@ def main():
         print("{}")
 
 
-main()
+if __name__ == "__main__":
+    rules() if sys.argv[1:2] == ["--rules"] else fold()
