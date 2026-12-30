@@ -47,7 +47,7 @@ First request of a bare install: about 47,500 characters, 39,400 of them the def
 | `spawn_subagent` (`--no-subagents`) | 4,119 | subagents |
 | `ask_user_question` | 1,520 | multiple-choice questions |
 | plan mode, 2 tools | 671 | plan mode |
-| reading, searching, editing, running commands, to-do list, MCP | about 13,000 | keep them |
+| reading, searching, editing, running commands, to-do list, MCP | about 11,200 | keep them |
 
 The first ten are worth leaving out for coding: **47,500 → 25,700 characters (−46%), 26,400 with the plugin on**. Put this in your shell's start file and use `grok-light`; it works with `-p` and in the interactive screen:
 ```

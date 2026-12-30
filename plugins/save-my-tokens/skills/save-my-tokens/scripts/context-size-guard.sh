@@ -12,7 +12,7 @@ bucket=$(( (tok - lim) / step ))
 mark="${TMPDIR:-/tmp}/claude-context-guard-$sid"
 [ "$(cat "$mark" 2>/dev/null)" = "$bucket" ] && exit 0
 printf '%s' "$bucket" >"$mark"
-cost=$(awk -v t="$tok" 'BEGIN{printf "%.2f", t*0.5/1e6}')
+cost=$(awk -v t="$tok" 'BEGIN{printf "%.2f", t*0.2/1e6}')  # Opus 5.5 and 5.6 cache read, $0.20 per million
 base=$(python3 -I "$(dirname "$0")/session_cache_state.py" "$tp" --after-compact)
 ev=UserPromptSubmit
 [ -n "$GROK_PLUGIN_ROOT" ] && ev=PostToolUse  # Grok Build drops what a prompt hook says, so it asks after a command

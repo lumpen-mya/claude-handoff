@@ -21,6 +21,7 @@ The measured parts (hooks, tool diet) are Claude Code only; the rules and the no
 | v0.5.3 (as v0.5.2, Agent and Skill kept) | $0.078 | −5% | 40 |
 | **v0.5.4** (both cut again, skill names in the start note) | **$0.058** | **−29%** | 40 |
 
+- The v0.4.2 row cannot be checked: its raw rows were not kept, and SKILL.md said +1% for the same run until v0.7.3.
 - **Why v0.4.2 lost:** repo facts filled with per-task fixes ("fixed X in Y") and were injected into every later
   turn: the first-turn prefix grew from +555 to +1,545 tokens over the run, and recording them added Bash calls
   (+8% calls). Output folding barely fired (short outputs).

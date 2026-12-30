@@ -46,7 +46,7 @@ cache prices) for Sonnet 5.5 and Opus 5.6 prices, to compare with the measuremen
 
 ## Results (2026-12-26)
 
-**What is missing.** The run stopped by itself at $78.56 (pilot included). c2 (130 requests) and c3 (90) are complete in all arms. c1 is complete
+**What is missing.** The run stopped by itself at about $78.5 (pilot included). c2 (130 requests) and c3 (90) are complete in all arms. c1 is complete
 to request 60 in N, H50, H100 and H150; **K150 never ran in c1**. `trim()` had already shortened the chains (`results/main_cut.json`: c1 65, c2 130,
 c3 90) but could not foresee what H50 cost in c1. So the rule's "all chains, all arms" does not exist; there are two partial views, chosen after the
 stop by what was complete. $23 of the spending lies past the compared ends and is in no table.

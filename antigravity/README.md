@@ -1,6 +1,6 @@
 # Using save-my-tokens with Google Antigravity (`agy`)
 
-Checked with the Antigravity command line 1.6.4 on macOS (zsh): against a local stand-in server that records every request, and with real runs of Gemini 4 Neon (medium). The savings figures in the main README are from Claude Code only.
+Checked with the Antigravity command line 1.6.4 on macOS (zsh): against a local stand-in server that records every request, and with real runs of Gemini 4 Neon (medium). The savings figures in the main README are from Claude Code, except the ones it names as Antigravity or Cursor.
 
 ## Install
 From a clone of this repository:
@@ -88,7 +88,7 @@ MCP servers cost little here: Antigravity loads their tools only when they are u
 
 # Antigravity에서 쓰기
 
-Antigravity 명령줄(`agy`) 1.6.4(macOS, zsh)에서, 요청을 기록하는 가짜 서버와 실제 Gemini 4 Neon(medium) 몇 번으로 확인했습니다. 메인 README의 절감 수치는 Claude Code에서 잰 값입니다.
+Antigravity 명령줄(`agy`) 1.6.4(macOS, zsh)에서, 요청을 기록하는 가짜 서버와 실제 Gemini 4 Neon(medium) 몇 번으로 확인했습니다. 메인 README의 절감 수치는 Antigravity나 Cursor라고 적은 것을 빼면 Claude Code에서 잰 값입니다.
 
 - **설치**: 저장소를 받은 폴더에서 `agy plugin install ./plugins/save-my-tokens`를 실행하면 다음 세션부터 모든 프로젝트에서 켜집니다. `bash`, `python3`, `jq`가 필요합니다. `agy plugin import claude`는 쓰지 마세요. Claude Code용 훅을 가져와서 접기가 되지 않습니다. `agy plugin validate`에 나오는 오류 7개는 Claude Code용 에이전트 파일이고, Antigravity는 그 파일만 건너뜁니다.
 - **앱과 IDE**도 같은 플러그인 폴더를 읽는다고 문서에 적혀 있습니다. 직접 확인하지는 않았습니다.

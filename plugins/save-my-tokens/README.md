@@ -21,13 +21,13 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 
 Runs that skipped a request (they asked a scoping question instead of implementing one cross-repo change) are excluded from the cost comparison. All runs passed typecheck and tests.
 
-**Controlled** — 7 task sizes × 30 paired runs vs Opus 5.5 solo, hidden-test graded:
+**Controlled** — 7 task sizes, 30 paired runs each (Opus lead: 10 each, 30 on the hardest implementation), vs Opus 5.5 solo, hidden-test graded:
 
 | Who does the work | Cost vs Opus solo | Quality |
 |---|---|---|
 | Sonnet main, directly | ×0.38–0.63 | equal |
-| Sonnet main → Sonnet lead | ×0.60–0.80 | lost an edge case (17/30 on the hardest) |
-| Sonnet main → Opus lead | ×1.38–1.52 | equal |
+| Sonnet main → Sonnet lead | ×0.42–0.78 | lost an edge case (17/30 on the hardest) |
+| Sonnet main → Opus lead | ×1.38 and ×1.52 on the two larger implementation sizes, ×0.45–0.68 on the other five | equal |
 
 These two were measured in Claude Code on front-end work only. The v0.5.4 benchmarks below also cover a Python library (sympy) and an Express server.
 
@@ -123,7 +123,7 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 요청 하나를 구현하지 않고 넘어간 회차(두 레포에 걸친 변경에서 범위만 되묻고 멈춤)는 비용 비교에서 뺐습니다. 타입체크·테스트는 모든 회차가 통과했습니다.
 
-**통제 실험** (작업 크기 7가지 × 30쌍, Opus 5.5 단독 대비, 숨긴 테스트 채점): Sonnet 메인 직접 ×0.38~0.63·품질 같음, Sonnet 메인→Sonnet 리드 ×0.60~0.80·경계 조건 누락, Sonnet 메인→Opus 리드 ×1.38~1.52.
+**통제 실험** (작업 크기 7가지, 크기마다 30쌍. Opus 리드는 10쌍씩, 가장 어려운 구현만 30쌍. Opus 5.5 단독 대비, 숨긴 테스트 채점): Sonnet 메인 직접 ×0.38~0.63·품질 같음, Sonnet 메인→Sonnet 리드 ×0.42~0.78·경계 조건 누락, Sonnet 메인→Opus 리드 큰 구현 두 크기에서 ×1.38·×1.52, 나머지 다섯에서 ×0.45~0.68.
 
 위 두 결과는 Claude Code에서 프론트엔드 작업으로만 쟀습니다. 아래 v0.5.4 벤치에는 파이썬 라이브러리(sympy)와 Express 서버도 들어 있습니다.
 
