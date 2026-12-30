@@ -2,7 +2,7 @@
 
 > Formerly the `handoff` plugin. The repo keeps its name (`claude-handoff`) so existing links still work.
 
-**Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, one session continued while its context is small, and a handoff note to a fresh session once it is large.
+**Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, one session continued while its context is small, and a handoff note to a fresh session once it is large. Parts of it also work in [Codex](codex/README.md), [Cursor](cursor/README.md), [Grok Build](grok/README.md) and [Antigravity](antigravity/README.md).
 
 ![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.2-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
@@ -39,13 +39,13 @@ These two were measured in Claude Code on front-end work only. The v0.5.4 benchm
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
 6. Decide where each task runs: here (quick things, the follow-up to what you just found), a subagent (a piece you need back now), or its own session (a self-contained task; parallel only when files do not overlap). A new session is always fresh — no shared context — and gets a brief in a fixed 8-part form (task, where, done when, decisions, known and tried, do not touch, read first, report result first). The user picks for tasks they name; nothing you propose starts without their OK.
 
-Codex: the plugin installs there too, with output folding and the context, idle and repeated-failure notices; agents and the automatic tool diet are Claude Code only — see [codex/](codex/README.md).
+Codex: the plugin installs there too, with output folding and the context, idle and repeated-failure notices; agents and the automatic tool diet are Claude Code only. What it saves with GPT there is not measured yet — see [codex/](codex/README.md).
 
 Grok Build: the same, installed with `grok plugin install`, or taken over from Claude Code without a step of its own — see [grok/](grok/README.md).
 
 Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install`. Four small tasks, twice each: −63% input tokens, −20% without the largest task — see [antigravity/](antigravity/README.md).
 
-Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, +5% on the shortest one — see [cursor/](cursor/README.md).
+Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, −4% without the largest task, +5% on the shortest one — see [cursor/](cursor/README.md).
 
 ## What it records and changes on your machine (v0.7.2)
 Everything is local: no hook makes a network or model call, except the star you approve yourself (below). The parts that write files or settings:
@@ -134,6 +134,12 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 4. 1시간 넘게 쉬면 새 세션(캐시 만료). 훅이 한 번 알립니다.
 5. 도구 결과를 작게: 필요한 구간만 읽고, 긴 출력은 파일로. 플러그인에 든 Bash 훅이 긴 출력을 앞·뒤·오류 줄과 전체 로그 경로로 접습니다(RTK와 같은 일, 별도 설치 없음. 모든 권한 모드, 한 프로젝트 실측 −71%).
 6. 일마다 어디서 할지 정합니다: 여기(빠른 일, 방금 찾은 것의 후속), 서브에이전트(지금 결과가 필요한 일부), 새 세션(그 자체로 끝나는 일, 파일이 겹치지 않을 때만 병렬). 새 세션은 언제나 맥락을 공유하지 않고 시작하며, 지시문은 정해진 8칸 양식(할 일·위치·완료 기준·결정·알아낸 것·건드리지 말 것·먼저 읽을 것·결과 먼저 보고)으로 씁니다. 사용자가 시킨 일은 사용자가 고르고, 제가 제안한 일은 허락 전엔 시작하지 않습니다.
+
+**다른 도구에서 쓰기** — 일부 기능만 됩니다. 서브에이전트와 자동 도구 정리는 Claude Code 전용입니다.
+- **Codex**: 긴 출력 접기, 맥락·휴식·반복 실패 알림. GPT에서 얼마나 줄어드는지는 아직 재지 않았습니다. [codex/](codex/README.md)
+- **Cursor**: 긴 출력 접기, 짧은 규칙, 스킬. 플러그인 폴더를 `~/.cursor/plugins/local/`에 복사합니다. GPT-6.2 Sol로 작은 과제 4개를 재니 추정 비용 약 −11%, 가장 큰 과제를 빼면 −4%, 가장 짧은 과제는 +5%였습니다. [cursor/](cursor/README.md)
+- **Grok Build**: Codex와 같은 기능. `grok plugin install`로 설치합니다. [grok/](grok/README.md)
+- **Antigravity**(`agy`, Gemini): Codex와 같은 기능. `agy plugin install`로 설치합니다. 작은 과제 4개를 2회씩 재니 입력 토큰 −63%, 가장 큰 과제를 빼면 −20%였습니다. [antigravity/](antigravity/README.md)
 
 **내 컴퓨터에 기록하고 바꾸는 것 (v0.7.2)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다(직접 승인한 별 누르기만 예외, 아래).
 - **도구 정리 (기본 켜짐, v0.6.1)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 그래서 필수가 아닌 도구(Skill, WebSearch, Workflow, Cron, Monitor, 워크트리 도구 등)는 빼고 시작하고, Claude는 이름만 알고 있습니다. 필요해지면 Claude가 묻지 않고 같은 세션에서 스스로 되살리며, 되살린 도구와 최근 2세션 안에 쓴 도구는 그 저장소에 계속 남습니다. 세션이 끝날 때 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 이름을 넣고, 이 파일을 `.git/info/exclude`에 추가하는 방식입니다. 도구 목록은 세션을 열 때 정해지므로 처음 쓰는 폴더의 첫 세션에는 모든 도구가 있습니다. 기다리지 않으려면 `python3 -I <스킬 폴더>/scripts/tool-diet.py seed <폴더 …>`를 쓰세요. 서브에이전트(Agent)는 빼지 않습니다. 빠진 채로 시작하면 그 세션에서는 되살릴 수 없기 때문입니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼고, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. **끄기: `python3 -I <스킬 폴더>/scripts/tool-diet.py off`**

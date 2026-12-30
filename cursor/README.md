@@ -22,6 +22,7 @@ Four small coding tasks, GPT-6.2 Sol medium, all 40 runs solved. Estimated cost 
 | `quiet` (short output) | $0.041 | $0.043 (**+5%**) | $0.045 (**+9%**) |
 | **Mean** | **$0.084** | **$0.075 (−11%)** | **$0.074 (−11%)** |
 
+- **One task makes much of the difference**: without `modules` it is −4% as installed.
 - **Short tasks cost a little more**: the rules are read, and there is nothing to save.
 - Much less than with Gemini 4 Neon (−63% input): GPT-6.2 Sol already asks for short output by itself. Total input went down 6–9%.
 - Few runs and small tasks: this shows a direction, not an exact figure. Details: [benchmarks/cursor-abc](../benchmarks/cursor-abc/README.md).
