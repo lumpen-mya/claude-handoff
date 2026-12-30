@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "python3 -I \"${CURSOR_PLUGIN_ROOT}/skills/save-my-tokens/scripts/cursor.py\"",
+        "matcher": "Shell",
+        "timeout": 10
+      }
+    ]
+  }
+}
