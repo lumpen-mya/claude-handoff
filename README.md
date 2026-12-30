@@ -45,7 +45,7 @@ Grok Build: the same, installed with `grok plugin install`, or taken over from C
 
 Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install`. Four small tasks, twice each: −63% input tokens, −20% without the largest task — see [antigravity/](antigravity/README.md).
 
-Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, −4% without the largest task, +5% on the shortest one — see [cursor/](cursor/README.md).
+Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, +5% on the shortest one; not measured on real projects — see [cursor/](cursor/README.md).
 
 ## What it records and changes on your machine (v0.7.2)
 Everything is local: no hook makes a network or model call, except the star you approve yourself (below). The parts that write files or settings:
@@ -137,7 +137,7 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 **다른 도구에서 쓰기** — 일부 기능만 됩니다. 서브에이전트와 자동 도구 정리는 Claude Code 전용입니다.
 - **Codex**: 긴 출력 접기, 맥락·휴식·반복 실패 알림. GPT에서 얼마나 줄어드는지는 아직 재지 않았습니다. [codex/](codex/README.md)
-- **Cursor**: 긴 출력 접기, 짧은 규칙, 스킬. 플러그인 폴더를 `~/.cursor/plugins/local/`에 복사합니다. GPT-6.2 Sol로 작은 과제 4개를 재니 추정 비용 약 −11%, 가장 큰 과제를 빼면 −4%, 가장 짧은 과제는 +5%였습니다. [cursor/](cursor/README.md)
+- **Cursor**: 긴 출력 접기, 짧은 규칙, 스킬. 플러그인 폴더를 `~/.cursor/plugins/local/`에 복사합니다. GPT-6.2 Sol로 작은 과제 4개를 재니 추정 비용 약 −11%, 가장 짧은 과제는 +5%였습니다. 실제 프로젝트에서는 재지 않았습니다. [cursor/](cursor/README.md)
 - **Grok Build**: Codex와 같은 기능. `grok plugin install`로 설치합니다. [grok/](grok/README.md)
 - **Antigravity**(`agy`, Gemini): Codex와 같은 기능. `agy plugin install`로 설치합니다. 작은 과제 4개를 2회씩 재니 입력 토큰 −63%, 가장 큰 과제를 빼면 −20%였습니다. [antigravity/](antigravity/README.md)
 
