@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Save My Tokens — Claude Code 토큰을 최대 48% 줄이는 무료 플러그인</title>
-<meta name="claude:search" content="Claude Code 토큰을 최대 48% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. 안 쓰는 도구 빼기, 긴 출력 접기, 새 세션으로 넘기기를 실제 출력과 측정 결과로 보여 주고 설치 명령을 복사할 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
-<meta name="description" content="Claude Code 토큰은 최대 48%, 비용은 최대 31% 줄어요. 안 쓰는 도구는 빼고 긴 출력은 접는 무료 플러그인이에요.">
+<title>Save My Tokens — Claude Code 토큰을 최대 35% 줄이는 무료 플러그인</title>
+<meta name="claude:search" content="Claude Code 토큰을 최대 35% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. 안 쓰는 도구 빼기, 긴 출력 접기, 새 세션으로 넘기기를 실제 출력과 측정 결과로 보여 주고 설치 명령을 복사할 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
+<meta name="description" content="Claude Code 토큰은 최대 35%, 비용은 최대 20% 줄어요. 안 쓰는 도구는 빼고 긴 출력은 접는 무료 플러그인이에요.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://tokens.lumpen.fyi/">
 <meta property="og:url" content="https://tokens.lumpen.fyi/">
@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Save My Tokens — Claude Code 토큰을 최대 48% 줄이는 무료 플러그인">
-<meta property="og:description" content="비용은 최대 31% 줄고, 푸는 문제 수는 그대로예요. 안 쓰는 도구는 빼고 긴 출력은 접어요.">
+<meta property="og:title" content="Save My Tokens — Claude Code 토큰을 최대 35% 줄이는 무료 플러그인">
+<meta property="og:description" content="비용은 최대 20% 줄고, 푸는 문제 수는 거의 그대로예요. 안 쓰는 도구는 빼고 긴 출력은 접어요.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="page.css">
 </head>
@@ -28,10 +28,10 @@
 
 <main>
  <section class="hero">
-  <h1>Claude Code 토큰을 최대 48% 줄이세요</h1>
-  <p class="lead">비용은 최대 31% 줄고, 푸는 문제 수는 그대로예요. Save My Tokens는 Claude Code에 설치하는 무료 플러그인이에요. 안 쓰는 도구는 빼고, 긴 출력은 접고, 대화가 너무 커지면 새 세션으로 옮기자고 알려 줘요. 모델은 쓰던 그대로 쓰면 돼요.</p>
+  <h1>Claude Code 토큰을 최대 35% 줄이세요</h1>
+  <p class="lead">비용은 최대 20% 줄고, 푸는 문제 수는 거의 그대로예요. Save My Tokens는 Claude Code에 설치하는 무료 플러그인이에요. 안 쓰는 도구는 빼고, 긴 출력은 접고, 대화가 너무 커지면 새 세션으로 옮기자고 알려 줘요. 모델은 쓰던 그대로 쓰면 돼요.</p>
   <div class="cmd"><code>claude plugin marketplace add lumpen-mya/claude-handoff &amp;&amp; claude plugin install save-my-tokens@claude-handoff</code><button class="get copy" type="button">명령어 복사</button></div>
-  <p class="under">터미널에 붙여넣으면 설치돼요. 버전 0.7.4, MIT 라이선스. 최대 48%는 <a href="#cost">벤치마크에서 잰 값</a>이에요.</p>
+  <p class="under">터미널에 붙여넣으면 설치돼요. 버전 0.7.5, MIT 라이선스. 최대 35%는 <a href="#cost">벤치마크에서 잰 값</a>이에요.</p>
 
   <div class="load">
    <header><h2>세션의 첫 요청에 실려 가는 토큰</h2>
@@ -43,25 +43,25 @@
     <div class="out"><h3>안 쓰면 빼는 도구 16개</h3><ul><li>Skill</li><li>WebSearch</li><li>Workflow</li><li>Monitor</li><li>SendMessage</li><li>TaskStop</li><li>ListAgents</li><li>CronCreate</li><li>CronDelete</li><li>CronList</li><li>ScheduleWakeup</li><li>RemoteTrigger</li><li>EnterWorktree</li><li>ExitWorktree</li><li>NotebookEdit</li><li>ReportFindings</li></ul></div>
    </div>
   </div>
-  <p class="note">Claude Code는 요청할 때마다 도구 설명을 전부 다시 보내요. 안 쓰는 도구의 설명도요. 그래서 최근 두 세션에서 안 쓴 도구는 빼고 시작해요. 빼기 전에는 29.4K 토큰이었어요. Sonnet 5.5로 잰 값이고, 설치해 둔 스킬이나 플러그인에 따라 달라져요.</p>
+  <p class="note">Claude Code는 요청할 때마다 도구 설명을 전부 다시 보내요. 안 쓰는 도구의 설명도요. 그래서 최근 두 세션에서 안 쓴 도구는 빼고 시작해요. 빼기 전에는 29.4K 토큰이었어요. Sonnet 5.5로 잰 값이고, 설치해 둔 스킬이나 플러그인에 따라 달라져요. 서브에이전트를 안 쓴다면 Claude에게 “Agent도 빼 줘”라고 해 보세요. 약 3K 토큰이 더 줄어요.</p>
  </section>
 
  <section class="cost" id="cost">
   <div class="words">
-   <h2>토큰은 최대 48%, 비용은 최대 31% 줄었어요</h2>
+   <h2>토큰은 최대 35%, 비용은 최대 20% 줄었어요</h2>
    <p>공개 벤치마크를 플러그인 없이 한 번, 켜고 한 번 풀게 하고, 쓴 토큰을 전부 더해서 비교했어요. 푼 문제 수는 거의 그대로였어요.</p>
   </div>
   <ul class="bars">
    <li><h3>짧은 작업</h3><p>SWE-Bench sympy, 요청 하나짜리 세션 70개</p>
-    <b class="big">−48%</b>
-    <p class="row"><span>플러그인 없음</span><i></i><span>1,044만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w52"></i><span>540만 토큰</span></p>
-    <p class="pass"><b>비용 −31%</b>, $4.75에서 $3.28로<br>70개 중 푼 문제: 없을 때 54개, 켰을 때 56개</p></li>
+    <b class="big">−35%</b>
+    <p class="row"><span>플러그인 없음</span><i></i><span>1,169만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w65"></i><span>758만 토큰</span></p>
+    <p class="pass"><b>비용 −20%</b>, $5.06에서 $4.07로<br>70개 중 푼 문제: 없을 때 55개, 켰을 때 54개</p></li>
    <li><h3>긴 작업</h3><p>Web-Bench, 요청 20개를 이어서 하는 프로젝트 8개</p>
-    <b class="big">−33%</b>
-    <p class="row"><span>플러그인 없음</span><i></i><span>1,481만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w67"></i><span>988만 토큰</span></p>
-    <p class="pass"><b>비용 −16%</b>, $5.43에서 $4.58로<br>160개 중 푼 문제: 없을 때 130개, 켰을 때 133개</p></li>
+    <b class="big">−16%</b>
+    <p class="row"><span>플러그인 없음</span><i></i><span>1,367만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w84"></i><span>1,146만 토큰</span></p>
+    <p class="pass"><b>비용은 거의 그대로</b>, $5.05에서 $4.98로<br>160개 중 푼 문제: 없을 때 131개, 켰을 때 135개</p></li>
   </ul>
-  <p class="note">Claude Sonnet 5.5로 v0.5.5를 잰 결과예요. 토큰의 95% 신뢰구간은 짧은 작업 34~60%, 긴 작업 24~39%예요. 문제마다 따로 계산해서 평균 내면 비용은 27%와 13% 줄었어요. 절약은 도구 빼기에서 나왔고, 도구 빼기를 끄면 토큰이 거의 그대로였어요. 지금 버전은 도구를 하나 더 남겨 둬서 조금 덜 줄 수 있어요. 다른 모델에서는 이 버전으로 재지 않았어요. <a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md" target="_blank" rel="noopener">실험 기록 보기</a></p>
+  <p class="note">Claude Sonnet 5.5로 0.7.4를 잰 결과예요. 토큰의 95% 신뢰구간은 짧은 작업 26~43%, 긴 작업 7~25%예요. 긴 작업에서 줄어든 토큰은 대부분 값이 싼 캐시 읽기라서 비용 차이는 뚜렷하지 않았어요. 절약은 도구 빼기에서 나와요. Agent까지 뺐던 0.5.5는 짧은 작업에서 토큰을 48% 줄였어요. 다른 모델에서는 이 버전으로 재지 않았어요. <a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.4.md" target="_blank" rel="noopener">실험 기록 보기</a></p>
  </section>
 
  <section class="fold">

@@ -10,7 +10,7 @@
     {
       "name": "save-my-tokens",
       "source": "./plugins/save-my-tokens",
-      "description": "Up to 48% fewer tokens and 31% lower cost in Claude Code (70 SWE-Bench tasks, Sonnet 5.5, v0.5.5), with as many tasks solved: unused tools are left out until needed, long output is folded, and a large conversation moves to a fresh session with a short handoff note."
+      "description": "Up to 35% fewer tokens and 20% lower cost in Claude Code (70 SWE-Bench tasks, Sonnet 5.5, v0.7.4), with about as many tasks solved: unused tools are left out until needed, long output is folded, and a large conversation moves to a fresh session with a short handoff note."
     }
   ]
 }

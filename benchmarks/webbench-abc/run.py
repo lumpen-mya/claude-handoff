@@ -8,7 +8,7 @@
 Run the same command again to continue: finished requests are skipped, and a request that was cut off (power, limit)
 is rolled back (files, session record, plugin state) and sent again. A failed test never stops or repeats anything.
 The agent works in WORK/<arm>/<project>, outside the home folder so that no parent CLAUDE.md or .claude is picked up, with a
-fresh git repository and a read-deny sandbox over everything of the benchmark except its own home and node_modules.
+fresh git repository and a read-deny sandbox (sandbox-exec on macOS, bubblewrap on Linux) over everything of the benchmark except its own home and node_modules.
 """
 import concurrent.futures as cf
 import glob
@@ -24,13 +24,13 @@ import threading
 import time
 import uuid
 
-from grade import BENCH, GRADER, UPSTREAM, grade, port_free, tasks
+from grade import BENCH, CP, GRADER, LANG, MAC, UPSTREAM, grade, port_free, tasks
 
-ARMS = "ABC"
+ARMS = os.environ.get("BENCH_ARMS", "ABC")
 MODEL = os.environ.get("BENCH_MODEL", "claude-sonnet-5-5")
 WORK = os.environ.get("BENCH_WORK", "/Users/Shared/webbench-work")
 TOKEN_FILE = os.path.expanduser("~/.bench-token")
-PLUGIN_VERSION = "0.5.5"
+PLUGIN_VERSION = os.environ.get("BENCH_PLUGIN", "0.5.5")
 TIMEOUT = 1200
 TOOLS = "Bash,Read,Edit,Write,Grep,Glob,Agent,Skill,TodoWrite,TaskCreate,TaskUpdate,TaskList,TaskGet"
 PREFACE = """This folder is a small web project; the app's source is in src/. In this session I will send you requests one at a time. Implement each one by changing files under src/.
@@ -59,15 +59,22 @@ def ports(project, arm):
 
 def env(arm, project=None, login=False):
     h = home(arm)
-    e = {"HOME": h, "CLAUDE_CONFIG_DIR": h + "/.claude", "PATH": os.path.expanduser("~/exec-daemon") + ":/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-         "SHELL": "/bin/zsh", "LANG": "en_US.UTF-8", "TERM": "dumb", "USER": "bench", "TMPDIR": h + "/tmp", "CLAUDE_CODE_TMPDIR": h + "/tmp",
-         "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1", "NG_CLI_ANALYTICS": "false", "NO_UPDATE_NOTIFIER": "1"}
+    e = {"HOME": h, "CLAUDE_CONFIG_DIR": h + "/.claude", "PATH": (os.path.expanduser("~/exec-daemon") if MAC else ":".join(os.path.dirname(shutil.which(x) or "/usr/bin/x") for x in ("node", "claude"))) + ":/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+         "SHELL": "/bin/zsh" if MAC else "/bin/bash", "LANG": LANG, "TERM": "dumb", "USER": "bench", "TMPDIR": h + "/tmp", "CLAUDE_CODE_TMPDIR": h + "/tmp",
+         "DISABLE_AUTOUPDATER": "1", "NG_CLI_ANALYTICS": "false", "NO_UPDATE_NOTIFIER": "1"}
+    if MAC:
+        e["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
+    else:  # on Linux that switch also puts Bash in Claude Code's own sandbox, which a default install does not have
+        e["BASH_ENV"] = h + "/bash_env"
     if project:
         p = str(ports(project, arm)[0])
         e.update(PORT=p, EVAL_PROJECT_PORT=p, BENCH_RUN=f"{project}-{arm}")
     if login:
-        with open(TOKEN_FILE) as f:
-            e["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+        if os.path.exists(TOKEN_FILE):
+            with open(TOKEN_FILE) as f:
+                e["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+        else:
+            e["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
     return e
 
 
@@ -80,6 +87,8 @@ def setup():
     for arm in ARMS:
         os.makedirs(home(arm) + "/tmp", exist_ok=True)
         os.makedirs(home(arm) + "/.claude", exist_ok=True)
+        with open(home(arm) + "/bash_env", "w") as f:
+            f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
         if arm != "A":
             for c in (["marketplace", "add", "lumpen-mya/claude-handoff"], ["install", "save-my-tokens@claude-handoff"]):
                 r = subprocess.run(["claude", "plugin", *c], env=env(arm), cwd=home(arm), capture_output=True, text=True)
@@ -173,16 +182,32 @@ def link_modules(src, dst):
 
 def sandbox(project, arm):
     """Contents of the benchmark, the user's Claude files and the other arms are unreadable; names of parent folders are not."""
+    if not MAC:  # empty folders over them, then this run's own home and work folder and the installed packages back in
+        hide = [d for d in (os.path.dirname(BENCH), WORK, os.path.expanduser("~/.claude"), *os.environ.get("BENCH_HIDE", "").split(":")) if d and os.path.isdir(d)]
+        own, store = (home(arm), tree(project, arm)), os.path.join(GRADER, "common", "temp", "node_modules")
+        return ["bwrap", "--dev-bind", "/", "/", *(x for d in hide for x in ("--tmpfs", d)), *(x for d in own for x in ("--bind", d, d)),
+                "--ro-bind", store, store, "--die-with-parent", "--chdir", tree(project, arm), "--"]
     q = json.dumps
-    return "\n".join(["(version 1)", "(allow default)",
+    return ["/usr/bin/sandbox-exec", "-p", "\n".join(["(version 1)", "(allow default)",
                       f'(deny file-read-data file-write* (subpath {q(os.path.dirname(BENCH))}) (subpath {q(WORK)}) (subpath "/private/tmp/claude-501")'
                       f' (subpath {q(os.path.expanduser("~/.claude"))}) (literal {q(TOKEN_FILE)}))',
                       f"(allow file-read-data file-write* (subpath {q(home(arm))}) (subpath {q(tree(project, arm))}))",
-                      f'(allow file-read-data (subpath {q(os.path.join(GRADER, "common", "temp", "node_modules"))}))'])
+                      f'(allow file-read-data (subpath {q(os.path.join(GRADER, "common", "temp", "node_modules"))}))'])]
 
 
 def kill_left(run):
     """Servers the agent left running: found by the BENCH_RUN marker in their environment, so nothing else is touched."""
+    if not MAC:
+        n = 0
+        for p in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                with open(f"/proc/{p}/environ", "rb") as f:
+                    if f"BENCH_RUN={run}".encode() in f.read().split(b"\0"):
+                        os.kill(int(p), signal.SIGKILL)
+                        n += 1
+            except OSError:
+                pass
+        return n
     r = subprocess.run(["ps", "-Eaxww", "-o", "pid=,command="], capture_output=True, text=True, errors="replace").stdout
     n = 0
     for line in r.splitlines():
@@ -249,7 +274,7 @@ def snap_dir(project, arm):
 
 
 def copy(a, b):
-    subprocess.run(["cp", "-Rc", a, b], check=True)
+    subprocess.run([*CP, a, b], check=True)
 
 
 def save_snap(project, arm, sid):
@@ -309,7 +334,7 @@ def event(**kw):
 
 def send(project, arm, sid, n, prompt):
     """One claude -p call. Returns (result JSON or None, error, seconds)."""
-    cmd = ["/usr/bin/sandbox-exec", "-p", sandbox(project, arm), "claude", "-p", prompt, *(["--session-id", sid] if n == 1 else ["--resume", sid]),
+    cmd = [*sandbox(project, arm), "claude", "-p", prompt, *(["--session-id", sid] if n == 1 else ["--resume", sid]),
            "--output-format", "json", "--model", MODEL, "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", TOOLS]
     t0 = time.time()
     p = subprocess.Popen(cmd, cwd=tree(project, arm), env=env(arm, project, True), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
@@ -428,8 +453,8 @@ def one(project, arm, last, out):
 
 
 def run(out, last, projects):
-    if not os.path.exists(TOKEN_FILE):
-        sys.exit("token file is missing")
+    if not os.path.exists(TOKEN_FILE) and not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        sys.exit("no sign-in: token file and CLAUDE_CODE_OAUTH_TOKEN are missing")
     for p in projects:
         with cf.ThreadPoolExecutor(3) as ex:
             for f in [ex.submit(one, p, a, last, out) for a in ARMS]:

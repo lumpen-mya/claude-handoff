@@ -11,12 +11,16 @@ import shutil
 import signal
 import socket
 import subprocess
+import sys
 import tempfile
 
 BENCH = os.environ.get("BENCH_DIR", os.path.expanduser("~/agent/bench-work"))
 UPSTREAM = os.path.join(BENCH, "upstream", "projects")
 GRADER = os.path.join(BENCH, "grader")
-NODE_PATH = os.path.expanduser("~/exec-daemon") + ":/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+MAC = sys.platform == "darwin"
+NODE_PATH = (os.path.expanduser("~/exec-daemon") + ":/opt/homebrew/bin" if MAC else os.path.dirname(shutil.which("node") or "/usr/bin/node")) + ":/usr/bin:/bin:/usr/sbin:/sbin"
+LANG = "en_US.UTF-8" if MAC else "C.UTF-8"
+CP = ["cp", "-Rc"] if MAC else ["cp", "-a", "--reflink=auto"]
 WORKERS = 3
 DB = {"expressjs", "nextjs", "nosql", "sequelize"}  # need sqlite or mongodb
 
@@ -55,7 +59,7 @@ def grader_dir(project, slot):
     d = os.path.join(GRADER, slot, project)
     if not os.path.isdir(d):
         os.makedirs(os.path.dirname(d), exist_ok=True)
-        subprocess.run(["cp", "-Rc", os.path.join(GRADER, "projects", project), d], check=True)
+        subprocess.run([*CP, os.path.join(GRADER, "projects", project), d], check=True)
     return d
 
 
@@ -74,7 +78,7 @@ def grade(project, src, upto, slot, port, timeout=900):
     if not port_free(port):
         return {"pass": None, "error": f"port {port} busy"}
     out = tempfile.NamedTemporaryFile(suffix=".json", delete=False).name
-    env = {"HOME": os.path.expanduser("~"), "PATH": NODE_PATH, "LANG": "en_US.UTF-8", "TMPDIR": tempfile.gettempdir(), "EVAL": "true",
+    env = {"HOME": os.path.expanduser("~"), "PATH": NODE_PATH, "LANG": LANG, "TMPDIR": tempfile.gettempdir(), "EVAL": "true",
            "EVAL_PROJECT_ROOT": ev, "EVAL_PROJECT_PORT": str(port), "EVAL_TASK": f"task-{upto}", "IS_EVAL_PRODUCTION": "true",
            "MAX_TEST_WORKERS": str(WORKERS), "PLAYWRIGHT_JSON_OUTPUT_NAME": out, "NG_CLI_ANALYTICS": "false", "NO_UPDATE_NOTIFIER": "1"}
     p = subprocess.Popen(["node_modules/.bin/playwright", "test", *specs, "--reporter=json", f"--workers={WORKERS}", "--retries=1", f"--timeout={test_timeout(project)}"],

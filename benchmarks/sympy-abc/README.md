@@ -10,6 +10,8 @@ A = no plugin, B = plugin v0.5.5 with defaults, C = plugin with the tool diet on
   saved per run.
 - `results/pilot.jsonl`: 3 tasks, one run per arm. In C the diet was active only on the third task (it needs 2 earlier sessions).
 
+**Again with v0.7.4 (2026-12-31, arms A and C, Linux):** tokens −35.1%, cost −19.5%, solved 55 / 54. Rows `results/v0.7.4.jsonl`, repeats of the tasks that differed `results/v0.7.4-repeats.jsonl`, totals `analyze_ac.py`; see [docs/experiments/2026-12-31-v0.7.4.md](../../docs/experiments/2026-12-31-v0.7.4.md).
+
 ## Main run (2026-12-25, `results/main.jsonl`, summary in `results/main_summary.txt`)
 
 70 tasks (the 73 gradable ones minus the 3 pilot tasks), one run per arm, Claude Code 2.1.358. C started with the diet already

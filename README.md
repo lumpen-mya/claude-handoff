@@ -2,11 +2,11 @@
 
 > Formerly the `handoff` plugin. The repo keeps its name (`claude-handoff`) so existing links still work.
 
-**Up to 48% fewer tokens and 31% lower cost in Claude Code, with as many tasks solved.** This plugin leaves out the tools you do not use and gives one back the moment it is needed, folds long output, and moves a conversation that has grown too large to a fresh session with a short note. It works with whatever model you use. Parts of it also work in [Codex](codex/README.md), [Cursor](cursor/README.md), [Grok Build](grok/README.md) and [Antigravity](antigravity/README.md).
+**Up to 35% fewer tokens and 20% lower cost in Claude Code, with about as many tasks solved.** This plugin leaves out the tools you do not use and gives one back the moment it is needed, folds long output, and moves a conversation that has grown too large to a fresh session with a short note. It works with whatever model you use. Parts of it also work in [Codex](codex/README.md), [Cursor](cursor/README.md), [Grok Build](grok/README.md) and [Antigravity](antigravity/README.md).
 
 In Korean, with pictures: [tokens.lumpen.fyi](https://tokens.lumpen.fyi)
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.4-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.5-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff
@@ -14,14 +14,14 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 
 ## Results
 
-**Benchmarks** — v0.5.5 against no plugin, Claude Sonnet 5.5, one run per task, all tasks added up (95% CI):
+**Benchmarks** — v0.7.4 against no plugin, Claude Sonnet 5.5, one run per task, all tasks added up (95% CI):
 
 | | Tokens | Cost | Solved |
 |---|---|---|---|
-| Short: 70 SWE-Bench tasks (sympy), one prompt each | 10.44M → 5.40M, **−48%** (34–60%) | $4.75 → $3.28, **−31%** (18–41%) | 54 → 56 of 70 |
-| Long: 8 Web-Bench projects × 20 requests | 14.81M → 9.88M, **−33%** (24–39%) | $5.43 → $4.58, **−16%** (5–24%) | 130 → 133 of 160 |
+| Short: 70 SWE-Bench tasks (sympy), one prompt each | 11.69M → 7.58M, **−35%** (26–43%) | $5.06 → $4.07, **−20%** (12–27%) | 55 → 54 of 70 |
+| Long: 8 Web-Bench projects × 20 requests | 13.67M → 11.46M, **−16%** (7–25%) | $5.05 → $4.98, no clear difference (−12% to +9%) | 131 → 135 of 160 |
 
-The saving comes from leaving out unused tools, which works in Claude Code only. The current version keeps one more tool (Agent), so expect somewhat less. Averaged per task instead of added up: cost −27% and −13% ([below](#what-it-records-and-changes-on-your-machine-v074)).
+The saving comes from leaving out unused tools, which works in Claude Code only. In a long session most of the tokens saved are cache reads, the cheapest kind, so the cost hardly moves. v0.5.5 also left out Agent (subagents) and measured −48% tokens and −31% cost on the short tasks, −33% and −16% on the long ones; if you never use subagents you can leave Agent out again ([how](#what-it-records-and-changes-on-your-machine-v075)), but that setting has not been run through the benchmarks. All numbers: [v0.7.4 runs](docs/experiments/2026-12-31-v0.7.4.md).
 
 **Real work** — one real 30-request session replayed 15 times, same start commit, Opus main in all arms (measured with v0.3.5, which started a fresh session at every task boundary; since v0.5.0 a session continues below ~150K tokens, and this replay has not been repeated):
 
@@ -58,9 +58,9 @@ Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install
 
 Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, +5% on the shortest one; not measured on real projects — see [cursor/](cursor/README.md).
 
-## What it records and changes on your machine (v0.7.4)
+## What it records and changes on your machine (v0.7.5)
 Everything is local: no hook makes a network or model call, except the star you approve yourself (below). The parts that write files or settings:
-- **Tool diet — on by default (v0.6.1).** Definitions of unused built-in tools are re-sent with every request, so sessions start without the optional ones (Skill, WebSearch, Workflow, Cron…, Monitor, worktree tools, …) and Claude keeps only their names. When one is needed, Claude gives it back itself, in the same session, without asking; it then stays in that repository, as does any tool used in the last 2 sessions. How: when a session ends, the names go to `permissions.deny` in `<repo>/.claude/settings.local.json`, and that file to `.git/info/exclude`. A session's tool list is fixed at launch, so the first session in a new folder still has every tool; `python3 -I <skill>/scripts/tool-diet.py seed <folder …>` skips that wait. Subagents (Agent) are never left out: once missing at launch they cannot come back in that session. Outside git it uses the nearest folder with a `.claude` directory; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. **Turn it off with `python3 -I <skill>/scripts/tool-diet.py off`.**
+- **Tool diet — on by default (v0.6.1).** Definitions of unused built-in tools are re-sent with every request, so sessions start without the optional ones (Skill, WebSearch, Workflow, Cron…, Monitor, worktree tools, …) and Claude keeps only their names. When one is needed, Claude gives it back itself, in the same session, without asking; it then stays in that repository, as does any tool used in the last 2 sessions. How: when a session ends, the names go to `permissions.deny` in `<repo>/.claude/settings.local.json`, and that file to `.git/info/exclude`. A session's tool list is fixed at launch, so the first session in a new folder still has every tool; `python3 -I <skill>/scripts/tool-diet.py seed <folder …>` skips that wait. Subagents (Agent) stay in: once missing at launch they cannot come back in that session. **If you never use subagents, leave Agent out as well** with `python3 -I <skill>/scripts/tool-diet.py agent off`, or tell Claude "leave Agent out too": about 3K fewer tokens per request (two measurements: 2.8K and 3.5K), no subagents until `agent on`, and both count from the next session. Outside git it uses the nearest folder with a `.claude` directory; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. **Turn it off with `python3 -I <skill>/scripts/tool-diet.py off`.**
   - With Skill left out, Claude still finds your own and plugin skills: it gets their names, and their descriptions stay in a file it opens only when a request matches. Skills bundled with Claude Code or claude.ai are not in that file: type `/name`, or restore Skill.
   - Also `python3 -I <skill>/scripts/tool-diet.py show` · `restore [Tool …]` (inside the repository)
 - **Repo facts — on.** Short facts about a repository (a command that works, a missing tool), shown at session start once 3 sessions confirmed them; kept in `~/.claude/handoffs/facts/`. Secret-looking text is refused. `REPO_FACTS=off` stops it.
@@ -78,14 +78,14 @@ Measured (Sonnet 5.5, diet on, vs. no plugin):
 
 Web-Bench stops a project at the first task failed twice, so solved totals swing on a few tasks with requirements the prompt does not state. The project that stops most often (zustand, 20 tasks), run from scratch in isolated checkouts: finished 2 of 5 without the plugin, 2 of 4 with v0.5.2, 3 of 4 with v0.5.4 — too few runs to rank them, no sign that v0.5.4 does worse; cost −16% on the 19 other tasks. Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-21-tokeneconomizer-compare.md).
 
-Measured again with v0.5.5 (Sonnet 5.5, vs. no plugin, mean per task with 95% CI):
+Measured with v0.5.5 (for v0.7.4 see [Results](#results); Sonnet 5.5, vs. no plugin, mean per task with 95% CI):
 
 | | Diet on: tokens | Diet on: cost | Diet off: tokens | Passed (none / diet) |
 |---|---|---|---|---|
 | Short: SWE-Bench sympy, 70 one-prompt sessions | **−39%** (27–48%) | −27% (18–34%) | +14% (−2% to +36%) | 54 / 56 of 70 |
 | Long: Web-Bench, 8 projects × 20 requests | **−32%** (24–39%) | −13% (5–21%) | +5% (−10% to +23%) | 130 / 133 of 160 |
 
-The saving comes from the diet: without it these runs show none. They were measured on v0.5.5 with Agent left out too; since v0.6.1 Agent stays, so expect somewhat less (first request of a session: 29.4K tokens without the diet, 16.7K now, 13.2K with Agent out; 1 run each). In sessions that outgrow 150K tokens, starting fresh (or `/compact`) at that point cost about 17% less per request than continuing (3 chains, 1 run). Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
+The saving comes from the diet: without it these runs show none. They were measured on v0.5.5 with Agent left out too; since v0.6.1 Agent stays and the saving is smaller, see [Results](#results) (first request of a session: 29.4K tokens without the diet, 16.7K now, 13.2K with Agent out; 1 run each). In sessions that outgrow 150K tokens, starting fresh (or `/compact`) at that point cost about 17% less per request than continuing (3 chains, 1 run). Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
 
 ## Subagent guards and option modes (v0.3.9)
 Hooks that make subagent limits real instead of instructions (`agent_type` and `agent_id` verified present in the hook input with `claude -p`, 2026-12-04):
@@ -123,16 +123,16 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 ## 한국어
 
-**Claude Code 토큰은 최대 48%, 비용은 최대 31% 줄고, 푸는 문제 수는 그대로입니다.** 안 쓰는 도구는 빼 두었다가 필요하면 바로 되살리고, 긴 출력은 접고, 대화가 너무 커지면 짧은 인수인계 노트로 새 세션에 옮깁니다. 모델은 쓰던 그대로 쓰면 됩니다. 소개 페이지: [tokens.lumpen.fyi](https://tokens.lumpen.fyi)
+**Claude Code 토큰은 최대 35%, 비용은 최대 20% 줄고, 푸는 문제 수는 거의 그대로입니다.** 안 쓰는 도구는 빼 두었다가 필요하면 바로 되살리고, 긴 출력은 접고, 대화가 너무 커지면 짧은 인수인계 노트로 새 세션에 옮깁니다. 모델은 쓰던 그대로 쓰면 됩니다. 소개 페이지: [tokens.lumpen.fyi](https://tokens.lumpen.fyi)
 
-**벤치마크** (v0.5.5와 플러그인 없음 비교, Claude Sonnet 5.5, 과제마다 1회, 모든 과제의 합계, 괄호는 95% 신뢰구간)
+**벤치마크** (v0.7.4와 플러그인 없음 비교, Claude Sonnet 5.5, 과제마다 1회, 모든 과제의 합계, 괄호는 95% 신뢰구간)
 
 | | 토큰 | 비용 | 해결 |
 |---|---|---|---|
-| 짧은 작업: SWE-Bench sympy 70과제, 프롬프트 1개씩 | 1,044만 → 540만, **−48%** (34~60%) | $4.75 → $3.28, **−31%** (18~41%) | 70개 중 54 → 56 |
-| 긴 작업: Web-Bench 프로젝트 8개 × 요청 20개 | 1,481만 → 988만, **−33%** (24~39%) | $5.43 → $4.58, **−16%** (5~24%) | 160개 중 130 → 133 |
+| 짧은 작업: SWE-Bench sympy 70과제, 프롬프트 1개씩 | 1,169만 → 758만, **−35%** (26~43%) | $5.06 → $4.07, **−20%** (12~27%) | 70개 중 55 → 54 |
+| 긴 작업: Web-Bench 프로젝트 8개 × 요청 20개 | 1,367만 → 1,146만, **−16%** (7~25%) | $5.05 → $4.98, 뚜렷한 차이 없음 (−12%~+9%) | 160개 중 131 → 135 |
 
-절약은 안 쓰는 도구를 빼는 데서 나오고, 이 기능은 Claude Code에서만 됩니다. 지금 버전은 도구를 하나(Agent) 더 남겨 두므로 조금 덜 줄 수 있습니다. 합계 대신 과제별로 평균을 내면 비용은 −27%와 −13%입니다(아래).
+절약은 안 쓰는 도구를 빼는 데서 나오고, 이 기능은 Claude Code에서만 됩니다. 긴 세션에서는 줄어든 토큰이 대부분 가장 싼 캐시 읽기라서 비용은 거의 그대로입니다. v0.5.5는 Agent(서브에이전트)까지 빼서 짧은 작업에서 토큰 −48%·비용 −31%, 긴 작업에서 −33%·−16%였습니다. 서브에이전트를 쓰지 않는다면 지금도 Agent까지 뺄 수 있지만(아래 「도구 정리」), 그 설정으로는 벤치마크를 돌리지 않았습니다. 전체 수치: [v0.7.4 실험 기록](docs/experiments/2026-12-31-v0.7.4.md)
 
 **실제 작업** (실제 세션의 요청 30개를 15회 재생, 같은 시작 커밋, 모두 Opus 메인. 작업 경계마다 새 세션을 열던 v0.3.5로 잰 값입니다. v0.5.0부터는 약 150K 미만이면 이어가며, 이 재생은 다시 재지 않았습니다)
 
@@ -161,8 +161,8 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 - **Grok Build**: Codex와 같은 기능. `grok plugin install`로 설치합니다. [grok/](grok/README.md)
 - **Antigravity**(`agy`, Gemini): Codex와 같은 기능. `agy plugin install`로 설치합니다. 작은 과제 4개를 2회씩 재니 입력 토큰 −63%, 가장 큰 과제를 빼면 −20%였습니다. [antigravity/](antigravity/README.md)
 
-**내 컴퓨터에 기록하고 바꾸는 것 (v0.7.4)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다(직접 승인한 별 누르기만 예외, 아래).
-- **도구 정리 (기본 켜짐, v0.6.1)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 그래서 필수가 아닌 도구(Skill, WebSearch, Workflow, Cron, Monitor, 워크트리 도구 등)는 빼고 시작하고, Claude는 이름만 알고 있습니다. 필요해지면 Claude가 묻지 않고 같은 세션에서 스스로 되살리며, 되살린 도구와 최근 2세션 안에 쓴 도구는 그 저장소에 계속 남습니다. 세션이 끝날 때 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 이름을 넣고, 이 파일을 `.git/info/exclude`에 추가하는 방식입니다. 도구 목록은 세션을 열 때 정해지므로 처음 쓰는 폴더의 첫 세션에는 모든 도구가 있습니다. 기다리지 않으려면 `python3 -I <스킬 폴더>/scripts/tool-diet.py seed <폴더 …>`를 쓰세요. 서브에이전트(Agent)는 빼지 않습니다. 빠진 채로 시작하면 그 세션에서는 되살릴 수 없기 때문입니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼고, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. **끄기: `python3 -I <스킬 폴더>/scripts/tool-diet.py off`**
+**내 컴퓨터에 기록하고 바꾸는 것 (v0.7.5)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다(직접 승인한 별 누르기만 예외, 아래).
+- **도구 정리 (기본 켜짐, v0.6.1)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 그래서 필수가 아닌 도구(Skill, WebSearch, Workflow, Cron, Monitor, 워크트리 도구 등)는 빼고 시작하고, Claude는 이름만 알고 있습니다. 필요해지면 Claude가 묻지 않고 같은 세션에서 스스로 되살리며, 되살린 도구와 최근 2세션 안에 쓴 도구는 그 저장소에 계속 남습니다. 세션이 끝날 때 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 이름을 넣고, 이 파일을 `.git/info/exclude`에 추가하는 방식입니다. 도구 목록은 세션을 열 때 정해지므로 처음 쓰는 폴더의 첫 세션에는 모든 도구가 있습니다. 기다리지 않으려면 `python3 -I <스킬 폴더>/scripts/tool-diet.py seed <폴더 …>`를 쓰세요. 서브에이전트(Agent)는 남겨 둡니다. 시작할 때 빠지면 그 세션에서는 되살릴 수 없기 때문입니다. **서브에이전트를 쓰지 않는다면 Agent까지 뺄 수 있습니다.** `python3 -I <스킬 폴더>/scripts/tool-diet.py agent off`를 실행하거나 Claude에게 「Agent도 빼 줘」라고 하면 됩니다. 요청마다 약 3K 토큰이 더 줄고(두 번 재서 2.8K와 3.5K), `agent on`으로 되돌릴 때까지 서브에이전트를 쓸 수 없습니다. 둘 다 다음 세션부터 적용됩니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼고, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. **끄기: `python3 -I <스킬 폴더>/scripts/tool-diet.py off`**
   - Skill이 빠져도 직접 설치한 스킬과 플러그인 스킬은 Claude가 찾아 씁니다. 이름만 알려 주고, 설명은 파일에 두었다가 요청에 맞을 때만 엽니다. Claude Code와 claude.ai에 딸려 오는 스킬은 이 파일에 없으니 `/이름`으로 부르거나 Skill을 되살리세요.
   - 그 밖에 `python3 -I <스킬 폴더>/scripts/tool-diet.py show` · `restore [도구 …]` (저장소 안에서)
 - **저장소 사실 (켜짐)**: 되는 명령, 없는 도구 같은 짧은 사실을 3세션에서 확인되면 세션 시작 때 보여 줍니다. `~/.claude/handoffs/facts/`에 저장하고 비밀값처럼 보이는 글은 거부합니다. `REPO_FACTS=off`로 끕니다.
@@ -180,14 +180,14 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 
 Web-Bench는 한 과제를 두 번 실패하면 그 프로젝트를 멈춥니다. 그래서 설명에 없는 조건이 있는 몇 과제에 해결 개수가 크게 흔들립니다. 가장 자주 멈추는 프로젝트(zustand 20과제)를 채점 환경을 분리해 처음부터 여러 번 돌리면, 끝까지 푼 횟수는 플러그인 없음 5번 중 2번, v0.5.2 4번 중 2번, v0.5.4 4번 중 3번입니다. 순위를 매기기에는 적은 횟수지만 v0.5.4가 더 못 푼다는 징후는 없고, 나머지 19과제 비용은 −16%입니다.
 
-v0.5.5로 다시 잰 결과 (Sonnet 5.5, 플러그인 없을 때와 비교, 과제당 평균과 95% 오차 범위):
+v0.5.5로 잰 결과 (v0.7.4 수치는 위 「벤치마크」에 있습니다. Sonnet 5.5, 플러그인 없을 때와 비교, 과제당 평균과 95% 오차 범위):
 
 | | 도구 정리 켬: 토큰 | 도구 정리 켬: 비용 | 도구 정리 끔: 토큰 | 통과 (없음 / 켬) |
 |---|---|---|---|---|
 | 짧은 작업: SWE-Bench sympy, 프롬프트 1개짜리 70세션 | **−39%** (27~48%) | −27% (18~34%) | +14% (−2%~+36%) | 70개 중 54 / 56 |
 | 긴 작업: Web-Bench 프로젝트 8개 × 요청 20개 | **−32%** (24~39%) | −13% (5~21%) | +5% (−10%~+23%) | 160개 중 130 / 133 |
 
-절약은 도구 정리에서 나옵니다. 도구 정리 없이는 절약이 나타나지 않았습니다. 이 수치는 Agent까지 뺀 v0.5.5로 잰 값이고, v0.6.1부터는 Agent를 남기므로 절약이 조금 줄 수 있습니다(세션 첫 요청: 도구 정리 없음 29.4K, 지금 16.7K, Agent까지 뺐을 때 13.2K 토큰, 각 1회). 맥락이 150K 토큰을 넘는 긴 세션에서는, 그 시점에 새 세션으로 넘기거나 `/compact`하면 계속 이어 갈 때보다 요청당 비용이 약 17% 적었습니다(사슬 3개, 1회). 자세한 내용: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
+절약은 도구 정리에서 나옵니다. 도구 정리 없이는 절약이 나타나지 않았습니다. 이 수치는 Agent까지 뺀 v0.5.5로 잰 값이고, v0.6.1부터는 Agent를 남겨서 절약이 줄었습니다(위 「벤치마크」. 세션 첫 요청: 도구 정리 없음 29.4K, 지금 16.7K, Agent까지 뺐을 때 13.2K 토큰, 각 1회). 맥락이 150K 토큰을 넘는 긴 세션에서는, 그 시점에 새 세션으로 넘기거나 `/compact`하면 계속 이어 갈 때보다 요청당 비용이 약 17% 적었습니다(사슬 3개, 1회). 자세한 내용: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
 
 **서브에이전트 가드와 옵션 모드 (v0.3.9)** — 지시였던 제한을 훅으로 강제합니다(훅 입력에 `agent_type`·`agent_id`가 들어오는 것을 `claude -p`로 확인). scope-guard(에이전트별 읽기 줄 범위·읽기 금지·쓰기 허용·Bash 금지·거부 2회 상한), format-guard(최종 출력 JSON·diff 강제, 선택), 리드 외 에이전트의 `maxTurns`. 옵션 A(Opus 리드가 범위를 정하고 Sonnet 워커)와 옵션 B(역할 에이전트 3명 기본, 인원 지정 가능 수평 협업)는 요청할 때만 씁니다. 작은 작업 1회 측정: 노스킬 $0.47, 스킬 $0.58, 옵션 A $0.79~0.86, 옵션 B $1.05~1.17 — 에이전트 수에 따라 비용이 늘었습니다. 자세한 내용은 [docs/experiments/2026-12-04-structure-cost.md](docs/experiments/2026-12-04-structure-cost.md).
 

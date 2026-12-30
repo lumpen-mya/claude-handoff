@@ -8,12 +8,14 @@
 Isolation: the plugin keeps its state in ~/.claude/handoffs whatever CLAUDE_CONFIG_DIR says, so every arm gets
 its own HOME as well, with CLAUDE_CONFIG_DIR=$HOME/.claude. The tool diet is keyed to the repository path, so the
 work folder is deleted and rebuilt at the same path for every run (one path per arm), like one repository in daily use.
-Login: read from TOKEN_FILE right before each claude -p and passed only in that process's environment.
+Login: read from TOKEN_FILE (or, without that file, CLAUDE_CODE_OAUTH_TOKEN of the caller) right before each claude -p
+and passed only in that process's environment.
 """
 import concurrent.futures as cf
 import glob
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -21,7 +23,8 @@ import time
 
 from grade import BENCH, PY_BIN, TASKS, git, grade, make_tree, test_files
 
-ARMS = "ABC"
+ARMS = os.environ.get("BENCH_ARMS", "ABC")
+MAC = sys.platform == "darwin"
 MODEL = os.environ.get("BENCH_MODEL", "claude-sonnet-5-5")
 TOKEN_FILE = os.path.expanduser("~/.bench-token")
 SKILL = "plugins/save-my-tokens/skills/save-my-tokens/scripts/tool-diet.py"
@@ -43,12 +46,19 @@ def home(arm):
 
 def env(arm, login=False):
     h = home(arm)
-    e = {"HOME": h, "CLAUDE_CONFIG_DIR": h + "/.claude", "PATH": f"{PY_BIN}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
-         "SHELL": "/bin/zsh", "LANG": "en_US.UTF-8", "TERM": "dumb", "USER": "bench", "TMPDIR": h + "/tmp",
-         "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    e = {"HOME": h, "CLAUDE_CONFIG_DIR": h + "/.claude", "PATH": f"{PY_BIN}:{os.path.dirname(shutil.which('claude') or '') or '/usr/local/bin'}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+         "SHELL": "/bin/zsh" if MAC else "/bin/bash", "LANG": "en_US.UTF-8" if MAC else "C.UTF-8", "TERM": "dumb", "USER": "bench", "TMPDIR": h + "/tmp",
+         "DISABLE_AUTOUPDATER": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    if MAC:
+        e["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
+    else:  # on Linux that switch also puts Bash in a sandbox, which a default install does not have: drop the sign-in here
+        e["BASH_ENV"] = h + "/bash_env"
     if login:
-        with open(TOKEN_FILE) as f:
-            e["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+        if os.path.exists(TOKEN_FILE):
+            with open(TOKEN_FILE) as f:
+                e["CLAUDE_CODE_OAUTH_TOKEN"] = f.read().strip()
+        else:
+            e["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
     return e
 
 
@@ -61,6 +71,8 @@ def setup():
     for arm in ARMS:
         os.makedirs(home(arm) + "/tmp", exist_ok=True)
         os.makedirs(home(arm) + "/.claude", exist_ok=True)
+        with open(home(arm) + "/bash_env", "w") as f:
+            f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
         if arm != "A":
             for c in (["marketplace", "add", "lumpen-mya/claude-handoff"], ["install", "save-my-tokens@claude-handoff"]):
                 r = subprocess.run(["claude", "plugin", *c], env=env(arm), cwd=home(arm), capture_output=True, text=True)
@@ -83,7 +95,9 @@ def one(task, arm, out):
         denied = diet_state().get("added", [])
         if denied:  # the rebuilt folder lost .claude/settings.local.json: put the plugin's own deny list back
             diet("C", "--root", tree, "apply", os.path.join(tree, ".claude", "settings.local.json"))
-            denied = json.load(open(os.path.join(tree, ".claude", "settings.local.json")))["permissions"]["deny"]
+        else:  # first task: leave the tools out from the start, as `seed` does for a new folder
+            diet("C", "seed", tree)
+        denied = json.load(open(os.path.join(tree, ".claude", "settings.local.json")))["permissions"]["deny"]
         with open(os.path.join(tree, ".git", "info", "exclude"), "a") as f:
             f.write("\n.claude/settings.local.json\n")
     cmd = ["claude", "-p", PROMPT.format(task["problem_statement"]), "--output-format", "json", "--model", MODEL,
@@ -128,13 +142,13 @@ def one(task, arm, out):
 
 
 def run(out, ids):
-    if not os.path.exists(TOKEN_FILE):
-        sys.exit("token file is missing")
+    if not os.path.exists(TOKEN_FILE) and not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        sys.exit("no sign-in: token file and CLAUDE_CODE_OAUTH_TOKEN are missing")
     os.makedirs(os.path.join(BENCH, "raw"), exist_ok=True)
     # a run that never produced tokens (login, usage limit) is not done; every other row, failures included, is kept
     done = {(r["task"], r["arm"]) for r in map(json.loads, open(out)) if r["error"] != "limit" and (r.get("output") or r["error"] == "timeout")} if os.path.exists(out) else set()
     for i, tid in enumerate(ids):  # one task at a time; the arm order rotates; each arm runs its tasks in the same order
-        arms = [a for a in ARMS[i % 3:] + ARMS[:i % 3] if (tid, a) not in done]
+        arms = [a for a in ARMS[i % len(ARMS):] + ARMS[:i % len(ARMS)] if (tid, a) not in done]
         with cf.ThreadPoolExecutor(2) as ex:
             rows = list(ex.map(lambda a: one(TASKS[tid], a, out), arms))
         if any(r["error"] == "limit" or (not r.get("output") and r["error"] != "timeout") for r in rows):

@@ -45,7 +45,7 @@ def test_files(task):
 
 
 def run_tests(tree, task, timeout=900):
-    env = {"PATH": f"{PY_BIN}:/usr/bin:/bin", "HOME": tree, "PYTHONHASHSEED": "0", "LANG": "en_US.UTF-8",
+    env = {"PATH": f"{PY_BIN}:/usr/bin:/bin", "HOME": tree, "PYTHONHASHSEED": "0", "LANG": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8",
            "PYTHONWARNINGS": "ignore::UserWarning,ignore::SyntaxWarning"}
     files = [f for f in test_files(task) if "/tests/" in f]
     try:

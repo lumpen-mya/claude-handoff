@@ -1,0 +1,9 @@
+tasks 70 complete 70 missing [] extra []
+errors [] denied [16]
+A {'input': 908, 'cache_write': 653294, 'cache_read': 10899599, 'output': 135722} total 11689523 cost 5.062 solved 55 turns 525 minutes 57.8
+C {'input': 887, 'cache_write': 509469, 'cache_read': 6940044, 'output': 133915} total 7584315 cost 4.073 solved 54 turns 484 minutes 60.2
+tokens saved, total: 35.1% (26 to 43)
+tokens saved, mean per task: 27.2% (19 to 34)
+cost saved, total: 19.5% (12 to 27)
+cost saved, mean per task: 16.6% (10 to 22)
+only C ['sympy__sympy-17318', 'sympy__sympy-17655'] only A ['sympy__sympy-18698', 'sympy__sympy-19783', 'sympy__sympy-13091']

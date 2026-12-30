@@ -4,6 +4,8 @@ How many tokens and dollars does save-my-tokens save in a long session? Tasks: [
 (Apache-2.0, commit `7b31ca2`). Each project's `task-1`..`task-20` are sent in order to one Claude Code session with `--resume`, in three
 arms: A no plugin, B plugin with defaults, C plugin with the tool diet on. Model `claude-sonnet-5-5`, plugin v0.5.5 (`8fe7928`).
 
+**Again with v0.7.4 (2026-12-31, arms A and C, Linux):** tokens −16.1%, cost −1.5% (−9 to 12: no clear difference), passed 131 / 135. Rows `results/v0.7.4.jsonl`, totals `analyze_ac.py`; see [docs/experiments/2026-12-31-v0.7.4.md](../../docs/experiments/2026-12-31-v0.7.4.md).
+
 ## Main run (2026-12-26, `results/main.jsonl`, all tables in `results/main_summary.txt`)
 
 8 projects x 20 requests x 3 arms, one session per project and arm, Claude Code 2.1.358. All 480 requests finished without a timeout, a
