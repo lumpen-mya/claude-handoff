@@ -1,0 +1,9 @@
+// tokens.lumpen.fyi: the page in ../site, nothing else. After a change, look at it, then `npx wrangler deploy` from here.
+{
+  "name": "tokens-site",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../site" },
+  "routes": [{ "pattern": "tokens.lumpen.fyi", "custom_domain": true }]
+}
