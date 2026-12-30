@@ -43,8 +43,8 @@ code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 .bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); margin-top: 40px; }
 .bars li { padding-top: 22px; border-top: 2px solid var(--line); } .bars h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.35; } .bars h3 + p { font-size: 15px; color: var(--soft); }
 .big { display: block; margin-top: 14px; font-size: clamp(56px, 8vw, 92px); line-height: 1; font-weight: 780; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.row { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 10px; font-size: 14px; } .big + .row { margin-top: 26px; } .row i { display: block; height: 22px; border-radius: 6px; background: var(--line); } .row.on i { background: var(--accent); } .row.on { font-weight: 680; }
-.bars .pass { margin-top: 18px; font-size: 15px; line-height: 1.6; color: var(--soft); }
+.row { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 6.8em; align-items: center; gap: 12px; margin-top: 10px; font-size: 14px; } .big + .row { margin-top: 26px; } .row i { display: block; height: 22px; border-radius: 6px; background: var(--line); } .row.on i { background: var(--accent); } .row.on { font-weight: 680; }
+.row span:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .bars .pass b { color: var(--text); } .bars .pass { margin-top: 18px; font-size: 15px; line-height: 1.6; color: var(--soft); }
 
 .term { margin-top: 36px; border-radius: 22px; overflow: hidden; background: var(--deep); color: var(--ink); box-shadow: 0 0 0 1px var(--line), var(--shade); }
 .term .bar { display: grid; grid-template-columns: 132px minmax(0, 1fr); padding: 16px 0; font-size: 14px; color: var(--dim); border-bottom: 1px solid #ffffff17; } .term .bar span { padding-inline: 22px; } .term .bar b { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -72,4 +72,4 @@ dialog h2 { font-size: 22px; } dialog p { margin: 12px 0 22px; font-size: 16px; 
 }
 @media (max-width: 400px) { .star { font-size: 0 !important; gap: 0; padding: 0 14px !important; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.w73 { width: 73%; } .w87 { width: 87%; } .map .k { fill: #8f8be6; } .map .d { fill: #ffffff1c; } .map .x { fill: var(--bad); }
+.w52 { width: 51.7%; } .w67 { width: 66.7%; } .map .k { fill: #8f8be6; } .map .d { fill: #ffffff1c; } .map .x { fill: var(--bad); }

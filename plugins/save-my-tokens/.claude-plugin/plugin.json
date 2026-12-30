@@ -1,7 +1,7 @@
 {
   "name": "save-my-tokens",
-  "version": "0.7.3",
-  "description": "Save Claude Code tokens and cost: the main session works directly, keeps tool results small, and writes structured handoff notes that carry state into fresh sessions. Optional lead/worker subagents only with a stated reason, with hooks enforcing subagent scope, output format and turn caps.",
+  "version": "0.7.4",
+  "description": "Up to 48% fewer tokens and 31% lower cost in Claude Code (70 SWE-Bench tasks, Sonnet 5.5, v0.5.5), with as many tasks solved: unused tools are left out until needed, long output is folded, and a large conversation moves to a fresh session with a short handoff note.",
   "author": {
     "name": "lumpen-mya"
   },
