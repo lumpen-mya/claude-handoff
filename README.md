@@ -4,7 +4,7 @@
 
 **Same results, lower cost — on whatever model you use.** A Claude Code plugin: the main session does the work itself, subagent leads only with a reason, one session continued while its context is small, and a handoff note to a fresh session once it is large. Parts of it also work in [Codex](codex/README.md), [Cursor](cursor/README.md), [Grok Build](grok/README.md) and [Antigravity](antigravity/README.md).
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.2-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
+![license](https://img.shields.io/badge/license-MIT-blue) ![status](https://img.shields.io/badge/status-experimental%20v0.7.3-orange) ![claude code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2)
 
 ```
 claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff
@@ -47,7 +47,7 @@ Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install
 
 Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, +5% on the shortest one; not measured on real projects — see [cursor/](cursor/README.md).
 
-## What it records and changes on your machine (v0.7.2)
+## What it records and changes on your machine (v0.7.3)
 Everything is local: no hook makes a network or model call, except the star you approve yourself (below). The parts that write files or settings:
 - **Tool diet — on by default (v0.6.1).** Definitions of unused built-in tools are re-sent with every request, so sessions start without the optional ones (Skill, WebSearch, Workflow, Cron…, Monitor, worktree tools, …) and Claude keeps only their names. When one is needed, Claude gives it back itself, in the same session, without asking; it then stays in that repository, as does any tool used in the last 2 sessions. How: when a session ends, the names go to `permissions.deny` in `<repo>/.claude/settings.local.json`, and that file to `.git/info/exclude`. A session's tool list is fixed at launch, so the first session in a new folder still has every tool; `python3 -I <skill>/scripts/tool-diet.py seed <folder …>` skips that wait. Subagents (Agent) are never left out: once missing at launch they cannot come back in that session. Outside git it uses the nearest folder with a `.claude` directory; your home folder never is. It only ever denies tools, never allows any, and leaves your own rules alone. **Turn it off with `python3 -I <skill>/scripts/tool-diet.py off`.**
   - With Skill left out, Claude still finds your own and plugin skills: it gets their names, and their descriptions stay in a file it opens only when a request matches. Skills bundled with Claude Code or claude.ai are not in that file: type `/name`, or restore Skill.
@@ -141,7 +141,7 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](docs/experiments/2026-11
 - **Grok Build**: Codex와 같은 기능. `grok plugin install`로 설치합니다. [grok/](grok/README.md)
 - **Antigravity**(`agy`, Gemini): Codex와 같은 기능. `agy plugin install`로 설치합니다. 작은 과제 4개를 2회씩 재니 입력 토큰 −63%, 가장 큰 과제를 빼면 −20%였습니다. [antigravity/](antigravity/README.md)
 
-**내 컴퓨터에 기록하고 바꾸는 것 (v0.7.2)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다(직접 승인한 별 누르기만 예외, 아래).
+**내 컴퓨터에 기록하고 바꾸는 것 (v0.7.3)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다(직접 승인한 별 누르기만 예외, 아래).
 - **도구 정리 (기본 켜짐, v0.6.1)**: 안 쓰는 기본 도구의 설명도 매 요청마다 다시 전송됩니다. 그래서 필수가 아닌 도구(Skill, WebSearch, Workflow, Cron, Monitor, 워크트리 도구 등)는 빼고 시작하고, Claude는 이름만 알고 있습니다. 필요해지면 Claude가 묻지 않고 같은 세션에서 스스로 되살리며, 되살린 도구와 최근 2세션 안에 쓴 도구는 그 저장소에 계속 남습니다. 세션이 끝날 때 `<저장소>/.claude/settings.local.json`의 `permissions.deny`에 이름을 넣고, 이 파일을 `.git/info/exclude`에 추가하는 방식입니다. 도구 목록은 세션을 열 때 정해지므로 처음 쓰는 폴더의 첫 세션에는 모든 도구가 있습니다. 기다리지 않으려면 `python3 -I <스킬 폴더>/scripts/tool-diet.py seed <폴더 …>`를 쓰세요. 서브에이전트(Agent)는 빼지 않습니다. 빠진 채로 시작하면 그 세션에서는 되살릴 수 없기 때문입니다. git 저장소가 아니면 `.claude` 폴더가 있는 가장 가까운 폴더를 기준으로 삼고, 홈 폴더에는 적용하지 않습니다. 도구를 막기만 하고 권한을 늘리지 않으며, 직접 넣은 규칙은 건드리지 않습니다. **끄기: `python3 -I <스킬 폴더>/scripts/tool-diet.py off`**
   - Skill이 빠져도 직접 설치한 스킬과 플러그인 스킬은 Claude가 찾아 씁니다. 이름만 알려 주고, 설명은 파일에 두었다가 요청에 맞을 때만 엽니다. Claude Code와 claude.ai에 딸려 오는 스킬은 이 파일에 없으니 `/이름`으로 부르거나 Skill을 되살리세요.
   - 그 밖에 `python3 -I <스킬 폴더>/scripts/tool-diet.py show` · `restore [도구 …]` (저장소 안에서)
