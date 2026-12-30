@@ -20,12 +20,14 @@ IMPORTANT = re.compile(
 
 def clean(text):
     out, prev, rep = [], None, 0
+    # few lines share the whole budget (a one-line JSON keeps about CHARS); 30 is room for the "+n chars" mark
+    most = max(LINE_MAX, CHARS // (text.strip().count("\n") + 1) - 30)
     for raw in text.split("\n"):
         line = ANSI.sub("", raw).rstrip()
         if "\r" in line:
             line = line.split("\r")[-1]
-        if len(line) > LINE_MAX:
-            line = line[:LINE_MAX] + f" … (+{len(line) - LINE_MAX} chars)"
+        if len(line) > most:
+            line = line[:most] + f" … (+{len(line) - most} chars)"
         if line == prev:
             rep += 1
             continue
@@ -54,7 +56,11 @@ def shrink(lines, log, size):
     """`lines` folded, or `lines` itself if they are short or folding would not be shorter than `size`, the length
     of the text they came from."""
     if len(lines) <= LINES and sum(len(l) + 1 for l in lines) <= CHARS:
-        return lines
+        if size <= CHARS:
+            return lines
+        # the text was long, only cutting its lines (or dropping redraws and repeats) made it fit: show that, not the text
+        out = lines + [f"… long or repeated lines cut — full output: {log} …"]
+        return out if sum(len(l) + 1 for l in out) < size else lines
     first, last = HEAD, TAIL
     if len(lines) <= max(LINES, HEAD + TAIL):  # few but long lines: count characters, or start and end overlap
         first = fitting(lines, HEAD, CHARS * HEAD // (HEAD + TAIL))
