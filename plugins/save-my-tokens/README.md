@@ -43,7 +43,7 @@ Works from the next session. Needs `bash`, `python3` and `jq`.
 ## How it saves
 
 - **Leaves out unused tools** (Claude Code) and brings one back when needed.
-- **Shortens long output**; the full text stays in a file.
+- **Keeps only the important parts of long output**; the full text stays in a file.
 - **Hands over long conversations** with a short note, and compacts earlier in Claude Code.
 
 ## Turn it off
@@ -71,7 +71,7 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 
 **줄이는 방법**
 - **안 쓰는 도구는 뺍니다**(Claude Code). 필요하면 되살립니다.
-- **긴 출력은 줄입니다.** 전체는 파일에 남습니다.
+- **긴 출력은 중요한 부분만 남깁니다.** 전체는 파일에 남습니다.
 - **긴 대화는 짧은 노트로 넘깁니다.** Claude Code에서는 압축도 일찍 합니다.
 
 **끄기**: 에이전트에게 「save-my-tokens 끄고 설정을 원래대로 돌려 줘」라고 하세요. Claude Code에서는 **지우기 전에** 먼저 해야 빼 둔 도구와 압축 설정이 남지 않습니다.
