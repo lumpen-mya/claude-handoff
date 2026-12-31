@@ -1,0 +1,4 @@
+{"name": "ac200", "budget": 40, "limits": {"W200": 130000}, "chains": {
+ "c1": ["dom1", "canvas", "stylus", "calculator-files", "svelte", "vue"],
+ "c2": ["esmodule", "float", "threejs", "table", "survey", "flex", "sass"],
+ "c3": ["unocss", "grid", "less", "sass", "react-no-ts", "bom"]}}

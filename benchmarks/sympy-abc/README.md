@@ -12,6 +12,10 @@ A = no plugin, B = plugin v0.5.5 with defaults, C = plugin with the tool diet on
 
 **Again with v0.7.4 (2026-12-31, arms A and C, Linux):** tokens −35.1%, cost −19.5%, solved 55 / 54. Rows `results/v0.7.4.jsonl`, repeats of the tasks that differed `results/v0.7.4-repeats.jsonl`, totals `analyze_ac.py`; see [docs/experiments/2026-12-31-v0.7.4.md](../../docs/experiments/2026-12-31-v0.7.4.md).
 
+**With Agent left out as well (2026-12-31, the v0.7.6 default, run as v0.7.5 with `BENCH_AGENT=off`, arm C only):** against the arm A rows above tokens −51.4%, cost −31.8%, solved 55 / 55. Rows `results/v0.7.5-agent-off.jsonl`; see [docs/experiments/2026-12-31-v0.7.6.md](../../docs/experiments/2026-12-31-v0.7.6.md).
+
+**The short-output rule of v0.7.6, with Agent kept (2026-12-31, arm C only):** against v0.7.4 tokens −6.4%, cost −4.1% (−11 to +3: no clear difference), solved 54 / 56. Rows `results/v0.7.6-short-output-agent-kept.jsonl`.
+
 ## Main run (2026-12-25, `results/main.jsonl`, summary in `results/main_summary.txt`)
 
 70 tasks (the 73 gradable ones minus the 3 pilot tasks), one run per arm, Claude Code 2.1.358. C started with the diet already

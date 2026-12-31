@@ -34,7 +34,7 @@ code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 .load header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; } .load h2 { font-size: 18px; letter-spacing: -.02em; }
 .pick { display: flex; padding: 4px; border-radius: 13px; background: var(--bg); } .pick button { font: inherit; font-size: 15px; font-weight: 640; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: none; color: var(--soft); cursor: pointer; } .pick button[aria-pressed=true] { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
 .load .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-top: 18px; color: var(--soft); } .load .sum b { font-size: clamp(48px, 8vw, 88px); line-height: 1.05; font-weight: 780; letter-spacing: -.045em; color: var(--text); font-variant-numeric: tabular-nums; }
-.meter { height: 16px; margin-top: 16px; border-radius: 8px; background: var(--tint); overflow: hidden; } .meter i { display: block; height: 100%; width: 56.8%; border-radius: 8px; background: var(--accent); transition: width .45s cubic-bezier(.2, .8, .2, 1); } .all .meter i { width: 100%; }
+.meter { height: 16px; margin-top: 16px; border-radius: 8px; background: var(--tint); overflow: hidden; } .meter i { display: block; height: 100%; width: 44.9%; border-radius: 8px; background: var(--accent); transition: width .45s cubic-bezier(.2, .8, .2, 1); } .all .meter i { width: 100%; }
 .tools { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: 28px clamp(24px, 4vw, 56px); margin-top: 32px; } .tools h3 { font-size: 15px; font-weight: 640; color: var(--soft); }
 .tools ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .tools li { padding: 7px 13px; border-radius: 10px; background: var(--tint); font: 14px/1.5 var(--mono); letter-spacing: 0; transition: background .3s, color .3s, box-shadow .3s; }
 .out li { background: none; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--soft) 60%, transparent); } .all .out li { background: var(--tint); color: var(--text); box-shadow: none; text-decoration: none; }
@@ -72,4 +72,4 @@ dialog h2 { font-size: 22px; } dialog p { margin: 12px 0 22px; font-size: 16px; 
 }
 @media (max-width: 400px) { .star { font-size: 0 !important; gap: 0; padding: 0 14px !important; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.w65 { width: 64.9%; } .w84 { width: 83.9%; } .map .k { fill: #8f8be6; } .map .d { fill: #ffffff1c; } .map .x { fill: var(--bad); }
+.w49 { width: 48.6%; } .w66 { width: 65.6%; } .map .k { fill: #8f8be6; } .map .d { fill: #ffffff1c; } .map .x { fill: var(--bad); }

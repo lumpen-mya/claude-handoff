@@ -62,6 +62,8 @@ def env(arm, project=None, login=False):
     e = {"HOME": h, "CLAUDE_CONFIG_DIR": h + "/.claude", "PATH": (os.path.expanduser("~/exec-daemon") if MAC else ":".join(os.path.dirname(shutil.which(x) or "/usr/bin/x") for x in ("node", "claude"))) + ":/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
          "SHELL": "/bin/zsh" if MAC else "/bin/bash", "LANG": LANG, "TERM": "dumb", "USER": "bench", "TMPDIR": h + "/tmp", "CLAUDE_CODE_TMPDIR": h + "/tmp",
          "DISABLE_AUTOUPDATER": "1", "NG_CLI_ANALYTICS": "false", "NO_UPDATE_NOTIFIER": "1"}
+    if os.environ.get("BENCH_RULE") == "off":  # without the plugin's short-output rule (v0.7.6 and later)
+        e["SHORT_OUTPUT"] = "off"
     if MAC:
         e["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
     else:  # on Linux that switch also puts Bash in Claude Code's own sandbox, which a default install does not have
@@ -90,11 +92,13 @@ def setup():
         with open(home(arm) + "/bash_env", "w") as f:
             f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
         if arm != "A":
-            for c in (["marketplace", "add", "lumpen-mya/claude-handoff"], ["install", "save-my-tokens@claude-handoff"]):
+            for c in (["marketplace", "add", os.environ.get("BENCH_SOURCE", "lumpen-mya/claude-handoff")], ["install", "save-my-tokens@claude-handoff"]):
                 r = subprocess.run(["claude", "plugin", *c], env=env(arm), cwd=home(arm), capture_output=True, text=True)
                 print(arm, r.returncode, (r.stdout + r.stderr).strip()[-200:])
         if arm == "C":
             print(diet("on").strip())
+            if os.environ.get("BENCH_AGENT") == "off":  # leave the Agent tool out as well (v0.7.5 and later; the default since v0.7.6)
+                print(diet("agent", "off").strip())
         print(arm, subprocess.run(["claude", "plugin", "list"], env=env(arm), cwd=home(arm), capture_output=True, text=True).stdout.strip())
 
 
@@ -444,6 +448,9 @@ def one(project, arm, last, out):
         shutil.copytree(os.path.join(tree(project, arm), "src"), src, symlinks=False, ignore_dangling_symlinks=True)
         t = time.time()
         g = grade(project, src, n, arm, gport)
+        if g.get("error"):  # port taken or no test ran: once more on another port, so that only the app can be the reason
+            row["first_grade"] = g
+            g = grade(project, src, n, arm, gport + 400)
         row.update(passed=g["pass"], grade=g, grade_secs=round(time.time() - t, 1))
         with lock, open(out, "a") as f:
             f.write(json.dumps(row) + "\n")

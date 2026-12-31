@@ -4,7 +4,7 @@
   for (const b of load.querySelectorAll('.pick button')) b.addEventListener('click', () => {
     const all = b.value === 'all'; load.classList.toggle('all', all);
     for (const o of load.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', o === b);
-    sum.textContent = all ? '29.4K' : '16.7K'; said.textContent = all ? '토큰, 도구를 모두 실었을 때' : '토큰, 안 쓰는 도구를 뺐을 때';
+    sum.textContent = all ? '29.4K' : '13.2K'; said.textContent = all ? '토큰, 도구를 모두 실었을 때' : '토큰, 안 쓰는 도구를 뺐을 때';
   });
   // open the folded output where the fold is, so the errors kept from the middle are in view
   const pre = document.querySelector('.term pre'); pre.scrollTop = pre.querySelector('.n').offsetTop - pre.offsetTop - 110;

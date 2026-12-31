@@ -15,9 +15,10 @@ installed skills are listed in a file (<repo>.skills.md) and Claude gets one lin
 looks the skill up, reads its SKILL.md and follows it. Typing /<skill> works either way.
 
   on | off             turn the diet on or off for this user (on unless turned off)
-  agent off | on       leave the Agent tool (subagents) out as well, or keep it (the default). Not part of the
-                       diet by itself, because Agent cannot come back in a session that started without it.
-                       Counts from the next session; TOOL_DIET_AGENT=off|on overrides it
+  agent on | off | auto   the Agent tool (subagents): keep it always, leave it out always, or treat it like the
+                       others (auto, the default: out unless used lately or given back). Unlike the others it cannot
+                       come back in a running session: after `restore Agent` it is there once the conversation is
+                       opened again (`claude --continue`) or in the next one. TOOL_DIET_AGENT overrides it
   seed <folder ...>    leave the tools out of these folders now, before a session has ended there
                        (not while one is open there: its tools would start to fail)
   --session-start      SessionStart hook: one line on what was left out and how to get it back
@@ -53,7 +54,7 @@ SESSIONS = int(os.environ.get("TOOL_DIET_SESSIONS", "2"))
 PROTECTED = {"Bash", "Read", "Edit", "Write", "MultiEdit", "Grep", "Glob", "LS",
              "ToolSearch"}
 # Only tools that come back mid-session once their rule is gone (tested, Claude Code 2.1.358). Agent does
-# not: denied at launch it stays "disabled for this session", so it is left out only if the user chose `agent off`.
+# not: denied at launch it stays "disabled for this session", so it is handled on its own (agent_out).
 OPTIONAL = {
     "Workflow", "TaskStop", "SendMessage", "ListAgents", "CronCreate", "CronDelete", "CronList",
     "ScheduleWakeup", "RemoteTrigger", "Monitor", "EnterWorktree", "ExitWorktree",
@@ -119,7 +120,7 @@ def deny_list(st):
     recent = [s for s in st["sessions"] if s["used"]][-SESSIONS:]
     used = set().union(*(set(s["used"]) for s in recent))
     want = OPTIONAL - used - PROTECTED
-    if agent_off():  # the user's choice, so a recent use does not keep it
+    if agent_mode() == "off" or (agent_mode() == "auto" and not used & {"Agent", "Task"}):
         want.add("Agent")
     return sorted(want - set(st.get("kept", [])))
 
@@ -147,22 +148,21 @@ def apply(settings_path, st, want=None):
     return want
 
 
-def setting(var, path):
-    env = os.environ.get(var)
-    if env in ("on", "off"):
-        return env
+def setting(var, path, values):
+    """The environment, else the saved choice, else the first of the values."""
     try:
-        return "off" if open(path, encoding="utf-8").read().strip() == "off" else "on"
+        saved = open(path, encoding="utf-8").read().strip()
     except OSError:
-        return "on"
+        saved = ""
+    return next((v for v in (os.environ.get(var), saved) if v in values), values[0])
 
 
 def switch():
-    return setting("TOOL_DIET", SWITCH)
+    return setting("TOOL_DIET", SWITCH, ("on", "off"))
 
 
-def agent_off():
-    return setting("TOOL_DIET_AGENT", AGENT) == "off"
+def agent_mode():
+    return setting("TOOL_DIET_AGENT", AGENT, ("auto", "on", "off"))
 
 
 def frontmatter(path):
@@ -252,16 +252,16 @@ def session_start():
     note += (f"Need a missing tool? Do not ask and do not work around it: run `{me} --root {shlex.quote(root)} restore <Tool>`, "
              f"then call it directly in the next step and tell the user. Left out: {', '.join(t for t in out if t in OPTIONAL)}.")
     late = [t for t in out if t not in OPTIONAL]  # left out by an earlier version
-    if "Agent" in late and agent_off():
+    if "Agent" in late:
         late.remove("Agent")
-        note += (" Agent (subagents) is left out because the user chose so: do that work yourself. It cannot come back in "
-                 f"this session; only if the user asks for subagents, run `{me} --root {shlex.quote(root)} restore Agent` "
-                 "(here from the next session on) and say so.")
+        note += (" Agent (subagents) is left out too, and it cannot come back while this session runs: do that work yourself. "
+                 f"Only if the user asks for subagents, run `{me} --root {shlex.quote(root)} restore Agent` and tell the user "
+                 "that Agent is there once this conversation is opened again (`claude --continue`) or in the next one.")
     if late:
         note += f" {', '.join(late)}: may not come back in this session, but will in the next one."
     msg = f"도구 정리: 안 쓰는 도구 {len(out)}개를 빼고 시작합니다. 필요하면 Claude가 되살립니다. 끄기: {me} off"
-    if "Agent" in out and agent_off():
-        msg += f" · Agent는 직접 고른 대로 뺐고, 이 대화에서는 돌아오지 않습니다. 되돌리기: {me} agent on"
+    if "Agent" in out:
+        msg += f" · Agent는 되살린 뒤 대화를 다시 열어야(claude --continue) 돌아옵니다. 항상 두기: {me} agent on"
     print(json.dumps({"systemMessage": msg, "hookSpecificOutput": {
         "hookEventName": "SessionStart", "additionalContext": note}}, ensure_ascii=False))
 
@@ -324,13 +324,14 @@ def main(argv):
         print(f"tool diet {argv[0]}" + ("" if argv[0] == "on" else
               " (each repository gets its tools back when its next session ends, or now with `restore`)"))
         return 0
-    if argv[:1] == ["agent"] and argv[1:] in (["on"], ["off"]):
+    if argv[:1] == ["agent"] and argv[1:] in (["on"], ["off"], ["auto"]):
         os.makedirs(STATE_DIR, exist_ok=True)
         with open(AGENT, "w", encoding="utf-8") as f:
             f.write(argv[1])
-        print("Agent is " + ("left out too, once the open session in a repository has ended (not where it was given back "
-              "with `restore`). Subagents do not work there until `agent on`" if argv[1] == "off" else
-              "kept: it comes back when a repository's next session ends, or for the next session with `restore Agent`"))
+        print({"on": "Agent stays from now on: it is back when a repository's next session ends, or with `restore Agent`",
+               "off": "Agent is left out from now on, recent use or not, once the open session in a repository has ended "
+                      "(not where it was given back with `restore`)",
+               "auto": "Agent is left out like the other tools: only where it was not used lately and not given back"}[argv[1]])
         if argv[1] == "off" and switch() == "off":
             print("the tool diet itself is off: turn it on with `on`")
         return 0
@@ -374,7 +375,7 @@ def main(argv):
               [t for t in st.get("added", []) if t not in back])
         save(path, st)
         if "Agent" in back:
-            print("Agent: works here from the next session on, not in this one")
+            print("Agent: works once this conversation is opened again (`claude --continue`) or in the next one, not in this session")
         if back != ["Agent"]:
             time.sleep(4)
             print("ready: call it directly now, no ToolSearch needed")

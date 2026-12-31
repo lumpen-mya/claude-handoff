@@ -6,6 +6,10 @@ arms: A no plugin, B plugin with defaults, C plugin with the tool diet on. Model
 
 **Again with v0.7.4 (2026-12-31, arms A and C, Linux):** tokens −16.1%, cost −1.5% (−9 to 12: no clear difference), passed 131 / 135. Rows `results/v0.7.4.jsonl`, totals `analyze_ac.py`; see [docs/experiments/2026-12-31-v0.7.4.md](../../docs/experiments/2026-12-31-v0.7.4.md).
 
+**With Agent left out as well (2026-12-31, the v0.7.6 default, run as v0.7.5 with `BENCH_AGENT=off`, arm C only):** against the arm A rows above tokens −22.2%, cost −3.9% (−12 to +3: no clear difference), passed 131 / 131. Rows `results/v0.7.5-agent-off.jsonl`; see [docs/experiments/2026-12-31-v0.7.6.md](../../docs/experiments/2026-12-31-v0.7.6.md).
+
+**And with the short-output rule (2026-12-31, the v0.7.6 defaults, arm C only):** against the same arm A rows tokens −34.4%, cost −19.6% (16 to 23), passed 131 / 125. Rows `results/v0.7.6-short-output.jsonl`; the first 8 requests of `draw` 8 times with and 8 times without the rule (`BENCH_RULE=off`): `results/v0.7.6-draw-repeats.jsonl`.
+
 ## Main run (2026-12-26, `results/main.jsonl`, all tables in `results/main_summary.txt`)
 
 8 projects x 20 requests x 3 arms, one session per project and arm, Claude Code 2.1.358. All 480 requests finished without a timeout, a

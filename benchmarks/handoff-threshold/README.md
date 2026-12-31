@@ -7,6 +7,8 @@ diet on, as arm C of [`../webbench-abc`](../webbench-abc), whose harness, gradin
 
 **Result: 150k stays, on incomplete data.** The main run stopped at its budget on 2026-12-26 before one arm of one chain had run. See Results.
 
+**Earlier automatic compaction (2026-12-31, v0.7.6):** `W<n>` arms set Claude Code's `autoCompactWindow` to n thousand and simply go on. 200,000 (compacts at about 167k) against the default (about 365k), forked at 130k, all three chains, two runs: cost −33.1% (−42 to −22), passed 304 / 299 of 399. Rows, config and `summary.txt` in `results/compact/`, totals `analyze_compact.py`; see [docs/experiments/2026-12-31-v0.7.6.md](../../docs/experiments/2026-12-31-v0.7.6.md).
+
 ## Arms
 
 | | When the context has passed | What happens at the end of that request |

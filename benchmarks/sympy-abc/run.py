@@ -74,11 +74,13 @@ def setup():
         with open(home(arm) + "/bash_env", "w") as f:
             f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
         if arm != "A":
-            for c in (["marketplace", "add", "lumpen-mya/claude-handoff"], ["install", "save-my-tokens@claude-handoff"]):
+            for c in (["marketplace", "add", os.environ.get("BENCH_SOURCE", "lumpen-mya/claude-handoff")], ["install", "save-my-tokens@claude-handoff"]):
                 r = subprocess.run(["claude", "plugin", *c], env=env(arm), cwd=home(arm), capture_output=True, text=True)
                 print(arm, r.returncode, (r.stdout + r.stderr).strip()[-300:])
         if arm == "C":
             print(diet("C", "on").strip())
+            if os.environ.get("BENCH_AGENT") == "off":  # leave the Agent tool out as well (v0.7.5 and later; the default since v0.7.6)
+                print(diet("C", "agent", "off").strip())
         print(arm, subprocess.run(["claude", "plugin", "list"], env=env(arm), cwd=home(arm), capture_output=True, text=True).stdout.strip())
 
 

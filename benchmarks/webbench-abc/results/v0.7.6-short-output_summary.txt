@@ -1,0 +1,16 @@
+errors [] ungraded 0 source Counter({'json': 320}) denied {17} restores 0 redone 0 blocked 0 outside 0 max context {'A': 85947, 'C': 62736}
+own sum of the session records differs by at most $0.004 per request
+draw               tokens  1678882   916321  45.4%  cost 0.598 0.411  31.3%  passed 15 8  turns 46 43
+svg                tokens  1628056  1212379  25.5%  cost 0.526 0.448  14.7%  passed 19 19  turns 68 45
+tailwind           tokens  1537369   991759  35.5%  cost 0.497 0.406  18.3%  passed 14 14  turns 45 46
+dom                tokens  1554202  1112901  28.4%  cost 0.569 0.474  16.8%  passed 12 13  turns 41 44
+react              tokens  2487543  1545108  37.9%  cost 1.085 0.836  23.0%  passed 18 18  turns 50 46
+form               tokens  1624348  1147387  29.4%  cost 0.605 0.523  13.6%  passed 17 17  turns 44 45
+styled-components  tokens  2050357  1334276  34.9%  cost 0.824 0.686  16.7%  passed 18 18  turns 50 46
+pull-loading       tokens  1110485   707627  36.3%  cost 0.348 0.280  19.5%  passed 18 18  turns 38 40
+A {'input': 811, 'cache_write': 353360, 'cache_read': 13084203, 'output': 232868} total 13671242 cost 5.052 passed 131 passed_all 71 turns 382
+C {'input': 829, 'cache_write': 287023, 'cache_read': 8473247, 'output': 206659} total 8967758 cost 4.064 passed 125 passed_all 69 turns 355
+tokens saved, total: 34.4% (30 to 38)
+tokens saved, mean of projects: 34.2% (30 to 38)
+cost saved, total: 19.6% (16 to 23)
+cost saved, mean of projects: 19.2% (16 to 23)

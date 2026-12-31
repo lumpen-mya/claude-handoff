@@ -1,0 +1,34 @@
+run 1 c1: requests 38 to 120, errors 0, compactions at {'N': [(83, 371)], 'W200': [(42, 168), (96, 167)]} largest context {'N': 365458, 'W200': 162993} cost of the whole conversation {'N': 11.69, 'W200': 7.19}
+run 1 c2: requests 80 to 140, errors 0, compactions at {'N': [], 'W200': [(94, 168), (137, 167)]} largest context {'N': 278856, 'W200': 166975} cost of the whole conversation {'N': 6.87, 'W200': 6.56}
+run 1 c3: requests 61 to 120, errors 0, compactions at {'N': [], 'W200': [(72, 168), (116, 168)]} largest context {'N': 312505, 'W200': 165120} cost of the whole conversation {'N': 7.67, 'W200': 6.23}
+run 2 c1: requests 40 to 120, errors 0, compactions at {'N': [(98, 367)], 'W200': [(46, 168), (100, 170)]} largest context {'N': 363369, 'W200': 167084} cost of the whole conversation {'N': 10.24, 'W200': 6.86}
+run 2 c2: requests 83 to 140, errors 0, compactions at {'N': [], 'W200': [(95, 171)]} largest context {'N': 274033, 'W200': 165419} cost of the whole conversation {'N': 6.79, 'W200': 5.34}
+run 2 c3: requests 65 to 120, errors 0, compactions at {'N': [], 'W200': [(79, 168)]} largest context {'N': 291037, 'W200': 167426} cost of the whole conversation {'N': 6.87, 'W200': 5.73}
+
+run 1 c1 canvas            passed  0  0 of  3  cost 0.57 0.50
+run 1 c1 stylus            passed 11 14 of 20  cost 2.94 1.33
+run 1 c1 calculator-files  passed 14 14 of 20  cost 2.26 0.70
+run 1 c1 svelte            passed 19 18 of 20  cost 2.42 1.56
+run 1 c1 vue               passed 19 18 of 20  cost 1.55 1.15
+run 1 c2 table             passed  1  1 of  1  cost 0.04 0.04
+run 1 c2 survey            passed 15 14 of 20  cost 1.47 1.61
+run 1 c2 flex              passed 16 17 of 20  cost 1.18 0.74
+run 1 c2 sass              passed 14  5 of 20  cost 1.81 1.80
+run 1 c3 sass              passed 14 14 of 20  cost 1.30 1.38
+run 1 c3 react-no-ts       passed 19 19 of 20  cost 2.18 1.33
+run 1 c3 bom               passed 16 14 of 20  cost 1.95 1.27
+run 2 c1 canvas            passed  0  0 of  1  cost 0.24 0.24
+run 2 c1 stylus            passed 13 14 of 20  cost 2.66 1.31
+run 2 c1 calculator-files  passed 14 13 of 20  cost 1.58 0.62
+run 2 c1 svelte            passed 18 19 of 20  cost 2.80 1.64
+run 2 c1 vue               passed 18 18 of 20  cost 0.89 0.98
+run 2 c2 survey            passed 13 13 of 18  cost 1.43 1.22
+run 2 c2 flex              passed 16 17 of 20  cost 1.14 0.49
+run 2 c2 sass              passed 12 14 of 20  cost 1.79 1.20
+run 2 c3 sass              passed 10 10 of 16  cost 1.02 1.27
+run 2 c3 react-no-ts       passed 18 19 of 20  cost 1.84 1.17
+run 2 c3 bom               passed 14 14 of 20  cost 1.82 1.11
+
+runs (1,): 204 requests, cost 19.68 -> 13.42, saved 31.8% (16 to 45), tokens 108.4M -> 54.5M (-49.7%), passed 158 -> 148 (-4.9 points; only N 17, only W200 7, one-sided McNemar p 0.032; by project p 0.250)
+runs (2,): 195 requests, cost 17.21 -> 11.25, saved 34.6% (20 to 45), tokens 101.6M -> 45.8M (-54.9%), passed 146 -> 151 (+2.6 points; only N 6, only W200 11, one-sided McNemar p 0.928; by project p 0.984)
+runs (1, 2): 399 requests, cost 36.88 -> 24.67, saved 33.1% (22 to 42), tokens 210.0M -> 100.3M (-52.2%), passed 304 -> 299 (-1.3 points; only N 23, only W200 18, one-sided McNemar p 0.266; by project p 0.416)

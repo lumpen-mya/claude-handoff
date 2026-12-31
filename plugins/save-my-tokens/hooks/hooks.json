@@ -82,6 +82,14 @@
           {
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/tool-diet.py\" --session-start"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/short-output.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/auto-compact.py\" --session-start"
           }
         ]
       }
@@ -117,6 +125,16 @@
           {
             "type": "command",
             "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/tool-diet.py\" --session-end"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/save-my-tokens/scripts/auto-compact.py\" --pre-compact"
           }
         ]
       }

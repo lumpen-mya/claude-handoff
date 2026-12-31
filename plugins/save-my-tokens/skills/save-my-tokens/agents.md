@@ -1,6 +1,6 @@
 # save-my-tokens — agent appendix (lead, workers, option modes, scope hooks)
 
-Read only when the user asks for agents or a lead is about to be called. Core rules and the handoff note: `SKILL.md`. No Agent tool in this session? The user left it out (`tool-diet.py agent off`): nothing here works until `agent on` and a new session.
+Read only when the user asks for agents or a lead is about to be called. Core rules and the handoff note: `SKILL.md`. No Agent tool in this session? The tool diet left it out: nothing here works until `tool-diet.py restore Agent` (or `agent on` for good) and the conversation is opened again (`claude --continue`) or a new session starts. Tell the user so.
 
 ## Roles
 | Role | Agent | Model | Does |

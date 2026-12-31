@@ -6,7 +6,7 @@
 One chain = one folder with a subfolder per project, requests in a fixed order. Arm N is the trunk: it just goes on. When N's
 context passes an arm's limit at the end of a request, the conversation (--fork-session) and all files are copied and that arm
 goes its own way: H* writes a handoff note and starts a new session from it, K* runs /compact; both again whenever they
-pass the limit. Everything before the fork is run once and belongs to every arm.
+pass the limit. W<n> only gets `autoCompactWindow` n thousand in its settings and goes on: Claude Code compacts by itself. Everything before the fork is run once and belongs to every arm.
 
 A conversation holds absolute paths and its cache depends on them, so all arms of a chain use the same live folder and home,
 one at a time; the others are parked in BENCH. Chains run side by side. Grading runs behind, on copies.
@@ -36,7 +36,7 @@ ROOT = os.path.join(BENCH, "threshold", str(NAME))
 LIVE = f"/Users/Shared/smallapps/{NAME}"
 OUT, GRADES = (os.path.join(HERE, "results", f"{NAME}{s}.jsonl") for s in ("", "_grades"))
 CUT = os.path.join(HERE, "results", f"{NAME}_cut.json")  # chain -> last request, where trim() shortened it
-BUDGET = 78.5  # USD at list price over every run in results/, below the agreed 80 because three chains can be mid-step
+BUDGET = CFG.get("budget", 78.5)  # a config with its own budget counts only its own rows and is never shortened. USD at list price over every run in results/, below the agreed 80 because three chains can be mid-step
 FIT = 78.0  # trim() keeps the expected total below this
 GRADERS = 3
 lock, stop = threading.Lock(), threading.Event()
@@ -67,6 +67,9 @@ def tree(chain):
 
 
 W.home = home  # session_files, read_session and cost_state look below home(<chain>)
+if not W.MAC:
+    LIVE = os.path.join(W.WORK, "smallapps", str(NAME))
+    W.tree = lambda project, chain: tree(chain)  # for W.sandbox
 
 
 def reqs(chain):
@@ -108,6 +111,8 @@ def expected(ends):
 
 def trim():
     """If the total will pass FIT, shorten chains from the end, the same requests in every arm. Looks at the total only."""
+    if "budget" in CFG:
+        return
     ends, before = {c: last_req(c) for c in CHAINS}, None
     rs = rows(OUT)
     ctx = {(r["chain"], r["request"]): r["context"] for r in rs if r["arm"] == "N" and r["kind"] == "request"}
@@ -139,7 +144,7 @@ def ports(chain):
 def env(chain, login=False):
     e = W.env(chain, None, login)
     p = str(ports(chain))
-    # The plugin's own size notice is off in every arm: here the harness decides when the limit is reached.
+    # The plugin's own size notice is off in every arm; its compaction setting too (setup() writes the file that says so).
     e.update(PORT=p, EVAL_PROJECT_PORT=p, BENCH_RUN=f"thr-{NAME}-{chain}", CONTEXT_GUARD="off")
     return e
 
@@ -155,6 +160,8 @@ def rows(path):
 
 def spent():
     """Every recorded step of every run, plus the steps that were rolled back."""
+    if "budget" in CFG:
+        return sum(r["cost"] for r in rows(OUT)) + sum(r.get("wasted", 0) for r in rows(os.path.join(ROOT, "events.jsonl")))
     t = 0.0
     for f in os.listdir(os.path.join(HERE, "results")):
         if f.endswith(".jsonl") and "_grades" not in f:
@@ -191,7 +198,12 @@ def setup():
             sys.exit(f"{home(c)} exists")
         os.makedirs(home(c) + "/tmp")
         os.makedirs(home(c) + "/.claude")
-        for a in (["marketplace", "add", "lumpen-mya/claude-handoff"], ["install", "save-my-tokens@claude-handoff"]):
+        os.makedirs(home(c) + "/.claude/handoffs/tools")
+        with open(home(c) + "/.claude/handoffs/tools/auto-compact", "w") as f:
+            f.write("off\n")  # the harness decides who gets a window; what the plugin asks a summary to keep stays on
+        with open(home(c) + "/bash_env", "w") as f:
+            f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
+        for a in (["marketplace", "add", os.environ.get("BENCH_SOURCE", "lumpen-mya/claude-handoff")], ["install", "save-my-tokens@claude-handoff"]):
             subprocess.run(["claude", "plugin", *a], env=env(c), cwd=home(c), check=True, capture_output=True)
         # must be the measured version, byte for byte
         subprocess.run(["diff", "-r", "-x", ".in_use", "-x", "__pycache__", os.path.join(HERE, "../../plugins/save-my-tokens"),
@@ -237,7 +249,7 @@ def clone(a, b):
     """Copy-on-write copy that is only there under its name once it is complete."""
     shutil.rmtree(b + ".part", ignore_errors=True)
     os.makedirs(os.path.dirname(b), exist_ok=True)
-    subprocess.run(["cp", "-Rcp", a, b + ".part"], check=True)
+    subprocess.run([*(["cp", "-Rcp"] if W.MAC else W.CP), a, b + ".part"], check=True)
     shutil.rmtree(b, ignore_errors=True)
     os.rename(b + ".part", b)
 
@@ -293,7 +305,7 @@ def sandbox(chain):
 
 
 def send(chain, tag, prompt, how):
-    cmd = ["/usr/bin/sandbox-exec", "-p", sandbox(chain), "claude", "-p", prompt, *how, "--output-format", "json", "--model", W.MODEL,
+    cmd = [*(["/usr/bin/sandbox-exec", "-p", sandbox(chain)] if W.MAC else W.sandbox(None, chain)), "claude", "-p", prompt, *how, "--output-format", "json", "--model", W.MODEL,
            "--strict-mcp-config", "--permission-mode", "acceptEdits", "--allowedTools", W.TOOLS]
     run, t0, err = f"thr-{NAME}-{chain}", time.time(), None
     p = subprocess.Popen(cmd, cwd=tree(chain), env=env(chain, True), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
@@ -430,7 +442,7 @@ def step(chain, arm, st):
     a.pop("how", None)
     if kind == "request":
         a["done"] = n
-        if arm != "N" and n < last_req(chain) and (context or 0) > LIMITS[arm]:
+        if arm[0] in "HK" and n < last_req(chain) and (context or 0) > LIMITS[arm]:
             a["next"] = "ask" if arm[0] == "K" else "note"
     elif kind == "note":
         a.update(next="start", sid=None, moves=a["moves"] + 1)
@@ -446,8 +458,14 @@ def step(chain, arm, st):
             if x not in st["arms"] and (context or 0) > LIMITS[x]:
                 for s, live in spots(chain).items():
                     clone(live, parked(chain, x, s))
+                if x[0] == "W":
+                    p = os.path.join(parked(chain, x, "home"), ".claude", "settings.json")
+                    with open(p) as f:
+                        own = json.load(f)
+                    with open(p, "w") as f:
+                        json.dump({**own, "autoCompactWindow": int(x[1:]) * 1000}, f, indent=2)
                 sid = str(uuid.uuid4())
-                st["arms"][x] = {**json.loads(json.dumps(a)), "next": "ask" if x[0] == "K" else "note", "sid": sid, "fresh": True,
+                st["arms"][x] = {**json.loads(json.dumps(a)), "next": {"K": "ask", "H": "note", "W": "request"}[x[0]], "sid": sid, "fresh": True,
                                  "how": ["--resume", a["sid"], "--fork-session", "--session-id", sid]}
                 row.setdefault("forks", []).append(x)
     if a.get("fresh") and a["next"] in ("start", "request"):
@@ -499,14 +517,15 @@ def chain_run(chain):
                 trim()
         last = last_req(chain)
         # A fresh copy hands off at once, while the cache of the original is warm; then N to its end; then the others one by one.
-        todo = sorted((not a.get("fresh", False), x != "N", x) for x, a in st["arms"].items() if a["done"] < last)
+        # W arms take turns with N instead: the cache of a conversation that waits for more than an hour is gone.
+        todo = sorted((not a.get("fresh", False), a["done"] if any(x[0] == "W" for x in LIMITS) else 0, x != "N", x) for x, a in st["arms"].items() if a["done"] < last)
         if not todo:
             return
         if (s := spent()) >= BUDGET:
             stop.set()
             print(f"STOPPED: ${s:.2f} spent, the limit is ${BUDGET}", flush=True)
             return
-        arm = todo[0][2]
+        arm = todo[0][-1]
         activate(chain, arm, st["arms"])
         if not step(chain, arm, st):
             return
@@ -529,7 +548,7 @@ def grader(i):
 
 
 def main():
-    if not os.path.exists(W.TOKEN_FILE):
+    if not os.path.exists(W.TOKEN_FILE) and "CLAUDE_CODE_OAUTH_TOKEN" not in os.environ:
         sys.exit("token file is missing")
     got = {(g["chain"], g["arm"], g["request"], g["project"]) for g in rows(GRADES) if g["pass"] is not None}
     for r in rows(OUT):
