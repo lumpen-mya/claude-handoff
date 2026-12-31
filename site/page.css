@@ -48,6 +48,7 @@ code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 .know { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px clamp(32px, 5vw, 72px); }
 .know dl > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 20px; padding: 18px 0; border-top: 1px solid var(--line); } .know dl > div:first-child { padding-top: 4px; border-top: 0; }
 dt { font-weight: 680; } dd { color: var(--soft); }
+.both { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .get.ghost { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
 .last { display: grid; justify-items: center; gap: 22px; text-align: center; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; margin-top: clamp(72px, 9vw, 112px); padding: 26px 0 44px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); } footer p:first-child { max-width: 40em; } footer a + a { margin-left: 18px; }
 dialog { width: min(420px, 100% - 40px); padding: 30px 28px 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line), var(--shade); text-align: center; } dialog::backdrop { background: #0a0b1499; }
