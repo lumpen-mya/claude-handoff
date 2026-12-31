@@ -14,6 +14,10 @@ Skill tool re-sends the description of every skill, bundled ones included, so wh
 installed skills are listed in a file (<repo>.skills.md) and Claude gets one line pointing there: it
 looks the skill up, reads its SKILL.md and follows it. Typing /<skill> works either way.
 
+The Claude desktop app adds tool servers of its own to every session (APPS: browser pane, simulator, ...), and
+their definitions are always loaded. In sessions of the app they are left out the same way, by server name, and the
+note says in a few words what each is for: with the bare name Claude did not think of it (0 of 3), with the words it did (3 of 3).
+
   on | off             turn the diet on or off for this user (on unless turned off)
   agent on | off | auto   the Agent tool (subagents): keep it always, leave it out always, or treat it like the
                        others (auto, the default: out unless used lately or given back). Unlike the others it cannot
@@ -30,8 +34,10 @@ looks the skill up, reads its SKILL.md and follows it. Typing /<skill> works eit
                        script added earlier that no longer apply)
   show                 print the usage record and the deny list
   --root <folder>      act on that folder instead of the current one (before show/apply/restore)
-  restore [Tool ...]   give tools back (all if none named); a tool given back is never denied
-                       again in this repository (TOOL_DIET=off stops the whole thing)
+  restore [Tool ...]   give tools back (all if none named); a built-in tool given back is never denied
+                       again in this repository (TOOL_DIET=off stops the whole thing). An app server is
+                       left out again once TOOL_DIET_SESSIONS sessions have not used it
+  keep <Tool ...>      give tools back and never leave them out here again, app servers included
 
 State: ~/.claude/handoffs/tools/<repo>.json (outside the repo). <repo> is the git repository, or, outside
 git, the nearest folder with a .claude directory (never the home folder).
@@ -60,6 +66,15 @@ OPTIONAL = {
     "ScheduleWakeup", "RemoteTrigger", "Monitor", "EnterWorktree", "ExitWorktree",
     "NotebookEdit", "ReportFindings", "WebSearch", "Skill",
 }
+# Tool servers the Claude desktop app adds to every session, and what they are for. A server's name as a deny rule
+# takes out all its tools; they come back mid-session too (tested, 2.1.358). The app's own session tools (mcp__ccd_*) stay.
+APPS = {
+    "mcp__Claude_Browser": "browser pane in the app: open, read, click and screenshot web pages, preview a dev server",
+    "mcp__Claude_Code_iOS_Simulator": "run, tap and screenshot an iOS app in the simulator",
+    "mcp__claude-artifacts": "publish, read or edit a claude.ai page (artifact)",
+    "mcp__visualize": "draw a chart, diagram or small widget in the reply",
+}
+DESKTOP = "desktop" in os.environ.get("CLAUDE_CODE_ENTRYPOINT", "")
 
 
 def top(cwd):
@@ -116,10 +131,29 @@ def used_tools(transcript):
     return used
 
 
-def deny_list(st):
+def open_apps(transcript):
+    """App servers that other sessions of this folder, active in the last day, have used: one may still be open,
+    and a rule written now would take the server away from it."""
+    out, folder = set(), os.path.dirname(transcript)
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        f = os.path.join(folder, name)
+        try:
+            if name.endswith(".jsonl") and f != transcript and time.time() - os.path.getmtime(f) < 86400:
+                with open(f, "rb") as h:
+                    for line in h:
+                        if b'"tool_use"' in line:
+                            out |= {a for a in APPS if b'"name":"' + a.encode() + b"__" in line}
+        except OSError:
+            pass
+    return out
+
+
+def deny_list(st, busy=()):
     recent = [s for s in st["sessions"] if s["used"]][-SESSIONS:]
     used = set().union(*(set(s["used"]) for s in recent))
     want = OPTIONAL - used - PROTECTED
+    if DESKTOP or st.get("desktop"):  # a terminal session must not undo what the app's sessions left out
+        want |= {a for a in APPS if not any(t.startswith(a + "__") for t in used)} - set(busy)
     if agent_mode() == "off" or (agent_mode() == "auto" and not used & {"Agent", "Task"}):
         want.add("Agent")
     return sorted(want - set(st.get("kept", [])))
@@ -233,12 +267,21 @@ def session_start():
     st = load(path)
     # Claude Code fixes a session's tool list when it launches: rules written here would only make visible
     # tools fail. So the list is written when a session ends (or by `seed`) and counts from the next one.
-    out = st.get("added", [])
+    out = [t for t in st.get("added", []) if DESKTOP or t not in APPS]
+    # Listed even when still there: another session ending in this repository can take them out of this one.
+    apps = [a for a in APPS if a not in st.get("kept", [])] if DESKTOP and os.environ.get("TOOL_DIET_WRITE", "on") != "off" else []
     me = "python3 -I " + shlex.quote(os.path.abspath(__file__))
+    app_note = ("App tools that may be missing, now or later in this session (same command, with the name as written here): "
+                + "; ".join(f"{a} ({APPS[a]})" for a in apps) + ". Once restored, load them with ToolSearch.") if apps else ""
+    command = (f"Need a missing tool? Do not ask and do not work around it: run `{me} --root {shlex.quote(root)} restore <Tool>`, "
+               "then call it directly in the next step and tell the user.")
     if not out:
+        first = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": f"{command} {app_note}"}} if apps else {}
         if not st["sessions"] and data.get("source") == "startup" and os.environ.get("TOOL_DIET_WRITE", "on") != "off":
-            print(json.dumps({"systemMessage": "도구 정리: 이 폴더의 다음 대화부터 안 쓰는 도구를 빼고 시작합니다. "
-                              f"필요하면 Claude가 되살립니다. 끄기: {me} off"}, ensure_ascii=False))
+            first["systemMessage"] = ("도구 정리: 이 폴더의 다음 대화부터 안 쓰는 도구를 빼고 시작합니다. "
+                                      f"필요하면 Claude가 되살립니다. 끄기: {me} off")
+        if first:
+            print(json.dumps(first, ensure_ascii=False))
         return
     note = ""
     if "Skill" in out:
@@ -249,9 +292,12 @@ def session_start():
                     f"in {listing} (when to use it -> its file), read that file and follow it before answering. "
                     "Otherwise do not open the list. For a skill that is not named here (Claude Code ships some of its own), "
                     "restore Skill.\n")
-    note += (f"Need a missing tool? Do not ask and do not work around it: run `{me} --root {shlex.quote(root)} restore <Tool>`, "
-             f"then call it directly in the next step and tell the user. Left out: {', '.join(t for t in out if t in OPTIONAL)}.")
-    late = [t for t in out if t not in OPTIONAL]  # left out by an earlier version
+    note += command
+    if any(t in OPTIONAL for t in out):
+        note += f" Left out: {', '.join(t for t in out if t in OPTIONAL)}."
+    if app_note:
+        note += " " + app_note
+    late = [t for t in out if t not in OPTIONAL and t not in APPS]  # left out by an earlier version
     if "Agent" in late:
         late.remove("Agent")
         note += (" Agent (subagents) is left out too, and it cannot come back while this session runs: do that work yourself. "
@@ -304,8 +350,11 @@ def session_end():
     used = used_tools(data.get("transcript_path", ""))
     if used:
         st["sessions"] = (st["sessions"] + [{"id": sid, "used": sorted(used)}])[-20:]
+    if DESKTOP:
+        st["desktop"] = True
     if os.environ.get("TOOL_DIET_WRITE", "on") != "off":
-        apply(os.path.join(root, ".claude", "settings.local.json"), st)
+        apply(os.path.join(root, ".claude", "settings.local.json"), st,
+              deny_list(st, open_apps(data.get("transcript_path", ""))))
         exclude(root)
     save(path, st)
 
@@ -367,10 +416,11 @@ def main(argv):
         print("denied:", apply(argv[1], st))
         save(path, st)
         return 0
-    if argv[:1] == ["restore"]:
-        back = argv[1:] or st.get("added", [])
-        st["kept"] = sorted(set(st.get("kept", [])) | set(back))
-        print("given back (never denied again here):", back)
+    if argv[:1] == ["restore"] or argv[:1] == ["keep"] and argv[1:]:
+        # one tool of an app server (mcp__server__tool) means the server: that is what the rule names
+        back = [next((a for a in APPS if t == a or t.startswith(a + "__")), t) for t in argv[1:]] or st.get("added", [])
+        st["kept"] = sorted(set(st.get("kept", [])) | {t for t in back if argv[0] == "keep" or t not in APPS})
+        print("given back:", back)
         apply(os.path.join(root, ".claude", "settings.local.json"), st,
               [t for t in st.get("added", []) if t not in back])
         save(path, st)
@@ -378,7 +428,11 @@ def main(argv):
             print("Agent: works once this conversation is opened again (`claude --continue`) or in the next one, not in this session")
         if back != ["Agent"]:
             time.sleep(4)
-            print("ready: call it directly now, no ToolSearch needed")
+            if set(back) - set(APPS) - {"Agent"}:
+                print("ready: call it directly now, no ToolSearch needed")
+            for a in back:
+                if a in APPS:
+                    print(f"ready: load the tools you need of {a} with ToolSearch (query \"{a}\"), then call them")
         return 0
     print(__doc__)
     return 1
