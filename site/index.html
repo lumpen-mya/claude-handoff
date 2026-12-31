@@ -59,13 +59,145 @@
    <li><h3>Grok Build</h3><b class="log">약 22,000 → 1,100자</b><p>긴 로그 하나</p></li>
   </ul>
  </section>
- <section class="ways">
-  <h2>이렇게 줄여요</h2>
-  <ul>
-   <li><h3>안 쓰는 도구는 빼요</h3><p>필요하면 바로 되살려요.</p><b>Claude Code</b></li>
-   <li><h3>긴 출력은 중요한 부분만 남겨요</h3><p>전체는 파일에 남아요.</p><b>모든 에이전트</b></li>
-   <li><h3>긴 대화는 넘겨요</h3><p>짧은 노트로 새 대화에서 이어 가요.</p><b>모든 에이전트</b></li>
-  </ul>
+ <section class="how">
+  <div class="words">
+   <h2>안 쓰는 도구는 빼고 시작해요</h2>
+   <p>필요하면 바로 되살려요.</p>
+   <p class="from"><b>Claude Code</b></p>
+  </div>
+  <div class="load">
+   <header><h3>Claude Code 세션 첫 요청의 토큰</h3>
+    <div class="pick" role="group" aria-label="도구 빼기 전과 뒤"><button type="button" value="all" aria-pressed="false">빼기 전</button><button type="button" value="cut" aria-pressed="true">뺀 뒤</button></div></header>
+   <p class="sum" aria-live="polite"><b>13,200</b><span>토큰 정도, 안 쓰는 도구를 뺐을 때</span></p>
+   <div class="meter" aria-hidden="true"><i></i></div>
+   <div class="tools">
+    <div><h4>늘 남겨 두는 도구</h4><ul><li>Bash</li><li>Read</li><li>Edit</li><li>Write</li><li>Grep</li><li>Glob</li><li>ToolSearch</li></ul></div>
+    <div class="out"><h4>안 쓰면 빼는 도구 17개</h4><ul><li>Agent</li><li>Skill</li><li>WebSearch</li><li>Workflow</li><li>Monitor</li><li>SendMessage</li><li>TaskStop</li><li>ListAgents</li><li>CronCreate</li><li>CronDelete</li><li>CronList</li><li>ScheduleWakeup</li><li>RemoteTrigger</li><li>EnterWorktree</li><li>ExitWorktree</li><li>NotebookEdit</li><li>ReportFindings</li></ul></div>
+   </div>
+  </div>
+ </section>
+ <section class="fold">
+  <div class="words">
+   <h2>긴 출력은 중요한 부분만 남겨요</h2>
+   <p>전체는 파일에 남아요.</p>
+   <p class="from"><b>모든 에이전트</b></p>
+  </div>
+  <figure>
+   <div class="term">
+    <div class="bar"><span><b>274줄</b></span><span>에이전트가 읽는 <b>98줄</b></span></div>
+    <div class="body"><div class="map" role="img" aria-label="전체 출력 274줄의 축소판. 앞 25줄과 뒤 40줄, 가운데의 오류처럼 보이는 줄만 밝게 남아 있어요."><svg viewBox="0 0 100 822" preserveAspectRatio="none" aria-hidden="true"><rect class="k" y="0" width="7" height="2"/><rect class="k" y="3" width="20" height="2"/><rect class="k" y="6" width="33" height="2"/><rect class="k" y="9" width="47" height="2"/><rect class="k" y="12" width="58" height="2"/><rect class="k" y="15" width="55" height="2"/><rect class="k" y="18" width="7" height="2"/><rect class="k" y="21" width="20" height="2"/><rect class="k" y="24" width="33" height="2"/><rect class="k" y="27" width="47" height="2"/><rect class="k" y="30" width="58" height="2"/><rect class="k" y="33" width="55" height="2"/><rect class="k" y="36" width="69" height="2"/><rect class="k" y="39" width="100" height="2"/><rect class="k" y="42" width="73" height="2"/><rect class="k" y="45" width="100" height="2"/><rect class="k" y="48" width="85" height="2"/><rect class="k" y="51" width="79" height="2"/><rect class="k" y="54" width="69" height="2"/><rect class="k" y="57" width="87" height="2"/><rect class="k" y="60" width="95" height="2"/><rect class="k" y="63" width="79" height="2"/><rect class="k" y="66" width="77" height="2"/><rect class="k" y="69" width="87" height="2"/><rect class="k" y="72" width="100" height="2"/><rect class="d" y="75" width="93" height="2"/><rect class="d" y="78" width="87" height="2"/><rect class="d" y="81" width="99" height="2"/><rect class="d" y="84" width="70" height="2"/><rect class="d" y="87" width="100" height="2"/><rect class="d" y="90" width="74" height="2"/><rect class="d" y="93" width="100" height="2"/><rect class="d" y="96" width="86" height="2"/><rect class="d" y="99" width="80" height="2"/><rect class="d" y="102" width="70" height="2"/><rect class="d" y="105" width="88" height="2"/><rect class="d" y="108" width="96" height="2"/><rect class="d" y="111" width="80" height="2"/><rect class="d" y="114" width="78" height="2"/><rect class="d" y="117" width="88" height="2"/><rect class="d" y="120" width="100" height="2"/><rect class="d" y="123" width="94" height="2"/><rect class="d" y="126" width="88" height="2"/><rect class="d" y="129" width="100" height="2"/><rect class="d" y="132" width="75" height="2"/><rect class="d" y="135" width="83" height="2"/><rect class="d" y="138" width="76" height="2"/><rect class="d" y="141" width="84" height="2"/><rect class="d" y="144" width="63" height="2"/><rect class="d" y="147" width="81" height="2"/><rect class="d" y="150" width="65" height="2"/><rect class="d" y="153" width="87" height="2"/><rect class="d" y="156" width="83" height="2"/><rect class="d" y="159" width="87" height="2"/><rect class="d" y="162" width="75" height="2"/><rect class="d" y="165" width="64" height="2"/><rect class="d" y="168" width="82" height="2"/><rect class="d" y="171" width="66" height="2"/><rect class="d" y="174" width="88" height="2"/><rect class="d" y="177" width="84" height="2"/><rect class="d" y="180" width="88" height="2"/><rect class="d" y="183" width="100" height="2"/><rect class="d" y="186" width="100" height="2"/><rect class="d" y="189" width="100" height="2"/><rect class="d" y="192" width="100" height="2"/><rect class="d" y="195" width="100" height="2"/><rect class="d" y="198" width="100" height="2"/><rect class="d" y="201" width="100" height="2"/><rect class="d" y="204" width="73" height="2"/><rect class="d" y="207" width="77" height="2"/><rect class="d" y="210" width="67" height="2"/><rect class="d" y="213" width="63" height="2"/><rect class="d" y="216" width="63" height="2"/><rect class="d" y="219" width="79" height="2"/><rect class="x" y="222" width="77" height="2"/><rect class="x" y="225" width="81" height="2"/><rect class="d" y="228" width="68" height="2"/><rect class="d" y="231" width="64" height="2"/><rect class="x" y="234" width="66" height="2"/><rect class="x" y="237" width="82" height="2"/><rect class="k" y="240" width="75" height="2"/><rect class="k" y="243" width="71" height="2"/><rect class="k" y="246" width="69" height="2"/><rect class="k" y="249" width="95" height="2"/><rect class="k" y="252" width="87" height="2"/><rect class="k" y="255" width="85" height="2"/><rect class="k" y="258" width="85" height="2"/><rect class="k" y="261" width="76" height="2"/><rect class="k" y="264" width="72" height="2"/><rect class="k" y="267" width="70" height="2"/><rect class="k" y="270" width="96" height="2"/><rect class="k" y="273" width="88" height="2"/><rect class="k" y="276" width="86" height="2"/><rect class="k" y="279" width="86" height="2"/><rect class="d" y="282" width="75" height="2"/><rect class="d" y="285" width="69" height="2"/><rect class="d" y="288" width="65" height="2"/><rect class="d" y="291" width="81" height="2"/><rect class="x" y="294" width="79" height="2"/><rect class="d" y="297" width="70" height="2"/><rect class="d" y="300" width="66" height="2"/><rect class="d" y="303" width="82" height="2"/><rect class="d" y="306" width="71" height="2"/><rect class="d" y="309" width="73" height="2"/><rect class="d" y="312" width="72" height="2"/><rect class="d" y="315" width="74" height="2"/><rect class="d" y="318" width="67" height="2"/><rect class="d" y="321" width="68" height="2"/><rect class="d" y="324" width="67" height="2"/><rect class="d" y="327" width="68" height="2"/><rect class="d" y="330" width="67" height="2"/><rect class="d" y="333" width="68" height="2"/><rect class="d" y="336" width="97" height="2"/><rect class="d" y="339" width="91" height="2"/><rect class="d" y="342" width="99" height="2"/><rect class="d" y="345" width="100" height="2"/><rect class="d" y="348" width="100" height="2"/><rect class="d" y="351" width="91" height="2"/><rect class="d" y="354" width="98" height="2"/><rect class="d" y="357" width="92" height="2"/><rect class="d" y="360" width="100" height="2"/><rect class="d" y="363" width="100" height="2"/><rect class="d" y="366" width="100" height="2"/><rect class="d" y="369" width="92" height="2"/><rect class="d" y="372" width="89" height="2"/><rect class="d" y="375" width="83" height="2"/><rect class="d" y="378" width="87" height="2"/><rect class="d" y="381" width="87" height="2"/><rect class="d" y="384" width="90" height="2"/><rect class="d" y="387" width="84" height="2"/><rect class="d" y="390" width="88" height="2"/><rect class="d" y="393" width="88" height="2"/><rect class="d" y="396" width="100" height="2"/><rect class="d" y="399" width="87" height="2"/><rect class="d" y="402" width="100" height="2"/><rect class="d" y="405" width="88" height="2"/><rect class="d" y="408" width="86" height="2"/><rect class="d" y="411" width="84" height="2"/><rect class="d" y="414" width="86" height="2"/><rect class="d" y="417" width="100" height="2"/><rect class="d" y="420" width="90" height="2"/><rect class="d" y="423" width="84" height="2"/><rect class="d" y="426" width="90" height="2"/><rect class="d" y="429" width="100" height="2"/><rect class="d" y="432" width="82" height="2"/><rect class="k" y="435" width="88" height="2"/><rect class="d" y="438" width="68" height="2"/><rect class="d" y="441" width="94" height="2"/><rect class="d" y="444" width="72" height="2"/><rect class="d" y="447" width="66" height="2"/><rect class="d" y="450" width="82" height="2"/><rect class="d" y="453" width="80" height="2"/><rect class="d" y="456" width="72" height="2"/><rect class="d" y="459" width="94" height="2"/><rect class="d" y="462" width="72" height="2"/><rect class="d" y="465" width="86" height="2"/><rect class="d" y="468" width="82" height="2"/><rect class="d" y="471" width="78" height="2"/><rect class="d" y="474" width="60" height="2"/><rect class="d" y="477" width="86" height="2"/><rect class="d" y="480" width="97" height="2"/><rect class="d" y="483" width="97" height="2"/><rect class="d" y="486" width="85" height="2"/><rect class="d" y="489" width="85" height="2"/><rect class="d" y="492" width="79" height="2"/><rect class="d" y="495" width="79" height="2"/><rect class="d" y="498" width="79" height="2"/><rect class="d" y="501" width="79" height="2"/><rect class="d" y="504" width="79" height="2"/><rect class="d" y="507" width="100" height="2"/><rect class="d" y="510" width="89" height="2"/><rect class="d" y="513" width="100" height="2"/><rect class="d" y="516" width="98" height="2"/><rect class="d" y="519" width="98" height="2"/><rect class="d" y="522" width="86" height="2"/><rect class="d" y="525" width="86" height="2"/><rect class="d" y="528" width="80" height="2"/><rect class="d" y="531" width="80" height="2"/><rect class="d" y="534" width="80" height="2"/><rect class="d" y="537" width="80" height="2"/><rect class="d" y="540" width="80" height="2"/><rect class="d" y="543" width="100" height="2"/><rect class="d" y="546" width="90" height="2"/><rect class="d" y="549" width="100" height="2"/><rect class="d" y="555" width="70" height="2"/><rect class="x" y="558" width="74" height="2"/><rect class="d" y="561" width="70" height="2"/><rect class="x" y="564" width="34" height="2"/><rect class="d" y="567" width="84" height="2"/><rect class="k" y="570" width="48" height="2"/><rect class="d" y="573" width="35" height="2"/><rect class="x" y="576" width="20" height="2"/><rect class="d" y="582" width="70" height="2"/><rect class="x" y="585" width="78" height="2"/><rect class="d" y="588" width="70" height="2"/><rect class="x" y="591" width="34" height="2"/><rect class="d" y="594" width="87" height="2"/><rect class="d" y="597" width="34" height="2"/><rect class="d" y="600" width="34" height="2"/><rect class="d" y="603" width="51" height="2"/><rect class="d" y="606" width="37" height="2"/><rect class="d" y="609" width="37" height="2"/><rect class="d" y="612" width="51" height="2"/><rect class="d" y="615" width="53" height="2"/><rect class="d" y="618" width="53" height="2"/><rect class="d" y="621" width="55" height="2"/><rect class="d" y="624" width="37" height="2"/><rect class="d" y="627" width="37" height="2"/><rect class="d" y="630" width="53" height="2"/><rect class="d" y="633" width="34" height="2"/><rect class="d" y="636" width="34" height="2"/><rect class="d" y="639" width="54" height="2"/><rect class="d" y="642" width="50" height="2"/><rect class="d" y="645" width="50" height="2"/><rect class="d" y="648" width="55" height="2"/><rect class="k" y="651" width="68" height="2"/><rect class="x" y="654" width="75" height="2"/><rect class="d" y="660" width="70" height="2"/><rect class="x" y="663" width="76" height="2"/><rect class="d" y="666" width="70" height="2"/><rect class="x" y="669" width="34" height="2"/><rect class="d" y="672" width="85" height="2"/><rect class="k" y="675" width="44" height="2"/><rect class="d" y="678" width="36" height="2"/><rect class="d" y="681" width="51" height="2"/><rect class="d" y="684" width="37" height="2"/><rect class="d" y="687" width="37" height="2"/><rect class="d" y="690" width="51" height="2"/><rect class="d" y="693" width="53" height="2"/><rect class="d" y="696" width="53" height="2"/><rect class="d" y="699" width="55" height="2"/><rect class="k" y="702" width="37" height="2"/><rect class="k" y="705" width="37" height="2"/><rect class="k" y="708" width="53" height="2"/><rect class="k" y="711" width="34" height="2"/><rect class="k" y="714" width="34" height="2"/><rect class="k" y="717" width="54" height="2"/><rect class="k" y="720" width="53" height="2"/><rect class="k" y="723" width="53" height="2"/><rect class="k" y="726" width="54" height="2"/><rect class="k" y="729" width="68" height="2"/><rect class="x" y="732" width="71" height="2"/><rect class="k" y="738" width="70" height="2"/><rect class="x" y="741" width="63" height="2"/><rect class="k" y="744" width="70" height="2"/><rect class="x" y="747" width="34" height="2"/><rect class="k" y="750" width="79" height="2"/><rect class="k" y="753" width="48" height="2"/><rect class="x" y="756" width="71" height="2"/><rect class="k" y="759" width="23" height="2"/><rect class="k" y="762" width="6" height="2"/><rect class="k" y="765" width="28" height="2"/><rect class="k" y="768" width="11" height="2"/><rect class="k" y="774" width="21" height="2"/><rect class="k" y="777" width="70" height="2"/><rect class="x" y="780" width="79" height="2"/><rect class="k" y="783" width="70" height="2"/><rect class="x" y="786" width="34" height="2"/><rect class="k" y="789" width="87" height="2"/><rect class="k" y="792" width="48" height="2"/><rect class="x" y="795" width="35" height="2"/><rect class="k" y="798" width="5" height="2"/><rect class="k" y="801" width="10" height="2"/><rect class="k" y="807" width="21" height="2"/><rect class="k" y="810" width="70" height="2"/><rect class="k" y="813" width="24" height="2"/><rect class="x" y="819" width="40" height="2"/></svg></div><pre tabindex="0" aria-label="접은 출력">json ()
+Doctest: json ... ok
+encode (json.encoder.JSONEncoder)
+Doctest: json.encoder.JSONEncoder.encode ... ok
+test_pyjson (test.test_json.TestPyTest.test_pyjson) ... ok
+test_cjson (test.test_json.TestCTest.test_cjson) ... ok
+json ()
+Doctest: json ... ok
+encode (json.encoder.JSONEncoder)
+Doctest: json.encoder.JSONEncoder.encode ... ok
+test_pyjson (test.test_json.TestPyTest.test_pyjson) ... ok
+test_cjson (test.test_json.TestCTest.test_cjson) ... ok
+test_bytes (test.test_json.test_decode.TestCDecode.test_bytes) ... ok
+test_constant_invalid_case (test.test_json.test_decode.TestCDecode.test_constant_invalid_case) ... ok
+test_decimal (test.test_json.test_decode.TestCDecode.test_decimal) ... ok
+test_decoder_optimizations (test.test_json.test_decode.TestCDecode.test_decoder_optimizations) ... ok
+test_empty_objects (test.test_json.test_decode.TestCDecode.test_empty_objects) ... ok
+test_extra_data (test.test_json.test_decode.TestCDecode.test_extra_data) ... ok
+test_float (test.test_json.test_decode.TestCDecode.test_float) ... ok
+test_invalid_escape (test.test_json.test_decode.TestCDecode.test_invalid_escape) ... ok
+test_invalid_input_type (test.test_json.test_decode.TestCDecode.test_invalid_input_type) ... ok
+test_keys_reuse (test.test_json.test_decode.TestCDecode.test_keys_reuse) ... ok
+test_limit_int (test.test_json.test_decode.TestCDecode.test_limit_int) ... ok
+test_negative_index (test.test_json.test_decode.TestCDecode.test_negative_index) ... ok
+test_nonascii_digits_rejected (test.test_json.test_decode.TestCDecode.test_nonascii_digits_rejected) ... ok
+<span class="n">… 209 lines folded; 31 error/warning-looking lines kept — full output: ~/.claude/handoffs/logs/bash-20261230-193012-4821.log …</span>
+<span class="e">test_dict_keys (test.test_json.test_enum.TestPyEnum.test_dict_keys) ... ERROR</span>
+<span class="e">test_dict_values (test.test_json.test_enum.TestPyEnum.test_dict_values) ... ERROR</span>
+<span class="e">test_list (test.test_json.test_enum.TestPyEnum.test_list) ... FAIL</span>
+<span class="e">test_weird_floats (test.test_json.test_enum.TestPyEnum.test_weird_floats) ... FAIL</span>
+test_extra_data (test.test_json.test_fail.TestCFail.test_extra_data) ... ok
+test_failures (test.test_json.test_fail.TestCFail.test_failures) ... ok
+test_linecol (test.test_json.test_fail.TestCFail.test_linecol) ... ok
+test_non_string_keys_dict (test.test_json.test_fail.TestCFail.test_non_string_keys_dict) ... ok
+test_not_serializable (test.test_json.test_fail.TestCFail.test_not_serializable) ... ok
+test_truncated_input (test.test_json.test_fail.TestCFail.test_truncated_input) ... ok
+test_unexpected_data (test.test_json.test_fail.TestCFail.test_unexpected_data) ... ok
+test_extra_data (test.test_json.test_fail.TestPyFail.test_extra_data) ... ok
+test_failures (test.test_json.test_fail.TestPyFail.test_failures) ... ok
+test_linecol (test.test_json.test_fail.TestPyFail.test_linecol) ... ok
+test_non_string_keys_dict (test.test_json.test_fail.TestPyFail.test_non_string_keys_dict) ... ok
+test_not_serializable (test.test_json.test_fail.TestPyFail.test_not_serializable) ... ok
+test_truncated_input (test.test_json.test_fail.TestPyFail.test_truncated_input) ... ok
+test_unexpected_data (test.test_json.test_fail.TestPyFail.test_unexpected_data) ... ok
+<span class="e">test_allow_nan (test.test_json.test_float.TestPyFloat.test_allow_nan) ... ERROR</span>
+test_broken_pipe_error (test.test_json.test_tool.TestTool.test_broken_pipe_error) ... ok
+<span class="e">ERROR: test_dict_keys (test.test_json.test_enum.TestPyEnum.test_dict_keys)</span>
+<span class="e">Traceback (most recent call last):</span>
+    self.assertEqual(nd[&#x27;Infinity&#x27;], &#x27;Infinity&#x27;)
+<span class="e">KeyError: &#x27;Infinity&#x27;</span>
+<span class="e">ERROR: test_dict_values (test.test_json.test_enum.TestPyEnum.test_dict_values)</span>
+<span class="e">Traceback (most recent call last):</span>
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+<span class="e">json.decoder.JSONDecodeError: Expecting value: line 1 column 161 (char 160)</span>
+<span class="e">ERROR: test_allow_nan (test.test_json.test_float.TestPyFloat.test_allow_nan)</span>
+<span class="e">Traceback (most recent call last):</span>
+    self.assertEqual(self.loads(out), [val])
+…
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;~/app/json/scanner.py&quot;, line 67, in scan_once
+    return _scan_once(string, idx)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;~/app/json/scanner.py&quot;, line 40, in _scan_once
+    return parse_array((string, idx + 1), _scan_once)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;~/app/json/decoder.py&quot;, line 233, in JSONArray
+    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
+<span class="e">json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)</span>
+
+======================================================================
+<span class="e">FAIL: test_list (test.test_json.test_enum.TestPyEnum.test_list)</span>
+----------------------------------------------------------------------
+<span class="e">Traceback (most recent call last):</span>
+  File &quot;/usr/lib/python3.12/test/test_json/test_enum.py&quot;, line 67, in test_list
+    self.assertEqual(self.dumps(list(WierdNum)),
+<span class="e">AssertionError: &#x27;[inf, -Infinity, NaN]&#x27; != &#x27;[Infinity, -Infinity, NaN]&#x27;</span>
+- [inf, -Infinity, NaN]
+?    ^
++ [Infinity, -Infinity, NaN]
+?  +++  ^^^
+
+  … same line ×1 more
+======================================================================
+<span class="e">FAIL: test_weird_floats (test.test_json.test_enum.TestPyEnum.test_weird_floats)</span>
+----------------------------------------------------------------------
+<span class="e">Traceback (most recent call last):</span>
+  File &quot;/usr/lib/python3.12/test/test_json/test_enum.py&quot;, line 44, in test_weird_floats
+    self.assertEqual(self.dumps(enum), expected)
+<span class="e">AssertionError: &#x27;inf&#x27; != &#x27;Infinity&#x27;</span>
+- inf
++ Infinity
+
+  … same line ×1 more
+----------------------------------------------------------------------
+Ran 180 tests in 33.914s
+
+<span class="e">FAILED (failures=2, errors=3, skipped=1)</span></pre></div>
+   </div>
+  </figure>
+ </section>
+ <section class="pair">
+  <div class="words">
+   <h2>긴 대화는 줄여서 이어 가요</h2>
+   <p>짧은 노트로 새 대화에 넘기거나, 일찍 압축해요.</p>
+   <p class="from"><b>노트는 모든 에이전트, 압축은 Claude Code</b></p>
+  </div>
+  <div>
+   <ul class="duo">
+    <li><b>−17%</b><span>새 대화로 넘길 때 요청당 비용</span></li>
+    <li><b>−33%</b><span>일찍 압축할 때 13만 토큰 이후 비용</span></li>
+   </ul>
+  </div>
  </section>
  <section class="know" id="test">
   <h2>이렇게 쟀어요</h2>
@@ -97,10 +229,10 @@
 </footer>
 
 <dialog id="ask" aria-labelledby="ask-title">
- <h2 id="ask-title">명령어를 복사했어요</h2>
- <p>터미널에 붙여넣으세요. 설치하는 김에 GitHub 별도 하나 눌러 주실래요? 별 하나가 큰 힘이 돼요.</p>
- <a class="get" id="ask-star" href="https://github.com/lumpen-mya/claude-handoff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.1l-4.5 2.4.9-5L.8 6l5-.7z"/></svg>별 누르기</a>
- <button class="plain" id="ask-close" type="button">닫기</button>
+ <h2 id="ask-title">설치하는 김에 응원도 해 주실래요?</h2>
+ <p>명령어는 복사했어요. 새 탭에서 열리는 GitHub에서 별을 눌러 주시면 돼요.</p>
+ <a class="get" id="ask-star" href="https://github.com/lumpen-mya/claude-handoff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.1l-4.5 2.4.9-5L.8 6l5-.7z"/></svg>응원하기</a>
+ <button class="plain" id="ask-close" type="button">그냥 설치할게요</button>
 </dialog>
 <script src="page.js"></script>
 </body>
