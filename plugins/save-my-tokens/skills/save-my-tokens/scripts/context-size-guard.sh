@@ -10,10 +10,10 @@ lim=${CONTEXT_GUARD_TOKENS:-150000}; step=${CONTEXT_GUARD_STEP:-50000}
 [ "$tok" -ge "$lim" ] || exit 0
 bucket=$(( (tok - lim) / step ))
 mark="${TMPDIR:-/tmp}/claude-context-guard-$sid"
-[ "$(cat "$mark" 2>/dev/null)" = "$bucket" ] && exit 0
-printf '%s' "$bucket" >"$mark"
-cost=$(awk -v t="$tok" 'BEGIN{printf "%.2f", t*0.2/1e6}')  # Opus 5.5 and 5.6 cache read, $0.20 per million
 base=$(python3 -I "$(dirname "$0")/session_cache_state.py" "$tp" --after-compact)
+[ "$(cat "$mark" 2>/dev/null)" = "$bucket $base" ] && exit 0  # once per step, and again after each compaction
+printf '%s' "$bucket $base" >"$mark"
+cost=$(awk -v t="$tok" 'BEGIN{printf "%.2f", t*0.2/1e6}')  # Opus 5.5 and 5.6 cache read, $0.20 per million
 ev=UserPromptSubmit
 [ -n "$GROK_PLUGIN_ROOT" ] && ev=PostToolUse  # Grok Build drops what a prompt hook says, so it asks after a command
 if [ -n "$PLUGIN_ROOT$GROK_PLUGIN_ROOT" ]; then  # Codex, Grok: other prices, /compact takes no text, /new starts a fresh session
