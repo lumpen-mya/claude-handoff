@@ -51,6 +51,11 @@ import subprocess
 import sys
 import time
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+
 STATE_DIR = os.path.expanduser("~/.claude/handoffs/tools")
 SWITCH = os.path.join(STATE_DIR, "switch")
 AGENT = os.path.join(STATE_DIR, "agent")
@@ -101,6 +106,42 @@ def git_top(cwd):
     return os.path.dirname(d) if d.endswith("/.git") else d
 
 
+def denied(settings_path):
+    try:
+        return list(json.load(open(settings_path, encoding="utf-8")).get("permissions", {}).get("deny", []))
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def worktree_files(root):
+    """The settings files of this repository's other worktrees. The desktop app copies the main one into each worktree
+    it makes, and a session there obeys both files: a rule taken out of the main one alone would still hold."""
+    try:
+        r = subprocess.run(["git", "-C", root, "worktree", "list", "--porcelain"], capture_output=True, text=True, timeout=10)
+    except Exception:
+        return []
+    dirs = [line[9:] for line in r.stdout.splitlines() if line.startswith("worktree ")]
+    files = [os.path.join(d, ".claude", "settings.local.json") for d in dirs if os.path.realpath(d) != os.path.realpath(root)]
+    return [f for f in files if os.path.isfile(f)]
+
+
+def copied(root, st, files):
+    """Rules of this script that such copies still hold. What the user denied in the main file is not ours."""
+    users = set(denied(os.path.join(root, ".claude", "settings.local.json"))) - set(st.get("added", []))
+    return {t for f in files for t in denied(f) if t in OPTIONAL | set(APPS) | {"Agent"}} - users
+
+
+def drop(files, tools):
+    for f in files:
+        before = denied(f)
+        if set(before) & set(tools):
+            cfg = json.load(open(f, encoding="utf-8"))
+            cfg["permissions"]["deny"] = [t for t in before if t not in tools]
+            with open(f, "w", encoding="utf-8") as h:
+                json.dump(cfg, h, indent=2, ensure_ascii=False)
+                h.write("\n")
+
+
 def state_path(root):
     name = re.sub(r"[^\w.-]", "_", os.path.basename(root))[:40]
     return os.path.join(STATE_DIR, f"{name}-{hashlib.sha1(root.encode()).hexdigest()[:8]}.json")
@@ -111,6 +152,16 @@ def load(path):
         return json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
         return {"sessions": [], "added": []}
+
+
+def lock():
+    """Held until this process ends. Quitting the app ends several sessions at once: without it they overwrote each
+    other's record, and rules nobody owned any more stayed for good."""
+    if fcntl:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        f = open(os.path.join(STATE_DIR, "lock"), "w")
+        fcntl.flock(f, fcntl.LOCK_EX)
+        return f
 
 
 def used_tools(transcript):
@@ -267,7 +318,9 @@ def session_start():
     st = load(path)
     # Claude Code fixes a session's tool list when it launches: rules written here would only make visible
     # tools fail. So the list is written when a session ends (or by `seed`) and counts from the next one.
-    out = [t for t in st.get("added", []) if DESKTOP or t not in APPS]
+    here = os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".", ".claude", "settings.local.json")
+    out = set(st.get("added", [])) | copied(root, st, [f for f in worktree_files(root) if os.path.realpath(f) == os.path.realpath(here)])
+    out = sorted(t for t in out if DESKTOP or t not in APPS)
     # Listed even when still there: another session ending in this repository can take them out of this one.
     apps = [a for a in APPS if a not in st.get("kept", [])] if DESKTOP and os.environ.get("TOOL_DIET_WRITE", "on") != "off" else []
     me = "python3 -I " + shlex.quote(os.path.abspath(__file__))
@@ -337,9 +390,11 @@ def session_end():
     root = top(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd"))
     if not root or CODEX:
         return
-    path = state_path(root)
+    path, held = state_path(root), lock()
     st = load(path)
+    copies = worktree_files(root)
     if switch() == "off":
+        drop(copies, copied(root, st, copies))
         if st.get("added"):
             apply(os.path.join(root, ".claude", "settings.local.json"), st, [])
             save(path, st)
@@ -355,6 +410,7 @@ def session_end():
     if os.environ.get("TOOL_DIET_WRITE", "on") != "off":
         apply(os.path.join(root, ".claude", "settings.local.json"), st,
               deny_list(st, open_apps(data.get("transcript_path", ""))))
+        drop(copies, copied(root, st, copies) - set(st["added"]))
         exclude(root)
     save(path, st)
 
@@ -385,6 +441,7 @@ def main(argv):
             print("the tool diet itself is off: turn it on with `on`")
         return 0
     if argv[:1] == ["seed"]:
+        held = lock()
         for root in sorted({top(d) or "" for d in argv[1:]} - {""}):
             path = state_path(root)
             st = load(path)
@@ -404,7 +461,7 @@ def main(argv):
     if not root:
         print("not inside a git repository or a folder with .claude", file=sys.stderr)
         return 1
-    path = state_path(root)
+    path, held = state_path(root), None if argv[:1] == ["show"] else lock()
     st = load(path)
     if argv[:1] == ["show"]:
         print(path)
@@ -418,15 +475,26 @@ def main(argv):
         return 0
     if argv[:1] == ["restore"] or argv[:1] == ["keep"] and argv[1:]:
         # one tool of an app server (mcp__server__tool) means the server: that is what the rule names
-        back = [next((a for a in APPS if t == a or t.startswith(a + "__")), t) for t in argv[1:]] or st.get("added", [])
+        back = [next((a for a in APPS if t == a or t.startswith(a + "__")), t) for t in argv[1:]]
+        copies = worktree_files(root)
+        back = back or sorted(set(st.get("added", [])) | copied(root, st, copies))
+        drop(copies, back)
         st["kept"] = sorted(set(st.get("kept", [])) | {t for t in back if argv[0] == "keep" or t not in APPS})
         print("given back:", back)
         apply(os.path.join(root, ".claude", "settings.local.json"), st,
               [t for t in st.get("added", []) if t not in back])
         save(path, st)
+        if held:
+            held.close()
+        file = os.path.join(root, ".claude", "settings.local.json")
+        stuck = [t for t in back if t in denied(file)]
+        if stuck:
+            back = [t for t in back if t not in stuck]
+            print(f"still left out: {', '.join(stuck)}. The rule in {file} is not one this script wrote (the user's own?): "
+                  "ask the user before removing it there")
         if "Agent" in back:
             print("Agent: works once this conversation is opened again (`claude --continue`) or in the next one, not in this session")
-        if back != ["Agent"]:
+        if set(back) - {"Agent"}:
             time.sleep(4)
             if set(back) - set(APPS) - {"Agent"}:
                 print("ready: call it directly now, no ToolSearch needed")
