@@ -23,8 +23,8 @@ code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 
 .hero { padding-top: clamp(40px, 7vw, 88px); }
 .lead { margin-top: 20px; max-width: 33em; font-size: clamp(17px, 1.7vw, 20px); color: var(--soft); }
-.cmd { display: flex; align-items: stretch; gap: 8px; max-width: 760px; margin-top: 30px; padding: 8px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
-.codes { flex: 1; align-self: center; min-height: 79px; display: grid; align-items: center; } .cmd code { padding: 6px 14px; font-size: 14px; line-height: 1.6; word-break: normal; } .cmd .get { flex: none; min-width: 132px; border-radius: 13px; }
+.cmd { display: flex; align-items: stretch; gap: 8px; max-width: 900px; margin-top: 30px; padding: 8px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.codes { flex: 1; align-self: center; display: grid; align-items: center; } .cmd code { padding: 3px 14px; font-size: 14px; line-height: 1.6; word-break: normal; } .cmd .get { flex: none; min-width: 132px; border-radius: 13px; }
 .cmd code span { display: block; } .cmd code i { font-style: normal; white-space: nowrap; }
 .under { min-height: 3.4em; margin-top: 12px; max-width: 54em; font-size: 14px; color: var(--soft); }
 
@@ -55,7 +55,7 @@ dialog h2 { font-size: 22px; } dialog p { margin: 12px 0 22px; font-size: 16px; 
 .plain { font: inherit; min-height: 44px; margin-top: 6px; padding: 0 18px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; cursor: pointer; } .plain:hover { text-decoration: underline; }
 @media (max-width: 860px) { .others { grid-template-columns: repeat(2, minmax(0, 1fr)); } .know, .ways ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
-  .top, main, footer { width: calc(100% - 40px); } .cmd { flex-direction: column; } .codes { align-self: stretch; min-height: 105px; } .cmd code { padding: 10px 12px 6px; } .bars { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .top, main, footer { width: calc(100% - 40px); } .cmd { flex-direction: column; } .codes { align-self: stretch; } .cmd code { padding: 10px 12px 6px; } .bars { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .know dl > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 400px) { .star { font-size: 0 !important; gap: 0; padding: 0 14px !important; } }
