@@ -18,7 +18,7 @@
 <meta property="og:title" content="Save My Tokens — 코딩 에이전트 토큰을 최대 51% 줄이는 무료 플러그인">
 <meta property="og:description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 성능은 그대로예요.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="stylesheet" href="page.css?v=20e885aa">
+<link rel="stylesheet" href="page.css?v=54fff10c">
 </head>
 <body>
 <header class="top">
@@ -42,27 +42,33 @@
  </section>
  <section class="cost" id="cost">
   <h2>실제로 이만큼 줄었어요</h2>
+  <p>Claude Code로 같은 일을 플러그인을 끄고 할 때와 켜고 할 때예요.</p>
   <ul class="bars">
-   <li><h3>Claude Code, 짧은 작업</h3><p>SWE-Bench 문제 70개</p>
+   <li><h3>짧은 작업</h3><p>요청 하나로 끝나는 일</p>
     <b class="big">−51%</b>
-    <p class="row"><span>플러그인 없음</span><i></i><span>1,169만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w49"></i><span>568만 토큰</span></p>
-    <p class="pass"><b>비용 −32%</b><br>푼 문제 55 → 55개</p></li>
-   <li><h3>Claude Code, 긴 작업</h3><p>Web-Bench 요청 160개</p>
-    <b class="big">−34%</b>
-    <p class="row"><span>플러그인 없음</span><i></i><span>1,367만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w66"></i><span>897만 토큰</span></p>
-    <p class="pass"><b>비용 −20%</b><br>푼 문제 131 → 125개</p></li>
+    <p class="row"><span>끄고</span><i></i><span>1,169만 토큰</span></p><p class="row on"><span>켜고</span><i class="w49"></i><span>568만 토큰</span></p>
+    <p class="pass"><b>비용 −32%</b><br>성능은 그대로</p></li>
+   <li><h3>중간 작업</h3><p>대화 하나에 요청 20개</p>
+    <b class="big">−31%</b>
+    <p class="row"><span>끄고</span><i></i><span>1,363만 토큰</span></p><p class="row on"><span>켜고</span><i class="w69"></i><span>936만 토큰</span></p>
+    <p class="pass"><b>비용 −17%</b><br>성능은 그대로</p></li>
+   <li><h3>긴 작업</h3><p>대화 하나로 프로젝트 전체</p>
+    <b class="big">−32%</b>
+    <p class="row"><span>끄고</span><i></i><span>2,255만 토큰</span></p><p class="row on"><span>켜고</span><i class="w68"></i><span>1,531만 토큰</span></p>
+    <p class="pass"><b>비용 −12%</b><br>성능은 그대로</p></li>
   </ul>
+  <h3 class="sub">다른 에이전트에서는</h3>
   <ul class="others">
-   <li><h3>Antigravity</h3><b>−63%</b><p>입력 토큰</p></li>
-   <li><h3>Cursor</h3><b>−11%</b><p>추정 비용</p></li>
-   <li><h3>Codex</h3><b class="log">41,022 → 3,907자</b><p>긴 로그 하나</p></li>
-   <li><h3>Grok Build</h3><b class="log">약 22,000 → 1,100자</b><p>긴 로그 하나</p></li>
+   <li><h4>Antigravity</h4><b>−63%</b><p>입력 토큰</p></li>
+   <li><h4>Cursor</h4><b>−11%</b><p>추정 비용</p></li>
+   <li><h4>Codex</h4><b class="log">41,022 → 3,907자</b><p>긴 로그 하나</p></li>
+   <li><h4>Grok Build</h4><b class="log">약 22,000 → 1,100자</b><p>긴 로그 하나</p></li>
   </ul>
  </section>
  <section class="how">
   <div class="words">
    <h2>안 쓰는 도구는 빼고 시작해요</h2>
-   <p>필요하면 바로 되살려요.</p>
+   <p>필요하면 바로 되살려요. 데스크톱 앱에서는 브라우저와 시뮬레이터 도구도 빼요.</p>
    <p class="from"><b>Claude Code</b></p>
   </div>
   <div class="load">
@@ -202,11 +208,12 @@ Ran 180 tests in 33.914s
  <section class="know" id="test">
   <h2>이렇게 쟀어요</h2>
   <dl>
-   <div><dt>비교</dt><dd>같은 문제를 같은 모델로, 끄고 풀 때와 켜고 풀 때</dd></div>
-   <div><dt>Claude Code</dt><dd>공개 벤치마크, Sonnet 5.5, 문제마다 한 번</dd></div>
-   <div><dt>95% 신뢰구간</dt><dd>짧은 작업 45~58%, 긴 작업 30~38%</dd></div>
-   <div><dt>그 밖</dt><dd>Antigravity와 Cursor는 작은 작업 4개</dd></div>
-   <div><dt>기록</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md" target="_blank" rel="noopener">결과</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">스크립트와 원자료</a></dd></div>
+   <div><dt>비교</dt><dd>같은 일을 같은 모델(Sonnet 5.5)로, 끄고 할 때와 켜고 할 때</dd></div>
+   <div><dt>짧은 작업</dt><dd>SWE-Bench 문제 70개를 한 번씩 풀었어요. 푼 문제는 55개로 같아요. 토큰 절약의 95% 신뢰구간은 45~58%예요.</dd></div>
+   <div><dt>중간 작업</dt><dd>Web-Bench 프로젝트 8개를 54세션으로 재서 평균 냈어요. 푼 문제는 160개 중 133.4개와 133.6개예요. 95% 신뢰구간은 28~35%예요.</dd></div>
+   <div><dt>긴 작업</dt><dd>파이썬 라이브러리 jinja를 요청 25개로 완성했어요. 둘 다 시험 851개를 모두 통과했어요. 아직 한 번씩만 쟀어요.</dd></div>
+   <div><dt>그 밖</dt><dd>Antigravity와 Cursor는 작은 작업 4개로 쟀어요.</dd></div>
+   <div><dt>기록</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.ko.md" target="_blank" rel="noopener">결과</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">스크립트와 원자료</a></dd></div>
   </dl>
  </section>
  <section class="know">

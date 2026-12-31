@@ -10,6 +10,8 @@ arms: A no plugin, B plugin with defaults, C plugin with the tool diet on. Model
 
 **And with the short-output rule (2026-12-31, the v0.7.6 defaults, arm C only):** against the same arm A rows tokens −34.4%, cost −19.6% (16 to 23), passed 131 / 125. Rows `results/v0.7.6-short-output.jsonl`; the first 8 requests of `draw` 8 times with and 8 times without the rule (`BENCH_RULE=off`): `results/v0.7.6-draw-repeats.jsonl`.
 
+**Averaged over 54 sessions (2027-01-01, no plugin against v0.7.6):** tokens −31.3% (28 to 35), cost −17.1% (15 to 20), passed 133.4 / 133.6 of 160. Rows `results/v0.7.6-repeats.jsonl` (`run` counts the sessions of a project), script `average.py`; see [docs/experiments/2027-01-01-medium-long.md](../../docs/experiments/2027-01-01-medium-long.md).
+
 ## Main run (2026-12-26, `results/main.jsonl`, all tables in `results/main_summary.txt`)
 
 8 projects x 20 requests x 3 arms, one session per project and arm, Claude Code 2.1.358. All 480 requests finished without a timeout, a

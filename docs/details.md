@@ -4,20 +4,22 @@ Everything behind the short [README](../README.md): all measurements, the rules,
 
 ## Results
 
-**Benchmarks** — v0.7.6 against no plugin, Claude Sonnet 5.5, one run per task, all tasks added up (95% CI):
+**Benchmarks**: v0.7.6 against no plugin, Claude Sonnet 5.5 (95% CI in brackets):
 
 | | Tokens | Cost | Solved |
 |---|---|---|---|
-| Short: 70 SWE-Bench tasks (sympy), one prompt each | 11.69M → 5.68M, **−51%** (45–58%) | $5.06 → $3.45, **−32%** (25–38%) | 55 → 55 of 70 |
-| Long: 8 Web-Bench projects × 20 requests | 13.67M → 8.97M, **−34%** (30–38%) | $5.05 → $4.06, **−20%** (16–23%) | 131 → 125 of 160 |
+| Short: 70 SWE-Bench tasks (sympy), one prompt each, one run | 11.69M → 5.68M, **−51%** (45–58%) | $5.06 → $3.45, **−32%** (25–38%) | 55 → 55 of 70 |
+| Medium: 8 Web-Bench projects × 20 requests, average of 54 sessions | 13.63M → 9.36M, **−31%** (28–35%) | $4.94 → $4.09, **−17%** (15–20%) | 133.4 → 133.6 of 160 |
+| Long: the jinja library (Commit0) from empty functions, 25 requests in one conversation, one run | 22.55M → 15.31M, **−32%** | $6.59 → $5.82, **−12%** | 851 → 851 of 851 tests |
 
-- **Where it comes from.** Mostly from leaving out unused tools, which works in Claude Code only. In a long session those tokens are mostly cache reads, the cheapest kind: there the tools alone saved 22% of the tokens but no clear part of the cost. The rest is the short-output rule, new in v0.7.6.
+- **Where it comes from.** On short and medium work mostly from leaving out unused tools, which works in Claude Code only. In longer sessions those tokens are mostly cache reads, the cheapest kind, so the cost falls less than the tokens: in the medium suite the tools alone saved 22% of the tokens but no clear part of the cost. The rest is the short-output rule, new in v0.7.6. On the long project nearly all of the saving is cache reads: the conversation compacted twice at about 169K tokens instead of once at 371K.
 - **The short row was measured without that rule.** On short tasks it made no clear difference (cost −4%, −11% to +3%).
-- **Why 125 and not 131.** One project, `draw`, went wrong at request 5, and the later requests build on that (16 → 8 with the rule). In 8 repeats each, the same happened once with the rule and once without, so we take it for chance. The other seven projects went from 115 to 117.
-- **If you use subagents,** Agent stays in and the saving is smaller. Without the short-output rule: −35% tokens and −20% cost on the short tasks, −16% tokens and no clear cost difference on the long ones.
-- The runs with the plugin were made a few hours after the runs without it.
+- **The medium row is an average.** The first run of each project gave −34% tokens, −20% cost and 131 → 125 solved. The five projects that had lost tasks were run again, 17 pairs side by side and 4 more sessions with the plugin (25 sessions without it, 29 with it). In the 17 pairs 267 → 264 of 340 were solved, no clear difference; a loss of up to 4 points cannot be ruled out. The sessions of a project are averaged first, then the 8 projects are added up.
+- **The long row is one pair,** so it has no interval, and both sides passed every test, so it cannot show a small loss. Medium and long runs in full: [record](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2027-01-01-medium-long.md).
+- **If you use subagents,** Agent stays in and the saving is smaller. Without the short-output rule: −35% tokens and −20% cost on the short tasks, −16% tokens and no clear cost difference on the medium ones.
+- In the short work and the first medium run, the runs with the plugin were made a few hours after the runs without it. The later pairs and the long work ran side by side.
 
-**Very long conversations** — neither suite above grows past 90K tokens. In 3 conversations of 120 to 140 requests, run twice, compacting at about 167K tokens instead of Claude Code's default of about 365K cut the cost by **33%** (22–42%) after the first 130K tokens, and by 24% over the whole conversation. Solved: 304 → 299 of 399, no clear difference. The first run solved 10 fewer, 9 of them in one project, so everything was run again; the second solved 5 more. All numbers: [v0.7.6 runs](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md).
+**Very long conversations**: the short and medium work above never grows past 90K tokens. In 3 conversations of 120 to 140 requests, run twice, compacting at about 167K tokens instead of Claude Code's default of about 365K cut the cost by **33%** (22–42%) after the first 130K tokens, and by 24% over the whole conversation. Solved: 304 → 299 of 399, no clear difference. The first run solved 10 fewer, 9 of them in one project, so everything was run again; the second solved 5 more. All numbers: [v0.7.6 runs](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md).
 
 **Real work** — one real 30-request session replayed 15 times, same start commit, Opus main in all arms (measured with v0.3.5, which started a fresh session at every task boundary; since v0.5.0 a session continues below ~150K tokens, and this replay has not been repeated):
 
@@ -75,7 +77,7 @@ Measured with v0.5.4 (Sonnet 5.5, diet on, vs. no plugin):
 
 | | Solved | Cost |
 |---|---|---|
-| Long work: Web-Bench, 61 tasks in continued sessions | see below | **−19%** on the 47 tasks both always solved |
+| Medium work: Web-Bench, 61 tasks in continued sessions | see below | **−19%** on the 47 tasks both always solved |
 | Very short sessions: SWE-Bench sympy, 60 one-prompt sessions | 40 (no plugin 41) | **−29%** (95% −34% to −23%) |
 
 Web-Bench stops a project at the first task failed twice, so solved totals swing on a few tasks with requirements the prompt does not state. The project that stops most often (zustand, 20 tasks), run from scratch in isolated checkouts: finished 2 of 5 without the plugin, 2 of 4 with v0.5.2, 3 of 4 with v0.5.4 — too few runs to rank them, no sign that v0.5.4 does worse; cost −16% on the 19 other tasks. Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-21-tokeneconomizer-compare.md).
@@ -85,7 +87,7 @@ Measured with v0.5.5 (for v0.7.6 see [Results](#results); Sonnet 5.5, vs. no plu
 | | Diet on: tokens | Diet on: cost | Diet off: tokens | Passed (none / diet) |
 |---|---|---|---|---|
 | Short: SWE-Bench sympy, 70 one-prompt sessions | **−39%** (27–48%) | −27% (18–34%) | +14% (−2% to +36%) | 54 / 56 of 70 |
-| Long: Web-Bench, 8 projects × 20 requests | **−32%** (24–39%) | −13% (5–21%) | +5% (−10% to +23%) | 130 / 133 of 160 |
+| Medium: Web-Bench, 8 projects × 20 requests | **−32%** (24–39%) | −13% (5–21%) | +5% (−10% to +23%) | 130 / 133 of 160 |
 
 The saving comes from the diet: without it these runs show none. They were measured on v0.5.5 with Agent left out too. From v0.6.1 to v0.7.5 Agent stayed; since v0.7.6 it is left out again unless you use it (first request of a session: 29.4K tokens without the diet, 16.7K with Agent kept, 13.2K with Agent out; 1 run each). In sessions that outgrow 150K tokens, starting fresh (or `/compact`) at that point cost about 17% less per request than continuing (3 chains, 1 run). Details: [docs/experiments](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-27-diet-and-switch-point.md).
 
@@ -132,4 +134,4 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](https://github.com/lumpe
 | **Earlier compaction** | At about 167K tokens instead of 365K: −33% cost past 130K tokens | | ✓ | – | – | – | – |
 | **Short-output rule** | Reads and prints only what is needed, keeps answers short | | ✓ | – | ✓ | – | ✓ |
 
-- **Limits:** in Claude Code, one run per task and one model. The short tasks ran without the short-output rule. Of the 6 long requests fewer, one project that went wrong early accounts for all; in 8 repeats each it failed as often without the rule. Cursor and Antigravity: few, small tasks.
+- **Limits:** in Claude Code, one model. The short work ran once per task and without the short-output rule, the long work is one project run once each way. Cursor and Antigravity: few, small tasks.
