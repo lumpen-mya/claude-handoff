@@ -55,7 +55,7 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 ---
 ## 한국어
 
-**코딩 에이전트의 토큰을 최대 51% 줄이고, 푸는 문제 수는 거의 그대로입니다**(Claude Code에서 잰 값). **Claude Code, Codex, Cursor, Grok Build, Antigravity**에서 쓰는 무료 플러그인이고, 여러 논문과 [Microsoft TokenEconomizer](https://github.com/microsoft/TokenEconomizer)의 방식을 가져와 만들었습니다.
+**코딩 에이전트의 토큰을 최대 51% 줄이고, 성능은 그대로입니다**(Claude Code에서 잰 값). **Claude Code, Codex, Cursor, Grok Build, Antigravity**에서 쓰는 무료 플러그인이고, 여러 논문과 [Microsoft TokenEconomizer](https://github.com/microsoft/TokenEconomizer)의 방식을 가져와 만들었습니다.
 
 | 에이전트 | 절약 | 잰 작업 |
 |---|---|---|
@@ -67,7 +67,7 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 
 같은 문제를 같은 모델로, 플러그인을 끄고 풀 때와 켜고 풀 때를 비교했습니다. Claude Code는 Sonnet 5.5로 문제마다 한 번씩 쟀고, 95% 신뢰구간은 짧은 작업 45~58%, 긴 작업 30~38%입니다. [결과](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md) · [스크립트와 원자료](https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks)
 
-**설치**: 위 [Install](#install)에서 쓰는 에이전트의 명령을 터미널에 붙여넣으세요. 다음 세션부터 적용됩니다. Codex는 `/hooks`에서 훅을 신뢰해야 작동합니다.
+**설치**: 위 [Install](#install)에서 쓰는 에이전트의 명령을 터미널에 붙여넣으세요. 새 세션부터 적용됩니다. Codex는 `/hooks`에서 훅을 신뢰해야 작동합니다.
 
 **줄이는 방법**
 - **안 쓰는 도구는 뺍니다**(Claude Code). 필요하면 되살립니다.

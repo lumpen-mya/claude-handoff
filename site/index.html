@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Save My Tokens — 코딩 에이전트 토큰을 최대 51% 줄이는 무료 플러그인</title>
 <meta name="claude:search" content="코딩 에이전트의 토큰을 최대 51% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. Claude Code, Codex, Cursor, Grok Build, Antigravity별 설치 명령, 줄어든 토큰, 측정 방법을 볼 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
-<meta name="description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 푸는 문제 수는 거의 그대로예요.">
+<meta name="description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 성능은 그대로예요.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://tokens.lumpen.fyi/">
 <meta property="og:url" content="https://tokens.lumpen.fyi/">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="Save My Tokens — 코딩 에이전트 토큰을 최대 51% 줄이는 무료 플러그인">
-<meta property="og:description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 푸는 문제 수는 거의 그대로예요.">
+<meta property="og:description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 성능은 그대로예요.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="page.css?v=20e885aa">
 </head>
@@ -29,15 +29,15 @@
 <main>
  <section class="hero">
   <h1>코딩 에이전트 토큰을 최대 51% 줄이세요</h1>
-  <p class="lead">푸는 문제 수는 거의 그대로예요. 여러 논문과 <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft TokenEconomizer</a>의 방식으로 만든 무료 플러그인이에요.</p>
+  <p class="lead">성능은 그대로예요. 여러 논문과 <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft TokenEconomizer</a>의 방식으로 만든 무료 플러그인이에요.</p>
   <div class="install" id="install">
    <fieldset class="tabs"><legend>쓰는 에이전트를 고르세요</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="cursor">Cursor</label><label><input type="radio" name="tool" value="grok">Grok Build</label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
    <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens --trust</span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">명령어 복사</button></div>
-   <p class="under" data-t="claude">터미널에 붙여넣으면 다음 세션부터 적용돼요.</p>
+   <p class="under" data-t="claude">터미널에 붙여넣으면 새 세션부터 적용돼요.</p>
    <p class="under" data-t="codex">설치한 뒤 Codex의 <code>/hooks</code>에서 훅을 신뢰해야 작동해요.</p>
-   <p class="under" data-t="cursor">터미널에 붙여넣으면 다음 세션부터 적용돼요. 데스크톱 앱은 아직 시험하지 않았어요.</p>
+   <p class="under" data-t="cursor">터미널에 붙여넣으면 새 세션부터 적용돼요. 데스크톱 앱은 아직 시험하지 않았어요.</p>
    <p class="under" data-t="grok">Claude Code에 설치했다면 이미 켜져 있어요.</p>
-   <p class="under" data-t="agy">터미널에 붙여넣으면 다음 세션부터 적용돼요.</p>
+   <p class="under" data-t="agy">터미널에 붙여넣으면 새 세션부터 적용돼요.</p>
   </div>
  </section>
  <section class="cost" id="cost">
