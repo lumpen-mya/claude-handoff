@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Save My Tokens — Claude Code 토큰을 최대 51% 줄이는 무료 플러그인</title>
-<meta name="claude:search" content="Claude Code 토큰을 최대 51% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. 안 쓰는 도구 빼기, 긴 출력 접기, 긴 대화 줄이기를 실제 출력과 측정 결과로 보여 주고 설치 명령을 복사할 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
-<meta name="description" content="Claude Code 토큰은 최대 51%, 비용은 최대 32% 줄어요. 안 쓰는 도구는 빼고 긴 출력은 접는 무료 플러그인이에요.">
+<title>Save My Tokens — 코딩 에이전트 토큰을 최대 51% 줄이는 무료 플러그인</title>
+<meta name="claude:search" content="코딩 에이전트의 토큰을 최대 51% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. Claude Code, Codex, Cursor, Grok Build, Antigravity별 설치 명령, 줄어든 토큰, 측정 방법을 볼 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
+<meta name="description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 푸는 문제 수는 거의 그대로예요.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://tokens.lumpen.fyi/">
 <meta property="og:url" content="https://tokens.lumpen.fyi/">
@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Save My Tokens — Claude Code 토큰을 최대 51% 줄이는 무료 플러그인">
-<meta property="og:description" content="비용은 최대 32% 줄고, 푸는 문제 수는 거의 그대로예요. 안 쓰는 도구는 빼고 긴 출력은 접어요.">
+<meta property="og:title" content="Save My Tokens — 코딩 에이전트 토큰을 최대 51% 줄이는 무료 플러그인">
+<meta property="og:description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity에서 쓰는 무료 플러그인이에요. 푸는 문제 수는 거의 그대로예요.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="page.css">
 </head>
@@ -28,51 +28,70 @@
 
 <main>
  <section class="hero">
-  <h1>Claude Code 토큰을 최대 51% 줄이세요</h1>
-  <p class="lead">비용은 최대 32% 줄고, 푸는 문제 수는 거의 그대로예요. Save My Tokens는 Claude Code에 설치하는 무료 플러그인이에요. 안 쓰는 도구는 빼고, 긴 출력은 접고, 길어진 대화는 일찍 압축해요. 모델은 쓰던 그대로 쓰면 돼요.</p>
-  <div class="cmd"><code><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><button class="get copy" type="button">명령어 복사</button></div>
-  <p class="under">터미널에 붙여넣으면 설치돼요. 버전 0.7.6, MIT 라이선스. 최대 51%는 <a href="#cost">벤치마크에서 잰 값</a>이에요.</p>
-
-  <div class="load">
-   <header><h2>세션 첫 요청에 들어가는 토큰</h2>
-    <div class="pick" role="group" aria-label="도구 빼기 전과 뒤"><button type="button" value="all" aria-pressed="false">빼기 전</button><button type="button" value="cut" aria-pressed="true">뺀 뒤</button></div></header>
-   <p class="sum" aria-live="polite"><b>13,200</b><span>토큰 정도, 안 쓰는 도구를 뺐을 때</span></p>
-   <div class="meter" aria-hidden="true"><i></i></div>
-   <div class="tools">
-    <div><h3>늘 남겨 두는 도구</h3><ul><li>Bash</li><li>Read</li><li>Edit</li><li>Write</li><li>Grep</li><li>Glob</li><li>ToolSearch</li></ul></div>
-    <div class="out"><h3>안 쓰면 빼는 도구 17개</h3><ul><li>Agent</li><li>Skill</li><li>WebSearch</li><li>Workflow</li><li>Monitor</li><li>SendMessage</li><li>TaskStop</li><li>ListAgents</li><li>CronCreate</li><li>CronDelete</li><li>CronList</li><li>ScheduleWakeup</li><li>RemoteTrigger</li><li>EnterWorktree</li><li>ExitWorktree</li><li>NotebookEdit</li><li>ReportFindings</li></ul></div>
-   </div>
+  <h1>코딩 에이전트 토큰을 최대 51% 줄이세요</h1>
+  <p class="lead">Claude Code로 공개 벤치마크를 풀어 잰 값이고, 푼 문제 수는 거의 그대로였어요. 여러 논문과 <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft TokenEconomizer</a>의 방식을 가져와 만든 무료 플러그인이에요.</p>
+  <div class="install" id="install">
+   <fieldset class="tabs"><legend>쓰는 에이전트를 고르고 명령어를 터미널에 붙여넣으세요</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="cursor">Cursor</label><label><input type="radio" name="tool" value="grok">Grok Build</label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
+   <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens --trust</span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">명령어 복사</button></div>
+   <p class="under" data-t="claude">새로 여는 세션부터 적용돼요. 폴더마다 첫 세션에서는 어떤 도구를 쓰는지 보기만 하고, 그다음 세션부터 빼요.</p>
+   <p class="under" data-t="codex">설치한 뒤 Codex에서 <code>/hooks</code>를 열고 이 플러그인의 훅을 신뢰해 주세요. 그래야 작동해요.</p>
+   <p class="under" data-t="cursor">새로 여는 세션부터 적용돼요. 터미널용 Cursor에서 확인했고, 데스크톱 앱에서는 아직 시험하지 않았어요.</p>
+   <p class="under" data-t="grok">새로 여는 세션부터 적용돼요. Claude Code에 이미 설치했다면 Grok Build에서도 켜져 있어요.</p>
+   <p class="under" data-t="agy">새로 여는 세션부터 적용돼요. <code>agy</code>를 찾을 수 없다고 나오면 <code>~/.gemini/bin/agy</code>로 실행하세요.</p>
   </div>
-  <p class="note">Claude Code는 요청할 때마다 도구 설명을 전부 다시 보내요. 안 쓰는 도구의 설명도요. 그래서 최근 두 세션에서 안 쓴 도구는 빼고 시작해요. 숫자는 Sonnet 5.5로 한 번씩 잰 값이고, 설치해 둔 스킬이나 플러그인에 따라 달라져요.</p>
  </section>
-
  <section class="cost" id="cost">
-  <div class="words">
-   <h2>토큰은 최대 51%, 비용은 최대 32% 줄었어요</h2>
-   <p>공개 벤치마크를 플러그인 없이 한 번, 켜고 한 번 풀게 한 뒤 쓴 토큰을 모두 더해 비교했어요. 푼 문제 수는 거의 그대로였어요.</p>
-  </div>
+  <h2>실제로 이만큼 줄었어요</h2>
   <ul class="bars">
-   <li><h3>짧은 작업</h3><p>SWE-Bench sympy, 요청 하나짜리 세션 70개</p>
+   <li><h3>Claude Code, 짧은 작업</h3><p>SWE-Bench sympy, 요청 하나짜리 세션 70개</p>
     <b class="big">−51%</b>
     <p class="row"><span>플러그인 없음</span><i></i><span>1,169만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w49"></i><span>568만 토큰</span></p>
     <p class="pass"><b>비용 −32%</b>, $5.06에서 $3.45로<br>푼 문제는 70개 중 55개로 같아요</p></li>
-   <li><h3>긴 작업</h3><p>Web-Bench, 요청 20개를 이어서 하는 프로젝트 8개</p>
+   <li><h3>Claude Code, 긴 작업</h3><p>Web-Bench, 요청 20개를 이어서 하는 프로젝트 8개</p>
     <b class="big">−34%</b>
     <p class="row"><span>플러그인 없음</span><i></i><span>1,367만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w66"></i><span>897만 토큰</span></p>
     <p class="pass"><b>비용 −20%</b>, $5.05에서 $4.06으로<br>푼 문제는 160개 중 131개에서 125개로</p></li>
   </ul>
-  <ul class="note facts">
-   <li>Claude Sonnet 5.5로 쟀고, 다른 모델에서는 이 버전으로 재지 않았어요. 토큰의 95% 신뢰구간은 짧은 작업 45~58%, 긴 작업 30~38%예요.</li>
-   <li>긴 작업은 도구를 빼고 코드와 답도 짧게 쓰게 해서 비용이 줄었어요. 도구만 뺐을 때는 비용 차이가 뚜렷하지 않았어요. 짧은 작업은 도구만 빼고 쟀어요.</li>
-   <li>긴 작업에서 덜 푼 문제는 한 프로젝트가 초반에 틀린 영향이 커요. 그 프로젝트를 8번씩 다시 해 보니, 짧게 쓰게 하든 안 하든 한 번씩 같은 곳에서 틀렸어요.</li>
-   <li><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md" target="_blank" rel="noopener">실험 기록 보기</a></li>
+  <ul class="others">
+   <li><h3>Antigravity</h3><b>−63%</b><p>입력 토큰, 작은 작업 4개. 가장 큰 작업을 빼면 −20%</p></li>
+   <li><h3>Cursor</h3><b>−11%</b><p>추정 비용, 작은 작업 4개. 가장 짧은 작업은 +5%</p></li>
+   <li><h3>Codex</h3><b class="log">41,022 → 3,907자</b><p>긴 테스트 로그 하나. 작업 전체는 아직 재지 않았어요</p></li>
+   <li><h3>Grok Build</h3><b class="log">약 22,000 → 1,100자</b><p>같은 로그. 작업 전체는 아직 재지 않았어요</p></li>
   </ul>
  </section>
-
+ <section class="know" id="test">
+  <h2>이렇게 쟀어요</h2>
+  <dl>
+   <div><dt>비교</dt><dd>같은 문제를 같은 모델로, 플러그인을 끄고 풀 때와 켜고 풀 때를 비교했어요.</dd></div>
+   <div><dt>문제와 채점</dt><dd>Claude Code는 공개 벤치마크 SWE-Bench와 Web-Bench를 Claude Sonnet 5.5로 풀고, 벤치마크에 있는 테스트로 채점했어요.</dd></div>
+   <div><dt>오차</dt><dd>토큰 절약의 95% 신뢰구간은 짧은 작업 45~58%, 긴 작업 30~38%예요.</dd></div>
+   <div><dt>한계</dt><dd>Claude Code는 문제마다 한 번씩, 모델 하나로 쟀어요. 긴 작업에서 덜 푼 6개는 한 프로젝트가 초반에 틀린 영향이에요. 서브에이전트를 쓰는 저장소에서는 짧은 작업의 토큰이 35% 줄었어요.</dd></div>
+   <div><dt>기록</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md" target="_blank" rel="noopener">최신 결과</a>와 <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">스크립트, 원자료</a>를 모두 공개해요. 결과가 나빴던 회차도 있어요.</dd></div>
+  </dl>
+ </section>
+ <section class="how">
+  <div class="words">
+   <h2>안 쓰는 도구는 빼고 시작해요</h2>
+   <p>도구 설명은 요청할 때마다 전부 다시 전송돼요. 최근 두 세션에서 안 쓴 도구는 빼고, 필요해지면 바로 되살려요.</p>
+   <p class="from"><b>Claude Code</b> 다른 에이전트는 직접 설정해야 해요. Microsoft TokenEconomizer의 방식이에요.</p>
+  </div>
+  <div class="load">
+   <header><h3>Claude Code 세션 첫 요청의 토큰</h3>
+    <div class="pick" role="group" aria-label="도구 빼기 전과 뒤"><button type="button" value="all" aria-pressed="false">빼기 전</button><button type="button" value="cut" aria-pressed="true">뺀 뒤</button></div></header>
+   <p class="sum" aria-live="polite"><b>13,200</b><span>토큰 정도, 안 쓰는 도구를 뺐을 때</span></p>
+   <div class="meter" aria-hidden="true"><i></i></div>
+   <div class="tools">
+    <div><h4>늘 남겨 두는 도구</h4><ul><li>Bash</li><li>Read</li><li>Edit</li><li>Write</li><li>Grep</li><li>Glob</li><li>ToolSearch</li></ul></div>
+    <div class="out"><h4>안 쓰면 빼는 도구 17개</h4><ul><li>Agent</li><li>Skill</li><li>WebSearch</li><li>Workflow</li><li>Monitor</li><li>SendMessage</li><li>TaskStop</li><li>ListAgents</li><li>CronCreate</li><li>CronDelete</li><li>CronList</li><li>ScheduleWakeup</li><li>RemoteTrigger</li><li>EnterWorktree</li><li>ExitWorktree</li><li>NotebookEdit</li><li>ReportFindings</li></ul></div>
+   </div>
+  </div>
+  <p class="note">Sonnet 5.5로 한 번씩 잰 값이고, 설치해 둔 스킬에 따라 달라져요. Agent는 되살린 뒤 대화를 다시 열어야 쓸 수 있어요.</p>
+ </section>
  <section class="fold">
   <div class="words">
    <h2>긴 출력은 앞뒤와 오류만 남겨요</h2>
-   <p>테스트가 274줄을 쏟아내도 Claude는 98줄만 읽어요. 오류처럼 보이는 줄은 가운데 있어도 남겨 두고, 전체 로그는 파일로 저장해서 필요하면 다시 찾아봐요.</p>
+   <p>테스트가 274줄을 쏟아내도 98줄만 읽어요. 전체 출력은 파일에 남아 있어서 필요하면 다시 찾아봐요.</p>
+   <p class="from"><b>모든 에이전트</b> <a href="https://arxiv.org/abs/2604.17091" target="_blank" rel="noopener">GenericAgent 논문</a>의 방식이에요.</p>
   </div>
   <figure>
    <div class="term">
@@ -179,85 +198,44 @@ Ran 180 tests in 33.914s
    <figcaption class="note">Python 표준 라이브러리의 json 테스트를 일부러 깨뜨려서 돌린 실제 출력이에요. 파일 경로만 짧게 바꿨어요. <code>cat</code>이나 <code>sed</code>처럼 파일을 그대로 읽는 명령은 접지 않아요.</figcaption>
   </figure>
  </section>
-
- <section class="call">
-  <div class="words">
-   <h2>빼 둔 도구는 필요할 때 돌아와요</h2>
-   <p>Claude는 빠진 도구의 이름을 알고 있어요. 필요한 일이 생기면 그 세션에서 바로 되살려 쓰고, 되살린 도구는 그 저장소에서 다시 빼지 않아요.</p>
-   <p>서브에이전트(Agent)는 되살린 다음 대화를 다시 열어야 쓸 수 있어요. 자주 쓴다면 Claude에게 ‘Agent는 항상 둬’라고 말해 두세요.</p>
-  </div>
-  <div class="talk" role="img" aria-label="Claude Code 대화 예시">
-   <p class="me">이 라이브러리 최신 버전에서 뭐가 바뀌었는지 찾아 줘</p>
-   <p class="tool">tool-diet.py restore WebSearch</p>
-   <p>빼 둔 WebSearch를 되살렸어요. 바로 찾아볼게요.</p>
-  </div>
- </section>
-
  <section class="pair">
   <div class="words">
    <h2>길어진 대화는 줄여서 이어 가요</h2>
-   <p>대화가 길어질수록 요청마다 다시 읽는 양도 늘어요. 15만 토큰을 넘으면 알려 주고, 하던 일이 끝나면 인수인계 노트를 써서 새 세션으로 옮기자고 권해요.</p>
-   <p>옮기지 않고 계속하면 약 16만 7천 토큰에서 자동으로 압축해요. Claude Code의 기본값은 약 36만 5천이에요. 압축할 때 요약에 꼭 남길 내용도 알려 줘요.</p>
+   <p>대화가 길수록 요청마다 다시 읽는 양이 늘어요. 짧은 인수인계 노트로 새 대화에 옮기거나, 기본값보다 일찍 압축해요.</p>
+   <p class="from"><b>노트는 모든 에이전트, 자동 압축은 Claude Code</b> 노트는 <a href="https://arxiv.org/abs/2611.05306" target="_blank" rel="noopener">NVIDIA</a>와 <a href="https://arxiv.org/abs/2606.02875" target="_blank" rel="noopener">Handoff Debt</a> 논문의 방식이에요.</p>
+  </div>
+  <div>
    <ul class="duo">
-    <li><b>−17%</b><span>새 세션으로 옮겼을 때 요청당 비용</span></li>
+    <li><b>−17%</b><span>새 대화로 옮겼을 때 요청당 비용</span></li>
     <li><b>−33%</b><span>일찍 압축했을 때 13만 토큰 이후의 비용</span></li>
    </ul>
-   <p class="note">둘 다 그대로 이어 갈 때와 비교했어요. 푼 문제는 옮겼을 때 189개 중 130개에서 126개로, 일찍 압축했을 때 399개 중 304개에서 299개로 비슷했어요. 작은 프로젝트를 이어서 하는 대화로 쟀어요.</p>
+   <p class="note">Claude Code에서 그대로 이어 갈 때와 비교했어요. 푼 문제는 189개 중 130개에서 126개, 399개 중 304개에서 299개로 비슷했어요.</p>
   </div>
-  <figure>
-   <div class="paper">
-    <h3>결제 페이지 오류 고치기</h3>
-    <dl>
-     <div><dt>목표</dt><dd>할인 코드를 두 번 넣으면 금액이 틀리는 문제 고치기</dd></div>
-     <div><dt>알아낸 것</dt><dd><code>src/cart/total.ts:48</code>에서 할인을 두 번 빼요</dd></div>
-     <div><dt>바꾼 것</dt><dd>커밋 <code>3f9c1ab</code>, 아직 푸시 안 함</dd></div>
-     <div><dt>확인한 것</dt><dd><code>npm test cart</code> 42개 통과</dd></div>
-     <div><dt>안 된 방법</dt><dd>서버에서 막기. 이미 넣은 코드가 풀려요</dd></div>
-     <div><dt>남은 일</dt><dd>주문 확인 메일의 금액도 같은 함수로 바꾸기</dd></div>
-     <div><dt>환경</dt><dd>개발 서버 3000번 포트에 켜져 있음</dd></div>
-    </dl>
-   </div>
-   <figcaption>인수인계 노트 예시예요</figcaption>
-  </figure>
  </section>
-
- <section class="start" id="install">
-  <h2>시작하기</h2>
-  <ol>
-   <li><b>명령어를 붙여넣어 주세요.</b> 위에서 복사한 명령어를 터미널에 붙여넣으면 설치돼요.</li>
-   <li><b>Claude Code를 새로 열어 주세요.</b> 새로 여는 세션부터 적용돼요. 따로 설정할 건 없어요.</li>
-   <li><b>평소처럼 쓰세요.</b> 폴더마다 첫 세션에서는 어떤 도구를 쓰는지 보기만 해요. 도구는 그다음 세션부터 빠져요.</li>
-  </ol>
- </section>
-
  <section class="know">
   <h2>설치하기 전에 확인하세요</h2>
   <dl>
-   <div><dt>필요한 것</dt><dd>Claude Code와 <code>bash</code>, <code>python3</code>, <code>jq</code>가 있어야 해요.</dd></div>
-   <div><dt>덜 줄어드는 경우</dt><dd>대화가 길어질수록 도구를 빼서 아끼는 비율은 작아져요. 도구 설명보다 대화 내용이 훨씬 커지기 때문이에요. 서브에이전트를 쓰는 저장소에서는 Agent가 남아서 짧은 작업의 토큰이 51%가 아니라 35% 줄었어요.</dd></div>
-   <div><dt>바뀌는 파일</dt><dd>빼는 도구 이름을 저장소의 <code>.claude/settings.local.json</code>에 적고, 이 파일은 git에 올라가지 않게 해 둬요. 자동 압축 시점은 Claude Code 설정 <code>~/.claude/settings.json</code>에 한 번 적고, 직접 정해 둔 값이 있으면 그대로 둬요. 접기 전 전체 로그와 사용 기록은 <code>~/.claude/handoffs</code>에 있어요. 로그는 사흘쯤 지나면 지워요.</dd></div>
-   <div><dt>개인정보</dt><dd>전부 내 컴퓨터에서만 돌아가요. 밖으로 보내는 건 없고, 모델을 따로 부르지도 않아요. 별 누르기를 승인했을 때만 GitHub에 연결해요.</dd></div>
-   <div><dt>별 부탁</dt><dd>설치하고 첫 답이 끝나면 GitHub 별을 눌러 줄지 한 번만 물어봐요. 승인하지 않으면 누르지 않아요.</dd></div>
-   <div><dt>다른 도구</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/tree/main/codex" target="_blank" rel="noopener">Codex</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/cursor" target="_blank" rel="noopener">Cursor</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/grok" target="_blank" rel="noopener">Grok Build</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/antigravity" target="_blank" rel="noopener">Antigravity</a>에서는 출력 접기 같은 일부 기능만 돼요. 도구 빼기는 Claude Code에서만 돼요.</dd></div>
-   <div><dt>끄기</dt><dd>Claude에게 ‘도구 빼기 꺼 줘’나 ‘자동 압축 원래대로 돌려 줘’라고 하면 돼요.</dd></div>
-   <div><dt>지우기</dt><dd>먼저 Claude에게 ‘save-my-tokens 지우기 전에 설정을 원래대로 돌려 줘’라고 해 주세요. 그냥 지우면 빼 둔 도구와 압축 설정이 그대로 남아요. 그다음 <code>claude plugin uninstall save-my-tokens@claude-handoff</code>를 실행하세요.</dd></div>
+   <div><dt>필요한 것</dt><dd><code>bash</code>, <code>python3</code>, <code>jq</code>가 있어야 해요.</dd></div>
+   <div><dt>바뀌는 파일</dt><dd>Claude Code에서는 저장소의 <code>.claude/settings.local.json</code>과 <code>~/.claude/settings.json</code>을 바꿔요. 접은 출력의 원본은 내 컴퓨터에 사흘쯤 남아요.</dd></div>
+   <div><dt>개인정보</dt><dd>전부 내 컴퓨터에서만 돌아가요. 설치하고 나면 GitHub 별을 눌러 줄지 한 번 묻고, 승인했을 때만 GitHub에 연결해요.</dd></div>
+   <div><dt>끄기와 지우기</dt><dd>에이전트에게 ‘save-my-tokens 끄고 설정을 원래대로 돌려 줘’라고 하세요. Claude Code에서는 지우기 전에 꼭 먼저 하세요. 그냥 지우면 빼 둔 도구와 압축 설정이 남아요.</dd></div>
+   <div><dt>더 자세히</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.ko.md" target="_blank" rel="noopener">모든 기능과 설정</a>, 에이전트별 안내: <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/codex" target="_blank" rel="noopener">Codex</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/cursor" target="_blank" rel="noopener">Cursor</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/grok" target="_blank" rel="noopener">Grok Build</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/antigravity" target="_blank" rel="noopener">Antigravity</a></dd></div>
   </dl>
  </section>
-
  <section class="last">
   <img src="icon.svg" width="72" height="72" alt="">
-  <button class="get copy" type="button">설치 명령어 복사</button>
+  <a class="get" href="#install">설치하기</a>
  </section>
 </main>
 
 <footer>
- <p>Save My Tokens는 개인이 만든 플러그인이에요. Anthropic과는 관계가 없고, Claude와 Claude Code는 Anthropic의 상표예요.</p>
+ <p>Save My Tokens는 개인이 만든 플러그인이에요. Anthropic, OpenAI, Cursor, xAI, Google, Microsoft와는 관계가 없어요.</p>
  <p><a href="https://github.com/lumpen-mya/claude-handoff" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/lumpen-mya/claude-handoff/issues" target="_blank" rel="noopener">문의하기</a></p>
 </footer>
 
 <dialog id="ask" aria-labelledby="ask-title">
  <h2 id="ask-title">명령어를 복사했어요</h2>
- <p>터미널에 붙여넣으면 설치돼요. 설치하는 김에 GitHub 별도 하나 눌러 주실래요? 별 하나가 큰 힘이 돼요.</p>
+ <p>터미널에 붙여넣으세요. 설치하는 김에 GitHub 별도 하나 눌러 주실래요? 별 하나가 큰 힘이 돼요.</p>
  <a class="get" id="ask-star" href="https://github.com/lumpen-mya/claude-handoff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.1l-4.5 2.4.9-5L.8 6l5-.7z"/></svg>별 누르기</a>
  <button class="plain" id="ask-close" type="button">닫기</button>
 </dialog>

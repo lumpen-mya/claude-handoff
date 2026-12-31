@@ -14,7 +14,7 @@
   ask.addEventListener('click', e => { if (e.target === ask) ask.close(); });
   for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => {
     if (b.dataset.busy) return;
-    const was = b.textContent, code = document.querySelector('.cmd code'); b.dataset.busy = 1;
+    const was = b.textContent, code = document.querySelector(`code[data-t=${document.querySelector('.tabs input:checked').value}]`); b.dataset.busy = 1;
     const ok = await navigator.clipboard.writeText(code.textContent.trim()).then(() => true, () => false);
     if (!ok) getSelection().selectAllChildren(code);
     b.textContent = ok ? '복사했어요' : '직접 복사해 주세요';
