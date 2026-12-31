@@ -88,3 +88,16 @@ v0.5.5로 잰 결과 (v0.7.6 수치는 위 「벤치마크」에 있습니다. S
 | 작은 모델 — 고정 명령, 잡일 | Haiku | Luna | Flash-Lite | 저가형 Grok |
 
 참고 논문은 [details.md](details.md#papers-referenced)에 있습니다.
+
+**에이전트별로 되는 기능**
+
+| | 하는 일 | 가져온 곳 | 되는 에이전트 |
+|---|---|---|---|
+| **안 쓰는 도구 빼기** | 도구 설명을 요청마다 보내지 않고, 필요하면 되살립니다 | Microsoft TokenEconomizer | Claude Code (Codex·Grok Build·Antigravity는 직접 설정) |
+| **긴 출력 접기** | 앞뒤와 오류 줄만 남기고 전체는 파일로 저장합니다 | [GenericAgent](https://arxiv.org/abs/2604.17091) 논문 | 모두 |
+| **인수인계 노트** | 긴 대화를 짧은 노트로 새 대화에 옮깁니다 | [NVIDIA](https://arxiv.org/abs/2611.05306)·[Handoff Debt](https://arxiv.org/abs/2606.02875) 논문 | 모두 |
+| **15만 토큰 알림** | 압축하거나 옮길 때를 알려 줍니다 | | Cursor 빼고 모두 |
+| **빠른 자동 압축** | 약 36만 5천 대신 약 16만 7천 토큰에서 압축합니다. 13만 토큰을 넘은 뒤의 비용이 33% 줄었습니다 | | Claude Code |
+| **짧은 출력 규칙** | 필요한 만큼만 읽고 출력하고, 답을 짧게 합니다 | | Claude Code, Cursor, Antigravity |
+
+- **한계**: Claude Code는 과제마다 1회, 모델 하나로 쟀습니다. 짧은 작업은 짧은 출력 규칙 없이 쟀습니다. 긴 작업에서 덜 푼 6개는 초반에 틀린 한 프로젝트 때문이고, 8번씩 다시 해 보니 규칙이 없을 때도 똑같이 틀렸습니다. Cursor와 Antigravity는 작은 작업 몇 개로만 쟀습니다.

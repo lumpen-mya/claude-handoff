@@ -119,3 +119,16 @@ The rules speak in tiers, never versions — agents use tier aliases, so they al
 - Anthropic docs: prompt caching, Claude Code costs and subagents
 
 Details: [docs/experiments/2026-11-30-sonnet-direct.md](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-11-30-sonnet-direct.md) · Feedback: [Issues](https://github.com/lumpen-mya/claude-handoff/issues)
+
+## What works in which agent
+
+| | What it does | Method from | Claude Code | Codex | Cursor | Grok Build | Antigravity |
+|---|---|---|---|---|---|---|---|
+| **Unused tools left out** | Their descriptions are not sent with every request; one comes back when it is needed | Microsoft TokenEconomizer | ✓ | by hand | – | by hand | by hand |
+| **Long output folded** | Start, end and error lines stay, the full text goes to a file | [GenericAgent](https://arxiv.org/abs/2604.17091) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Handoff note** | A long conversation goes on in a new one with a short note | [NVIDIA](https://arxiv.org/abs/2611.05306), [Handoff Debt](https://arxiv.org/abs/2606.02875) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Notice at 150K tokens** | Says when to compact or move on | | ✓ | ✓ | – | ✓ | ✓ |
+| **Earlier compaction** | At about 167K tokens instead of 365K: −33% cost past 130K tokens | | ✓ | – | – | – | – |
+| **Short-output rule** | Reads and prints only what is needed, keeps answers short | | ✓ | – | ✓ | – | ✓ |
+
+- **Limits:** in Claude Code, one run per task and one model. The short tasks ran without the short-output rule. Of the 6 long requests fewer, one project that went wrong early accounts for all; in 8 repeats each it failed as often without the rule. Cursor and Antigravity: few, small tasks.

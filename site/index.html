@@ -29,197 +29,60 @@
 <main>
  <section class="hero">
   <h1>코딩 에이전트 토큰을 최대 51% 줄이세요</h1>
-  <p class="lead">Claude Code로 공개 벤치마크를 풀어 잰 값이고, 푼 문제 수는 거의 그대로였어요. 여러 논문과 <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft TokenEconomizer</a>의 방식을 가져와 만든 무료 플러그인이에요.</p>
+  <p class="lead">푸는 문제 수는 거의 그대로예요. 여러 논문과 <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft TokenEconomizer</a>의 방식으로 만든 무료 플러그인이에요.</p>
   <div class="install" id="install">
-   <fieldset class="tabs"><legend>쓰는 에이전트를 고르고 명령어를 터미널에 붙여넣으세요</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="cursor">Cursor</label><label><input type="radio" name="tool" value="grok">Grok Build</label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
+   <fieldset class="tabs"><legend>쓰는 에이전트를 고르세요</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="cursor">Cursor</label><label><input type="radio" name="tool" value="grok">Grok Build</label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
    <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens --trust</span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">명령어 복사</button></div>
-   <p class="under" data-t="claude">새로 여는 세션부터 적용돼요. 폴더마다 첫 세션에서는 어떤 도구를 쓰는지 보기만 하고, 그다음 세션부터 빼요.</p>
-   <p class="under" data-t="codex">설치한 뒤 Codex에서 <code>/hooks</code>를 열고 이 플러그인의 훅을 신뢰해 주세요. 그래야 작동해요.</p>
-   <p class="under" data-t="cursor">새로 여는 세션부터 적용돼요. 터미널용 Cursor에서 확인했고, 데스크톱 앱에서는 아직 시험하지 않았어요.</p>
-   <p class="under" data-t="grok">새로 여는 세션부터 적용돼요. Claude Code에 이미 설치했다면 Grok Build에서도 켜져 있어요.</p>
-   <p class="under" data-t="agy">새로 여는 세션부터 적용돼요. <code>agy</code>를 찾을 수 없다고 나오면 <code>~/.gemini/bin/agy</code>로 실행하세요.</p>
+   <p class="under" data-t="claude">터미널에 붙여넣으면 다음 세션부터 적용돼요.</p>
+   <p class="under" data-t="codex">설치한 뒤 Codex의 <code>/hooks</code>에서 훅을 신뢰해야 작동해요.</p>
+   <p class="under" data-t="cursor">터미널에 붙여넣으면 다음 세션부터 적용돼요. 데스크톱 앱은 아직 시험하지 않았어요.</p>
+   <p class="under" data-t="grok">Claude Code에 설치했다면 이미 켜져 있어요.</p>
+   <p class="under" data-t="agy">터미널에 붙여넣으면 다음 세션부터 적용돼요.</p>
   </div>
  </section>
  <section class="cost" id="cost">
   <h2>실제로 이만큼 줄었어요</h2>
   <ul class="bars">
-   <li><h3>Claude Code, 짧은 작업</h3><p>SWE-Bench sympy, 요청 하나짜리 세션 70개</p>
+   <li><h3>Claude Code, 짧은 작업</h3><p>SWE-Bench 문제 70개</p>
     <b class="big">−51%</b>
     <p class="row"><span>플러그인 없음</span><i></i><span>1,169만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w49"></i><span>568만 토큰</span></p>
     <p class="pass"><b>비용 −32%</b>, $5.06에서 $3.45로<br>푼 문제는 70개 중 55개로 같아요</p></li>
-   <li><h3>Claude Code, 긴 작업</h3><p>Web-Bench, 요청 20개를 이어서 하는 프로젝트 8개</p>
+   <li><h3>Claude Code, 긴 작업</h3><p>Web-Bench 요청 160개</p>
     <b class="big">−34%</b>
     <p class="row"><span>플러그인 없음</span><i></i><span>1,367만 토큰</span></p><p class="row on"><span>플러그인 켬</span><i class="w66"></i><span>897만 토큰</span></p>
     <p class="pass"><b>비용 −20%</b>, $5.05에서 $4.06으로<br>푼 문제는 160개 중 131개에서 125개로</p></li>
   </ul>
   <ul class="others">
-   <li><h3>Antigravity</h3><b>−63%</b><p>입력 토큰, 작은 작업 4개. 가장 큰 작업을 빼면 −20%</p></li>
-   <li><h3>Cursor</h3><b>−11%</b><p>추정 비용, 작은 작업 4개. 가장 짧은 작업은 +5%</p></li>
-   <li><h3>Codex</h3><b class="log">41,022 → 3,907자</b><p>긴 테스트 로그 하나. 작업 전체는 아직 재지 않았어요</p></li>
-   <li><h3>Grok Build</h3><b class="log">약 22,000 → 1,100자</b><p>같은 로그. 작업 전체는 아직 재지 않았어요</p></li>
+   <li><h3>Antigravity</h3><b>−63%</b><p>입력 토큰. 가장 큰 작업을 빼면 −20%</p></li>
+   <li><h3>Cursor</h3><b>−11%</b><p>추정 비용. 가장 짧은 작업은 +5%</p></li>
+   <li><h3>Codex</h3><b class="log">41,022 → 3,907자</b><p>긴 로그 하나. 작업 전체는 아직 안 쟀어요</p></li>
+   <li><h3>Grok Build</h3><b class="log">약 22,000 → 1,100자</b><p>긴 로그 하나. 작업 전체는 아직 안 쟀어요</p></li>
+  </ul>
+ </section>
+ <section class="ways">
+  <h2>이렇게 줄여요</h2>
+  <ul>
+   <li><h3>안 쓰는 도구는 빼요</h3><p>필요하면 바로 되살려요.</p><b>Claude Code</b></li>
+   <li><h3>긴 출력은 줄여요</h3><p>전체는 파일에 남아요.</p><b>모든 에이전트</b></li>
+   <li><h3>긴 대화는 넘겨요</h3><p>짧은 노트로 새 대화에서 이어 가요.</p><b>모든 에이전트</b></li>
   </ul>
  </section>
  <section class="know" id="test">
   <h2>이렇게 쟀어요</h2>
   <dl>
-   <div><dt>비교</dt><dd>같은 문제를 같은 모델로, 플러그인을 끄고 풀 때와 켜고 풀 때를 비교했어요.</dd></div>
-   <div><dt>문제와 채점</dt><dd>Claude Code는 공개 벤치마크 SWE-Bench와 Web-Bench를 Claude Sonnet 5.5로 풀고, 벤치마크에 있는 테스트로 채점했어요.</dd></div>
-   <div><dt>오차</dt><dd>토큰 절약의 95% 신뢰구간은 짧은 작업 45~58%, 긴 작업 30~38%예요.</dd></div>
-   <div><dt>한계</dt><dd>Claude Code는 문제마다 한 번씩, 모델 하나로 쟀어요. 긴 작업에서 덜 푼 6개는 한 프로젝트가 초반에 틀린 영향이에요. 서브에이전트를 쓰는 저장소에서는 짧은 작업의 토큰이 35% 줄었어요.</dd></div>
-   <div><dt>기록</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md" target="_blank" rel="noopener">최신 결과</a>와 <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">스크립트, 원자료</a>를 모두 공개해요. 결과가 나빴던 회차도 있어요.</dd></div>
+   <div><dt>비교</dt><dd>같은 문제를 같은 모델로, 끄고 풀 때와 켜고 풀 때</dd></div>
+   <div><dt>Claude Code</dt><dd>공개 벤치마크, Sonnet 5.5, 문제마다 한 번</dd></div>
+   <div><dt>95% 신뢰구간</dt><dd>짧은 작업 45~58%, 긴 작업 30~38%</dd></div>
+   <div><dt>그 밖</dt><dd>Antigravity와 Cursor는 작은 작업 4개</dd></div>
+   <div><dt>기록</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md" target="_blank" rel="noopener">결과</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">스크립트와 원자료</a></dd></div>
   </dl>
  </section>
- <section class="how">
-  <div class="words">
-   <h2>안 쓰는 도구는 빼고 시작해요</h2>
-   <p>도구 설명은 요청할 때마다 전부 다시 전송돼요. 최근 두 세션에서 안 쓴 도구는 빼고, 필요해지면 바로 되살려요.</p>
-   <p class="from"><b>Claude Code</b> 다른 에이전트는 직접 설정해야 해요. Microsoft TokenEconomizer의 방식이에요.</p>
-  </div>
-  <div class="load">
-   <header><h3>Claude Code 세션 첫 요청의 토큰</h3>
-    <div class="pick" role="group" aria-label="도구 빼기 전과 뒤"><button type="button" value="all" aria-pressed="false">빼기 전</button><button type="button" value="cut" aria-pressed="true">뺀 뒤</button></div></header>
-   <p class="sum" aria-live="polite"><b>13,200</b><span>토큰 정도, 안 쓰는 도구를 뺐을 때</span></p>
-   <div class="meter" aria-hidden="true"><i></i></div>
-   <div class="tools">
-    <div><h4>늘 남겨 두는 도구</h4><ul><li>Bash</li><li>Read</li><li>Edit</li><li>Write</li><li>Grep</li><li>Glob</li><li>ToolSearch</li></ul></div>
-    <div class="out"><h4>안 쓰면 빼는 도구 17개</h4><ul><li>Agent</li><li>Skill</li><li>WebSearch</li><li>Workflow</li><li>Monitor</li><li>SendMessage</li><li>TaskStop</li><li>ListAgents</li><li>CronCreate</li><li>CronDelete</li><li>CronList</li><li>ScheduleWakeup</li><li>RemoteTrigger</li><li>EnterWorktree</li><li>ExitWorktree</li><li>NotebookEdit</li><li>ReportFindings</li></ul></div>
-   </div>
-  </div>
-  <p class="note">Sonnet 5.5로 한 번씩 잰 값이고, 설치해 둔 스킬에 따라 달라져요. Agent는 되살린 뒤 대화를 다시 열어야 쓸 수 있어요.</p>
- </section>
- <section class="fold">
-  <div class="words">
-   <h2>긴 출력은 앞뒤와 오류만 남겨요</h2>
-   <p>테스트가 274줄을 쏟아내도 98줄만 읽어요. 전체 출력은 파일에 남아 있어서 필요하면 다시 찾아봐요.</p>
-   <p class="from"><b>모든 에이전트</b> <a href="https://arxiv.org/abs/2604.17091" target="_blank" rel="noopener">GenericAgent 논문</a>의 방식이에요.</p>
-  </div>
-  <figure>
-   <div class="term">
-    <div class="bar"><span><b>274줄</b></span><span>Claude가 읽는 <b>98줄</b><span class="wide">, 19,620자에서 5,637자로</span></span></div>
-    <div class="body"><div class="map" role="img" aria-label="전체 출력 274줄의 축소판. 앞 25줄과 뒤 40줄, 가운데의 오류처럼 보이는 줄만 밝게 남아 있어요."><svg viewBox="0 0 100 822" preserveAspectRatio="none" aria-hidden="true"><rect class="k" y="0" width="7" height="2"/><rect class="k" y="3" width="20" height="2"/><rect class="k" y="6" width="33" height="2"/><rect class="k" y="9" width="47" height="2"/><rect class="k" y="12" width="58" height="2"/><rect class="k" y="15" width="55" height="2"/><rect class="k" y="18" width="7" height="2"/><rect class="k" y="21" width="20" height="2"/><rect class="k" y="24" width="33" height="2"/><rect class="k" y="27" width="47" height="2"/><rect class="k" y="30" width="58" height="2"/><rect class="k" y="33" width="55" height="2"/><rect class="k" y="36" width="69" height="2"/><rect class="k" y="39" width="100" height="2"/><rect class="k" y="42" width="73" height="2"/><rect class="k" y="45" width="100" height="2"/><rect class="k" y="48" width="85" height="2"/><rect class="k" y="51" width="79" height="2"/><rect class="k" y="54" width="69" height="2"/><rect class="k" y="57" width="87" height="2"/><rect class="k" y="60" width="95" height="2"/><rect class="k" y="63" width="79" height="2"/><rect class="k" y="66" width="77" height="2"/><rect class="k" y="69" width="87" height="2"/><rect class="k" y="72" width="100" height="2"/><rect class="d" y="75" width="93" height="2"/><rect class="d" y="78" width="87" height="2"/><rect class="d" y="81" width="99" height="2"/><rect class="d" y="84" width="70" height="2"/><rect class="d" y="87" width="100" height="2"/><rect class="d" y="90" width="74" height="2"/><rect class="d" y="93" width="100" height="2"/><rect class="d" y="96" width="86" height="2"/><rect class="d" y="99" width="80" height="2"/><rect class="d" y="102" width="70" height="2"/><rect class="d" y="105" width="88" height="2"/><rect class="d" y="108" width="96" height="2"/><rect class="d" y="111" width="80" height="2"/><rect class="d" y="114" width="78" height="2"/><rect class="d" y="117" width="88" height="2"/><rect class="d" y="120" width="100" height="2"/><rect class="d" y="123" width="94" height="2"/><rect class="d" y="126" width="88" height="2"/><rect class="d" y="129" width="100" height="2"/><rect class="d" y="132" width="75" height="2"/><rect class="d" y="135" width="83" height="2"/><rect class="d" y="138" width="76" height="2"/><rect class="d" y="141" width="84" height="2"/><rect class="d" y="144" width="63" height="2"/><rect class="d" y="147" width="81" height="2"/><rect class="d" y="150" width="65" height="2"/><rect class="d" y="153" width="87" height="2"/><rect class="d" y="156" width="83" height="2"/><rect class="d" y="159" width="87" height="2"/><rect class="d" y="162" width="75" height="2"/><rect class="d" y="165" width="64" height="2"/><rect class="d" y="168" width="82" height="2"/><rect class="d" y="171" width="66" height="2"/><rect class="d" y="174" width="88" height="2"/><rect class="d" y="177" width="84" height="2"/><rect class="d" y="180" width="88" height="2"/><rect class="d" y="183" width="100" height="2"/><rect class="d" y="186" width="100" height="2"/><rect class="d" y="189" width="100" height="2"/><rect class="d" y="192" width="100" height="2"/><rect class="d" y="195" width="100" height="2"/><rect class="d" y="198" width="100" height="2"/><rect class="d" y="201" width="100" height="2"/><rect class="d" y="204" width="73" height="2"/><rect class="d" y="207" width="77" height="2"/><rect class="d" y="210" width="67" height="2"/><rect class="d" y="213" width="63" height="2"/><rect class="d" y="216" width="63" height="2"/><rect class="d" y="219" width="79" height="2"/><rect class="x" y="222" width="77" height="2"/><rect class="x" y="225" width="81" height="2"/><rect class="d" y="228" width="68" height="2"/><rect class="d" y="231" width="64" height="2"/><rect class="x" y="234" width="66" height="2"/><rect class="x" y="237" width="82" height="2"/><rect class="k" y="240" width="75" height="2"/><rect class="k" y="243" width="71" height="2"/><rect class="k" y="246" width="69" height="2"/><rect class="k" y="249" width="95" height="2"/><rect class="k" y="252" width="87" height="2"/><rect class="k" y="255" width="85" height="2"/><rect class="k" y="258" width="85" height="2"/><rect class="k" y="261" width="76" height="2"/><rect class="k" y="264" width="72" height="2"/><rect class="k" y="267" width="70" height="2"/><rect class="k" y="270" width="96" height="2"/><rect class="k" y="273" width="88" height="2"/><rect class="k" y="276" width="86" height="2"/><rect class="k" y="279" width="86" height="2"/><rect class="d" y="282" width="75" height="2"/><rect class="d" y="285" width="69" height="2"/><rect class="d" y="288" width="65" height="2"/><rect class="d" y="291" width="81" height="2"/><rect class="x" y="294" width="79" height="2"/><rect class="d" y="297" width="70" height="2"/><rect class="d" y="300" width="66" height="2"/><rect class="d" y="303" width="82" height="2"/><rect class="d" y="306" width="71" height="2"/><rect class="d" y="309" width="73" height="2"/><rect class="d" y="312" width="72" height="2"/><rect class="d" y="315" width="74" height="2"/><rect class="d" y="318" width="67" height="2"/><rect class="d" y="321" width="68" height="2"/><rect class="d" y="324" width="67" height="2"/><rect class="d" y="327" width="68" height="2"/><rect class="d" y="330" width="67" height="2"/><rect class="d" y="333" width="68" height="2"/><rect class="d" y="336" width="97" height="2"/><rect class="d" y="339" width="91" height="2"/><rect class="d" y="342" width="99" height="2"/><rect class="d" y="345" width="100" height="2"/><rect class="d" y="348" width="100" height="2"/><rect class="d" y="351" width="91" height="2"/><rect class="d" y="354" width="98" height="2"/><rect class="d" y="357" width="92" height="2"/><rect class="d" y="360" width="100" height="2"/><rect class="d" y="363" width="100" height="2"/><rect class="d" y="366" width="100" height="2"/><rect class="d" y="369" width="92" height="2"/><rect class="d" y="372" width="89" height="2"/><rect class="d" y="375" width="83" height="2"/><rect class="d" y="378" width="87" height="2"/><rect class="d" y="381" width="87" height="2"/><rect class="d" y="384" width="90" height="2"/><rect class="d" y="387" width="84" height="2"/><rect class="d" y="390" width="88" height="2"/><rect class="d" y="393" width="88" height="2"/><rect class="d" y="396" width="100" height="2"/><rect class="d" y="399" width="87" height="2"/><rect class="d" y="402" width="100" height="2"/><rect class="d" y="405" width="88" height="2"/><rect class="d" y="408" width="86" height="2"/><rect class="d" y="411" width="84" height="2"/><rect class="d" y="414" width="86" height="2"/><rect class="d" y="417" width="100" height="2"/><rect class="d" y="420" width="90" height="2"/><rect class="d" y="423" width="84" height="2"/><rect class="d" y="426" width="90" height="2"/><rect class="d" y="429" width="100" height="2"/><rect class="d" y="432" width="82" height="2"/><rect class="k" y="435" width="88" height="2"/><rect class="d" y="438" width="68" height="2"/><rect class="d" y="441" width="94" height="2"/><rect class="d" y="444" width="72" height="2"/><rect class="d" y="447" width="66" height="2"/><rect class="d" y="450" width="82" height="2"/><rect class="d" y="453" width="80" height="2"/><rect class="d" y="456" width="72" height="2"/><rect class="d" y="459" width="94" height="2"/><rect class="d" y="462" width="72" height="2"/><rect class="d" y="465" width="86" height="2"/><rect class="d" y="468" width="82" height="2"/><rect class="d" y="471" width="78" height="2"/><rect class="d" y="474" width="60" height="2"/><rect class="d" y="477" width="86" height="2"/><rect class="d" y="480" width="97" height="2"/><rect class="d" y="483" width="97" height="2"/><rect class="d" y="486" width="85" height="2"/><rect class="d" y="489" width="85" height="2"/><rect class="d" y="492" width="79" height="2"/><rect class="d" y="495" width="79" height="2"/><rect class="d" y="498" width="79" height="2"/><rect class="d" y="501" width="79" height="2"/><rect class="d" y="504" width="79" height="2"/><rect class="d" y="507" width="100" height="2"/><rect class="d" y="510" width="89" height="2"/><rect class="d" y="513" width="100" height="2"/><rect class="d" y="516" width="98" height="2"/><rect class="d" y="519" width="98" height="2"/><rect class="d" y="522" width="86" height="2"/><rect class="d" y="525" width="86" height="2"/><rect class="d" y="528" width="80" height="2"/><rect class="d" y="531" width="80" height="2"/><rect class="d" y="534" width="80" height="2"/><rect class="d" y="537" width="80" height="2"/><rect class="d" y="540" width="80" height="2"/><rect class="d" y="543" width="100" height="2"/><rect class="d" y="546" width="90" height="2"/><rect class="d" y="549" width="100" height="2"/><rect class="d" y="555" width="70" height="2"/><rect class="x" y="558" width="74" height="2"/><rect class="d" y="561" width="70" height="2"/><rect class="x" y="564" width="34" height="2"/><rect class="d" y="567" width="84" height="2"/><rect class="k" y="570" width="48" height="2"/><rect class="d" y="573" width="35" height="2"/><rect class="x" y="576" width="20" height="2"/><rect class="d" y="582" width="70" height="2"/><rect class="x" y="585" width="78" height="2"/><rect class="d" y="588" width="70" height="2"/><rect class="x" y="591" width="34" height="2"/><rect class="d" y="594" width="87" height="2"/><rect class="d" y="597" width="34" height="2"/><rect class="d" y="600" width="34" height="2"/><rect class="d" y="603" width="51" height="2"/><rect class="d" y="606" width="37" height="2"/><rect class="d" y="609" width="37" height="2"/><rect class="d" y="612" width="51" height="2"/><rect class="d" y="615" width="53" height="2"/><rect class="d" y="618" width="53" height="2"/><rect class="d" y="621" width="55" height="2"/><rect class="d" y="624" width="37" height="2"/><rect class="d" y="627" width="37" height="2"/><rect class="d" y="630" width="53" height="2"/><rect class="d" y="633" width="34" height="2"/><rect class="d" y="636" width="34" height="2"/><rect class="d" y="639" width="54" height="2"/><rect class="d" y="642" width="50" height="2"/><rect class="d" y="645" width="50" height="2"/><rect class="d" y="648" width="55" height="2"/><rect class="k" y="651" width="68" height="2"/><rect class="x" y="654" width="75" height="2"/><rect class="d" y="660" width="70" height="2"/><rect class="x" y="663" width="76" height="2"/><rect class="d" y="666" width="70" height="2"/><rect class="x" y="669" width="34" height="2"/><rect class="d" y="672" width="85" height="2"/><rect class="k" y="675" width="44" height="2"/><rect class="d" y="678" width="36" height="2"/><rect class="d" y="681" width="51" height="2"/><rect class="d" y="684" width="37" height="2"/><rect class="d" y="687" width="37" height="2"/><rect class="d" y="690" width="51" height="2"/><rect class="d" y="693" width="53" height="2"/><rect class="d" y="696" width="53" height="2"/><rect class="d" y="699" width="55" height="2"/><rect class="k" y="702" width="37" height="2"/><rect class="k" y="705" width="37" height="2"/><rect class="k" y="708" width="53" height="2"/><rect class="k" y="711" width="34" height="2"/><rect class="k" y="714" width="34" height="2"/><rect class="k" y="717" width="54" height="2"/><rect class="k" y="720" width="53" height="2"/><rect class="k" y="723" width="53" height="2"/><rect class="k" y="726" width="54" height="2"/><rect class="k" y="729" width="68" height="2"/><rect class="x" y="732" width="71" height="2"/><rect class="k" y="738" width="70" height="2"/><rect class="x" y="741" width="63" height="2"/><rect class="k" y="744" width="70" height="2"/><rect class="x" y="747" width="34" height="2"/><rect class="k" y="750" width="79" height="2"/><rect class="k" y="753" width="48" height="2"/><rect class="x" y="756" width="71" height="2"/><rect class="k" y="759" width="23" height="2"/><rect class="k" y="762" width="6" height="2"/><rect class="k" y="765" width="28" height="2"/><rect class="k" y="768" width="11" height="2"/><rect class="k" y="774" width="21" height="2"/><rect class="k" y="777" width="70" height="2"/><rect class="x" y="780" width="79" height="2"/><rect class="k" y="783" width="70" height="2"/><rect class="x" y="786" width="34" height="2"/><rect class="k" y="789" width="87" height="2"/><rect class="k" y="792" width="48" height="2"/><rect class="x" y="795" width="35" height="2"/><rect class="k" y="798" width="5" height="2"/><rect class="k" y="801" width="10" height="2"/><rect class="k" y="807" width="21" height="2"/><rect class="k" y="810" width="70" height="2"/><rect class="k" y="813" width="24" height="2"/><rect class="x" y="819" width="40" height="2"/></svg></div><pre tabindex="0" aria-label="접은 출력">json ()
-Doctest: json ... ok
-encode (json.encoder.JSONEncoder)
-Doctest: json.encoder.JSONEncoder.encode ... ok
-test_pyjson (test.test_json.TestPyTest.test_pyjson) ... ok
-test_cjson (test.test_json.TestCTest.test_cjson) ... ok
-json ()
-Doctest: json ... ok
-encode (json.encoder.JSONEncoder)
-Doctest: json.encoder.JSONEncoder.encode ... ok
-test_pyjson (test.test_json.TestPyTest.test_pyjson) ... ok
-test_cjson (test.test_json.TestCTest.test_cjson) ... ok
-test_bytes (test.test_json.test_decode.TestCDecode.test_bytes) ... ok
-test_constant_invalid_case (test.test_json.test_decode.TestCDecode.test_constant_invalid_case) ... ok
-test_decimal (test.test_json.test_decode.TestCDecode.test_decimal) ... ok
-test_decoder_optimizations (test.test_json.test_decode.TestCDecode.test_decoder_optimizations) ... ok
-test_empty_objects (test.test_json.test_decode.TestCDecode.test_empty_objects) ... ok
-test_extra_data (test.test_json.test_decode.TestCDecode.test_extra_data) ... ok
-test_float (test.test_json.test_decode.TestCDecode.test_float) ... ok
-test_invalid_escape (test.test_json.test_decode.TestCDecode.test_invalid_escape) ... ok
-test_invalid_input_type (test.test_json.test_decode.TestCDecode.test_invalid_input_type) ... ok
-test_keys_reuse (test.test_json.test_decode.TestCDecode.test_keys_reuse) ... ok
-test_limit_int (test.test_json.test_decode.TestCDecode.test_limit_int) ... ok
-test_negative_index (test.test_json.test_decode.TestCDecode.test_negative_index) ... ok
-test_nonascii_digits_rejected (test.test_json.test_decode.TestCDecode.test_nonascii_digits_rejected) ... ok
-<span class="n">… 209 lines folded; 31 error/warning-looking lines kept — full output: ~/.claude/handoffs/logs/bash-20261230-193012-4821.log …</span>
-<span class="e">test_dict_keys (test.test_json.test_enum.TestPyEnum.test_dict_keys) ... ERROR</span>
-<span class="e">test_dict_values (test.test_json.test_enum.TestPyEnum.test_dict_values) ... ERROR</span>
-<span class="e">test_list (test.test_json.test_enum.TestPyEnum.test_list) ... FAIL</span>
-<span class="e">test_weird_floats (test.test_json.test_enum.TestPyEnum.test_weird_floats) ... FAIL</span>
-test_extra_data (test.test_json.test_fail.TestCFail.test_extra_data) ... ok
-test_failures (test.test_json.test_fail.TestCFail.test_failures) ... ok
-test_linecol (test.test_json.test_fail.TestCFail.test_linecol) ... ok
-test_non_string_keys_dict (test.test_json.test_fail.TestCFail.test_non_string_keys_dict) ... ok
-test_not_serializable (test.test_json.test_fail.TestCFail.test_not_serializable) ... ok
-test_truncated_input (test.test_json.test_fail.TestCFail.test_truncated_input) ... ok
-test_unexpected_data (test.test_json.test_fail.TestCFail.test_unexpected_data) ... ok
-test_extra_data (test.test_json.test_fail.TestPyFail.test_extra_data) ... ok
-test_failures (test.test_json.test_fail.TestPyFail.test_failures) ... ok
-test_linecol (test.test_json.test_fail.TestPyFail.test_linecol) ... ok
-test_non_string_keys_dict (test.test_json.test_fail.TestPyFail.test_non_string_keys_dict) ... ok
-test_not_serializable (test.test_json.test_fail.TestPyFail.test_not_serializable) ... ok
-test_truncated_input (test.test_json.test_fail.TestPyFail.test_truncated_input) ... ok
-test_unexpected_data (test.test_json.test_fail.TestPyFail.test_unexpected_data) ... ok
-<span class="e">test_allow_nan (test.test_json.test_float.TestPyFloat.test_allow_nan) ... ERROR</span>
-test_broken_pipe_error (test.test_json.test_tool.TestTool.test_broken_pipe_error) ... ok
-<span class="e">ERROR: test_dict_keys (test.test_json.test_enum.TestPyEnum.test_dict_keys)</span>
-<span class="e">Traceback (most recent call last):</span>
-    self.assertEqual(nd[&#x27;Infinity&#x27;], &#x27;Infinity&#x27;)
-<span class="e">KeyError: &#x27;Infinity&#x27;</span>
-<span class="e">ERROR: test_dict_values (test.test_json.test_enum.TestPyEnum.test_dict_values)</span>
-<span class="e">Traceback (most recent call last):</span>
-    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
-<span class="e">json.decoder.JSONDecodeError: Expecting value: line 1 column 161 (char 160)</span>
-<span class="e">ERROR: test_allow_nan (test.test_json.test_float.TestPyFloat.test_allow_nan)</span>
-<span class="e">Traceback (most recent call last):</span>
-    self.assertEqual(self.loads(out), [val])
-…
-    obj, end = self.scan_once(s, idx)
-               ^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;~/app/json/scanner.py&quot;, line 67, in scan_once
-    return _scan_once(string, idx)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;~/app/json/scanner.py&quot;, line 40, in _scan_once
-    return parse_array((string, idx + 1), _scan_once)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File &quot;~/app/json/decoder.py&quot;, line 233, in JSONArray
-    raise JSONDecodeError(&quot;Expecting value&quot;, s, err.value) from None
-<span class="e">json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)</span>
-
-======================================================================
-<span class="e">FAIL: test_list (test.test_json.test_enum.TestPyEnum.test_list)</span>
-----------------------------------------------------------------------
-<span class="e">Traceback (most recent call last):</span>
-  File &quot;/usr/lib/python3.12/test/test_json/test_enum.py&quot;, line 67, in test_list
-    self.assertEqual(self.dumps(list(WierdNum)),
-<span class="e">AssertionError: &#x27;[inf, -Infinity, NaN]&#x27; != &#x27;[Infinity, -Infinity, NaN]&#x27;</span>
-- [inf, -Infinity, NaN]
-?    ^
-+ [Infinity, -Infinity, NaN]
-?  +++  ^^^
-
-  … same line ×1 more
-======================================================================
-<span class="e">FAIL: test_weird_floats (test.test_json.test_enum.TestPyEnum.test_weird_floats)</span>
-----------------------------------------------------------------------
-<span class="e">Traceback (most recent call last):</span>
-  File &quot;/usr/lib/python3.12/test/test_json/test_enum.py&quot;, line 44, in test_weird_floats
-    self.assertEqual(self.dumps(enum), expected)
-<span class="e">AssertionError: &#x27;inf&#x27; != &#x27;Infinity&#x27;</span>
-- inf
-+ Infinity
-
-  … same line ×1 more
-----------------------------------------------------------------------
-Ran 180 tests in 33.914s
-
-<span class="e">FAILED (failures=2, errors=3, skipped=1)</span></pre></div>
-   </div>
-   <figcaption class="note">Python 표준 라이브러리의 json 테스트를 일부러 깨뜨려서 돌린 실제 출력이에요. 파일 경로만 짧게 바꿨어요. <code>cat</code>이나 <code>sed</code>처럼 파일을 그대로 읽는 명령은 접지 않아요.</figcaption>
-  </figure>
- </section>
- <section class="pair">
-  <div class="words">
-   <h2>길어진 대화는 줄여서 이어 가요</h2>
-   <p>대화가 길수록 요청마다 다시 읽는 양이 늘어요. 짧은 인수인계 노트로 새 대화에 옮기거나, 기본값보다 일찍 압축해요.</p>
-   <p class="from"><b>노트는 모든 에이전트, 자동 압축은 Claude Code</b> 노트는 <a href="https://arxiv.org/abs/2611.05306" target="_blank" rel="noopener">NVIDIA</a>와 <a href="https://arxiv.org/abs/2606.02875" target="_blank" rel="noopener">Handoff Debt</a> 논문의 방식이에요.</p>
-  </div>
-  <div>
-   <ul class="duo">
-    <li><b>−17%</b><span>새 대화로 옮겼을 때 요청당 비용</span></li>
-    <li><b>−33%</b><span>일찍 압축했을 때 13만 토큰 이후의 비용</span></li>
-   </ul>
-   <p class="note">Claude Code에서 그대로 이어 갈 때와 비교했어요. 푼 문제는 189개 중 130개에서 126개, 399개 중 304개에서 299개로 비슷했어요.</p>
-  </div>
- </section>
  <section class="know">
-  <h2>설치하기 전에 확인하세요</h2>
+  <h2>알아 두세요</h2>
   <dl>
-   <div><dt>필요한 것</dt><dd><code>bash</code>, <code>python3</code>, <code>jq</code>가 있어야 해요.</dd></div>
-   <div><dt>바뀌는 파일</dt><dd>Claude Code에서는 저장소의 <code>.claude/settings.local.json</code>과 <code>~/.claude/settings.json</code>을 바꿔요. 접은 출력의 원본은 내 컴퓨터에 사흘쯤 남아요.</dd></div>
-   <div><dt>개인정보</dt><dd>전부 내 컴퓨터에서만 돌아가요. 설치하고 나면 GitHub 별을 눌러 줄지 한 번 묻고, 승인했을 때만 GitHub에 연결해요.</dd></div>
-   <div><dt>끄기와 지우기</dt><dd>에이전트에게 ‘save-my-tokens 끄고 설정을 원래대로 돌려 줘’라고 하세요. Claude Code에서는 지우기 전에 꼭 먼저 하세요. 그냥 지우면 빼 둔 도구와 압축 설정이 남아요.</dd></div>
-   <div><dt>더 자세히</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.ko.md" target="_blank" rel="noopener">모든 기능과 설정</a>, 에이전트별 안내: <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/codex" target="_blank" rel="noopener">Codex</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/cursor" target="_blank" rel="noopener">Cursor</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/grok" target="_blank" rel="noopener">Grok Build</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/antigravity" target="_blank" rel="noopener">Antigravity</a></dd></div>
+   <div><dt>필요한 것</dt><dd><code>bash</code>, <code>python3</code>, <code>jq</code></dd></div>
+   <div><dt>지울 때</dt><dd>먼저 에이전트에게 ‘save-my-tokens 끄고 설정을 원래대로 돌려 줘’라고 하세요. 그냥 지우면 바꾼 설정이 남아요.</dd></div>
+   <div><dt>더 자세히</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.ko.md" target="_blank" rel="noopener">모든 기능과 설정</a></dd></div>
   </dl>
  </section>
  <section class="last">

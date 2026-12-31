@@ -1,13 +1,5 @@
-// Without this file the page still reads whole: the picture shows the tools already left out, and the command can be selected by hand.
+// Without this file the page still reads whole: the picker is plain HTML, and the command can be selected by hand.
 {
-  const load = document.querySelector('.load'), sum = load.querySelector('.sum b'), said = load.querySelector('.sum span');
-  for (const b of load.querySelectorAll('.pick button')) b.addEventListener('click', () => {
-    const all = b.value === 'all'; load.classList.toggle('all', all);
-    for (const o of load.querySelectorAll('.pick button')) o.setAttribute('aria-pressed', o === b);
-    sum.textContent = all ? '29,400' : '13,200'; said.textContent = all ? '토큰 정도, 도구를 모두 넣었을 때' : '토큰 정도, 안 쓰는 도구를 뺐을 때';
-  });
-  // open the folded output where the fold is, so the errors kept from the middle are in view
-  const pre = document.querySelector('.term pre'); pre.scrollTop = pre.querySelector('.n').offsetTop - pre.offsetTop - 110;
   // the first copy also asks for a star, once per visit; the command is already copied by then
   const ask = document.getElementById('ask'); let asked = false;
   for (const id of ['ask-star', 'ask-close']) document.getElementById(id).addEventListener('click', () => ask.close());
