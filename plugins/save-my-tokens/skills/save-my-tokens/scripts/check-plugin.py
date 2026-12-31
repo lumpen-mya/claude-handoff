@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-PRIVATE = re.compile(r"/Users/(?!someone\b)[\w.-]+/|/home/(?!someone\b)[\w.-]+/|[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com|"
+PRIVATE = re.compile(r"/Users/(?!(?:someone|Shared)\b)[\w.-]+/|/home/(?!someone\b)[\w.-]+/|[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com|"
                      r"example\.(?:com|org))[\w-]+\.(?:com|net|org|io|kr)\b|\bgh[pousr]_\w{20,}|\bsk-[\w-]{20,}|\beyJ[\w-]{20,}")
 
 

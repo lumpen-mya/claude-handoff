@@ -1,6 +1,6 @@
 {
   "name": "save-my-tokens",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "Up to 51% fewer tokens and 32% lower cost in Claude Code (70 SWE-Bench tasks, Sonnet 5.5, v0.7.6), with as many tasks solved: unused tools are left out until needed, long output is folded, and a large conversation moves to a fresh session with a short handoff note.",
   "author": {
     "name": "lumpen-mya"

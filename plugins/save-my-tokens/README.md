@@ -2,7 +2,7 @@
 
 **Up to 51% fewer tokens for your coding agent, with about as many tasks solved** (measured in Claude Code). A free plugin for **Claude Code, Codex, Cursor, Grok Build and Antigravity**, built on methods from several papers and [Microsoft's TokenEconomizer](https://github.com/microsoft/TokenEconomizer).
 
-[한국어](#한국어) · [Website](https://tokens.lumpen.fyi) · ![version](https://img.shields.io/badge/version-0.7.6-4f46e5) ![license](https://img.shields.io/badge/license-MIT-blue)
+[한국어](#한국어) · [Website](https://tokens.lumpen.fyi) · ![version](https://img.shields.io/badge/version-0.7.7-4f46e5) ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## Savings
 
