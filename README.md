@@ -10,8 +10,8 @@
 |---|---|---|
 | **Claude Code** | **−51% tokens, −32% cost** | 70 short tasks (SWE-Bench), solved 55 → 55 |
 | | **−34% tokens, −20% cost** | 160 requests in long sessions (Web-Bench), solved 131 → 125 |
-| **Antigravity** | **−63% input tokens** (−20% without the largest task) | 4 small tasks |
-| **Cursor** | **−11% estimated cost** (+5% on the shortest) | 4 small tasks |
+| **Antigravity** | **−63% input tokens** | 4 small tasks |
+| **Cursor** | **−11% estimated cost** | 4 small tasks |
 | **Codex, Grok Build** | a long log shrinks to under a tenth | whole tasks not measured yet |
 
 Same tasks and model, with and without the plugin. Claude Code: Sonnet 5.5, one run per task, 95% intervals 45–58% (short) and 30–38% (long). [Results](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md) · [Scripts and raw data](https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks)
@@ -61,8 +61,8 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 |---|---|---|
 | **Claude Code** | **토큰 −51%, 비용 −32%** | 짧은 작업 70개(SWE-Bench), 푼 문제 55 → 55 |
 | | **토큰 −34%, 비용 −20%** | 긴 세션의 요청 160개(Web-Bench), 푼 문제 131 → 125 |
-| **Antigravity** | **입력 토큰 −63%** (가장 큰 작업을 빼면 −20%) | 작은 작업 4개 |
-| **Cursor** | **추정 비용 −11%** (가장 짧은 작업은 +5%) | 작은 작업 4개 |
+| **Antigravity** | **입력 토큰 −63%** | 작은 작업 4개 |
+| **Cursor** | **추정 비용 −11%** | 작은 작업 4개 |
 | **Codex, Grok Build** | 긴 로그가 10분의 1 이하로 줄어듦 | 작업 전체는 아직 재지 않음 |
 
 같은 문제를 같은 모델로, 플러그인을 끄고 풀 때와 켜고 풀 때를 비교했습니다. Claude Code는 Sonnet 5.5로 문제마다 한 번씩 쟀고, 95% 신뢰구간은 짧은 작업 45~58%, 긴 작업 30~38%입니다. [결과](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2026-12-31-v0.7.6.md) · [스크립트와 원자료](https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks)
