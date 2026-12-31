@@ -8,18 +8,20 @@
   });
   // open the folded output where the fold is, so the errors kept from the middle are in view
   const pre = document.querySelector('.term pre'); pre.scrollTop = pre.querySelector('.n').offsetTop - pre.offsetTop - 110;
-  // the star window says which button to press on GitHub; it opens from the star buttons, and once per visit after a copy
+  // the star window says which button to press on GitHub; it opens from the star and install buttons, and after the first copy if it has not been shown for installing yet
   const ask = document.getElementById('ask'); let asked = false;
-  const open = copied => {
-    ask.classList.toggle('after', copied);
-    document.getElementById('ask-title').textContent = copied ? '설치하는 김에 응원도 해 주실래요?' : '별 하나로 응원해 주세요';
-    document.getElementById('ask-close').textContent = copied ? '그냥 설치할게요' : '닫기';
+  const open = (install, copied) => {
+    asked ||= install; ask.classList.toggle('after', !!copied);
+    document.getElementById('ask-title').textContent = install ? '설치하는 김에 응원도 해 주실래요?' : '별 하나로 응원해 주세요';
+    document.getElementById('ask-close').textContent = install ? '그냥 설치할게요' : '닫기';
     ask.showModal();
   };
   for (const a of document.querySelectorAll('[data-cheer]')) a.addEventListener('click', e => {
     if (!ask.showModal || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); open(false);
   });
+  // the link itself still scrolls to the commands behind the window
+  for (const a of document.querySelectorAll('a[href="#install"]')) a.addEventListener('click', () => { if (ask.showModal) open(true); });
   for (const id of ['ask-star', 'ask-close']) document.getElementById(id).addEventListener('click', () => ask.close());
   ask.addEventListener('click', e => { if (e.target === ask) ask.close(); });
   for (const b of document.querySelectorAll('button.copy')) b.addEventListener('click', async () => {
@@ -29,6 +31,6 @@
     if (!ok) getSelection().selectAllChildren(code);
     b.textContent = ok ? '복사했어요' : '직접 복사해 주세요';
     setTimeout(() => { b.textContent = was; delete b.dataset.busy; }, 2200);
-    if (ok && !asked && ask.showModal) { asked = true; open(true); }
+    if (ok && !asked && ask.showModal) open(true, true);
   });
 }
