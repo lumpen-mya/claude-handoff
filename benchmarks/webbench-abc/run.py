@@ -24,6 +24,8 @@ import threading
 import time
 import uuid
 
+sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import te
 from grade import BENCH, CP, GRADER, LANG, MAC, UPSTREAM, grade, port_free, tasks
 
 ARMS = os.environ.get("BENCH_ARMS", "ABC")
@@ -71,6 +73,8 @@ def env(arm, project=None, login=False):
     if project:
         p = str(ports(project, arm)[0])
         e.update(PORT=p, EVAL_PROJECT_PORT=p, BENCH_RUN=f"{project}-{arm}")
+    if arm == "T":
+        e["TE_PYTHON"] = te.python(h)
     if login:
         if os.path.exists(TOKEN_FILE):
             with open(TOKEN_FILE) as f:
@@ -90,8 +94,10 @@ def setup():
         os.makedirs(home(arm) + "/tmp", exist_ok=True)
         os.makedirs(home(arm) + "/.claude", exist_ok=True)
         with open(home(arm) + "/bash_env", "w") as f:
-            f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
-        if arm != "A":
+            f.write(te.BASH_ENV)
+        if arm == "T":
+            te.install(env(arm, login=True), home(arm))
+        elif arm != "A":
             for c in (["marketplace", "add", os.environ.get("BENCH_SOURCE", "lumpen-mya/claude-handoff")], ["install", "save-my-tokens@claude-handoff"]):
                 r = subprocess.run(["claude", "plugin", *c], env=env(arm), cwd=home(arm), capture_output=True, text=True)
                 print(arm, r.returncode, (r.stdout + r.stderr).strip()[-200:])
@@ -150,6 +156,8 @@ def make_tree(project, arm):
     g = ["git", "-c", "user.name=bench", "-c", "user.email=bench@localhost", "-c", "init.defaultBranch=main", "-C", t]
     for c in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "Initial project"]):
         subprocess.run(g + c, check=True, env=env(arm))
+    if arm == "T":
+        te.apply(env(arm), t)
     if arm == "C":
         f = diet_file(project)
         os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -296,6 +304,8 @@ def save_snap(project, arm, sid):
             fh.write(os.path.dirname(f))
     if os.path.isdir(home(arm) + "/.claude/handoffs"):
         copy(home(arm) + "/.claude/handoffs", s + "/handoffs")
+    if arm == "T" and os.path.isdir(home(arm) + "/.tokeneconomizer"):
+        copy(home(arm) + "/.tokeneconomizer", s + "/te")
     open(s + "/ready", "w").close()
 
 
@@ -317,6 +327,9 @@ def restore_snap(project, arm, sid):
     if os.path.isdir(s + "/handoffs"):
         shutil.rmtree(home(arm) + "/.claude/handoffs")
         copy(s + "/handoffs", home(arm) + "/.claude/handoffs")
+    if os.path.isdir(s + "/te"):
+        shutil.rmtree(home(arm) + "/.tokeneconomizer")
+        copy(s + "/te", home(arm) + "/.tokeneconomizer")
 
 
 def state_path(project, arm):
@@ -355,6 +368,8 @@ def send(project, arm, sid, n, prompt):
             kill_left(f"{project}-{arm}")
             out, log = p.communicate()
     secs = round(time.time() - t0, 1)
+    if arm == "T":
+        te.settle(home(arm))
     os.makedirs(os.path.join(BENCH, "raw"), exist_ok=True)
     with open(os.path.join(BENCH, "raw", f"{project}-{arm}-{n:02d}-{int(t0)}.json"), "w") as f:
         f.write(out)
@@ -397,6 +412,7 @@ def one(project, arm, last, out):
         while True:
             save_snap(project, arm, st["sid"])
             base = cost_state(arm, st["sid"])
+            spent = te.overhead(home(arm))
             st["sending"] = True
             save_state(project, arm, st)
             started = time.time()
@@ -438,7 +454,9 @@ def one(project, arm, last, out):
                    blocked=blocked, redone=st.get("redo") == n, port=aport, port_busy=busy, left_running=left)
         bash = [c[1].get("command", "") for c in cmds if c[0] == "Bash"]
         row["other_ports"] = sorted({p for b in bash for p in re.findall(r"(?:localhost|127\.0\.0\.1|0\.0\.0\.0):(\d{4,5})|(?:--port|-p|http\.server)[ =](\d{4,5})", b) for p in p if p and int(p) != aport})
-        row["outside"] = sum(bool(re.search(r"web-?bench\.|bytedance|bench-work/(upstream|grader/(projects|A|B|C))", b)) for b in bash)
+        row["outside"] = sum(bool(re.search(r"web-?bench\.|bytedance|bench-work/(upstream|grader/(projects|A|B|C|T))", b)) for b in bash)
+        if arm == "T":
+            row.update(overhead={k: round(v - spent[k], 1) for k, v in te.overhead(home(arm)).items()}, denied=te.deny_of(tree(project, arm)))
         if arm == "C":
             after = denied(project)
             row.update(denied=before[0], denied_after=None if after[0] == before[0] else after[0], kept=after[1],

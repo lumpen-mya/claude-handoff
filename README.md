@@ -24,6 +24,16 @@ A free plugin for **Claude Code, Codex, Grok Build (formerly Cursor) and Antigra
 | **Grok Build** (formerly Cursor) | **−11%** estimated cost | 4 small tasks, with `cursor-agent` |
 | **Codex**, and Grok Build's `grok` | a long log shrinks to under a tenth | whole tasks not measured yet |
 
+**Compared with [TokenEconomizer](https://github.com/microsoft/TokenEconomizer)**, tokens / cost against no plugin, all three measured together in the same setup with Save My Tokens v0.7.8:
+
+| | Short work (70 tasks) | Medium work (8 projects) | Long work (3 runs) |
+|---|---|---|---|
+| TokenEconomizer | −27% / −8% | −6% / +5% | −2% / −4% |
+| Save My Tokens | **−38% / −22%** | **−29% / −16%** | **−35% / −8%** |
+| Passed: none · TokenEconomizer · Save My Tokens | 56 · 57 · 54 of 70 | 130 · 131 · 131 of 160 | 851 each of 851 |
+
+Within the margin of error: TokenEconomizer's medium difference and its long token difference, and the cost difference between the two plugins on long work. After a compaction, Save My Tokens forgot a formatting rule given once at the start in two of the three long runs. Measured on a different day from the table above, so the numbers differ ([record](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2027-01-02-three-arms.md)).
+
 ## Install
 
 Paste the line for your agent into a terminal. It works from the next new session.
@@ -98,6 +108,16 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 | **Antigravity** | 입력 토큰 **−63%** | 작은 작업 4개 |
 | **Grok Build**(옛 Cursor) | 추정 비용 **−11%** | 작은 작업 4개, `cursor-agent`로 잼 |
 | **Codex**, Grok Build의 `grok` | 긴 로그가 10분의 1 이하로 줄어듦 | 작업 전체는 아직 재지 않음 |
+
+**[TokenEconomizer](https://github.com/microsoft/TokenEconomizer)와 비교**: 플러그인 없이 쓸 때와 비교한 토큰 / 비용입니다. 셋을 같은 조건에서 함께 쟀습니다(Save My Tokens v0.7.8).
+
+| | 짧은 작업 (문제 70개) | 중간 작업 (프로젝트 8개) | 긴 작업 (3번) |
+|---|---|---|---|
+| TokenEconomizer | −27% / −8% | −6% / +5% | −2% / −4% |
+| Save My Tokens | **−38% / −22%** | **−29% / −16%** | **−35% / −8%** |
+| 통과: 없이 · TokenEconomizer · Save My Tokens | 70개 중 56 · 57 · 54 | 160개 중 130 · 131 · 131 | 851개 중 셋 다 851 |
+
+TokenEconomizer의 중간 작업 차이와 긴 작업 토큰 차이, 긴 작업에서 두 플러그인의 비용 차이는 오차 범위입니다. 긴 작업 3번 중 2번은 Save My Tokens가 대화를 압축한 뒤, 처음에 한 번 말한 답변 형식 규칙을 잊었습니다. 위 표와는 다른 날 재서 숫자가 다릅니다([기록](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2027-01-02-three-arms.md)).
 
 ### 설치
 

@@ -16,6 +16,7 @@ Other agents:
 
 - Antigravity: 63% fewer input tokens on 4 small tasks
 - Grok Build (formerly Cursor), measured with its `cursor-agent` command line: 11% lower estimated cost on 4 small tasks
+- Against Microsoft TokenEconomizer, same setup, measured together, tokens/cost against no plugin: short work -38%/-22% (TokenEconomizer -27%/-8%), medium -29%/-16% (-6%/+5%), long -35%/-8% (-2%/-4%); about the same number of tests passed. Save My Tokens 0.7.8. Record: https://github.com/lumpen-mya/claude-handoff/blob/main/docs/experiments/2027-01-02-three-arms.md
 - Codex, and the Grok Build terminal tool (`grok`): a long log shrinks to under a tenth; whole tasks not measured yet
 
 ## Install

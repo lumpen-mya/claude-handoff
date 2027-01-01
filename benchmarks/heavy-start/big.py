@@ -31,6 +31,7 @@ os.environ.setdefault("BENCH_ARMS", "AC")
 os.environ.setdefault("BENCH_PLUGIN", "0.7.6")
 sys.path.insert(0, REPO + "/benchmarks/webbench-abc")
 import run as W  # noqa: E402
+import te  # noqa: E402
 
 BENCH, WORK, ARMS = W.BENCH, W.WORK, W.ARMS
 UP, REF = BENCH + "/jinja", BENCH + "/ref"
@@ -91,6 +92,8 @@ def env(arm, project=None, login=False):
         e["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
     else:
         e["BASH_ENV"] = h + "/bash_env"
+    if arm == "T":
+        e["TE_PYTHON"] = te.python(h)
     if project:
         e.update(PYTHONPATH=W.tree(project, arm) + "/src", BENCH_RUN=f"{project}-{arm}")
     if login:
@@ -159,6 +162,8 @@ def make_tree(p, arm):
     g = ["git", "-c", "user.name=bench", "-c", "user.email=bench@localhost", "-c", "init.defaultBranch=main", "-C", t]
     for c in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "Initial project"]):
         subprocess.run(g + c, check=True, env=env(arm))
+    if arm == "T":
+        te.apply(env(arm), t)
     if arm == "C":
         f = W.diet_file(p)
         os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -194,6 +199,7 @@ def one(rep, arm, last, out, pool, jobs):
     for n in range(st["done"] + 1, last + 1):
         cmd = [*W.sandbox(p, arm), CLAUDE, "-p", (RULES if n == 1 else "") + REQ[n - 1], *(["--session-id", st["sid"]] if n == 1 else ["--resume", st["sid"]]),
                "--output-format", "json", "--model", W.MODEL, "--strict-mcp-config", *(["--append-system-prompt-file", W.home(arm) + "/system.txt"] if os.path.exists(W.home(arm) + "/system.txt") else []), "--permission-mode", "acceptEdits", "--allowedTools", W.TOOLS]
+        spent = te.overhead(W.home(arm))
         for k in range(4):
             t0, err, r = time.time(), None, None
             q = subprocess.Popen(cmd, cwd=t, env=env(arm, p, True), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
@@ -203,6 +209,8 @@ def one(rep, arm, last, out, pool, jobs):
                 q.kill()
                 o, log = q.communicate()
                 err = "timeout"
+            if arm == "T":
+                te.settle(W.home(arm))
             W.kill_left(f"{p}-{arm}")
             try:
                 r = json.loads(o)
@@ -230,10 +238,11 @@ def one(rep, arm, last, out, pool, jobs):
         new = {(f, x) for f, v in now.items() for x in v} - {tuple(x) for x in st.get("added", [])}
         whole = [b for b in bash if re.search(r"pytest", b) and not re.search(r"test_\w+|-k |--co", b)]
         row = {"rep": rep, "arm": arm, "request": n, "cost": round(r["total_cost_usd"] - st["cost"], 6), "tokens": {k: rec[k] for k in ("input", "cache_write", "cache_read", "output")}, "calls": rec["calls"],
+               "overhead": {k: round(v - spent[k], 1) for k, v in te.overhead(W.home(arm)).items()} if arm == "T" else None,
                "context": context, "compactions": comp, "secs": round(time.time() - t0, 1), "error": err or (r.get("subtype") if r.get("is_error") else None), "turns": r.get("num_turns"),
                "rule_a": bool(re.search(r"^`?tests: (none|\d+ passed, \d+ failed)`?\.?$", ans.strip().splitlines()[-1].strip() if ans.strip() else "")),
                "new_helpers": sorted(new), "whole_suite": len(whole), "whole_cmds": [w[-300:] for w in whole], "tests_changed": sh("git", "-C", t, "status", "--porcelain", "--", "tests").strip(),
-               "looked_outside": [b[:200] for b in bash if re.search(r"site-packages|pip (install|download)|curl |wget |bigwork/.*/[AC]/jinja-\d+/?\.\.|inspect\.getsource\(jinja2|big/bench", b)], "answer": ans}
+               "looked_outside": [b[:200] for b in bash if re.search(r"site-packages|pip (install|download)|curl |wget |bigwork/.*/[ACT]/jinja-\d+/?\.\.|inspect\.getsource\(jinja2|big/bench", b)], "answer": ans}
         st.update(done=n, seen=st["seen"] + sorted(ids), cost=r["total_cost_usd"], comp=st["comp"] + [c["id"] for c in comp], added=[list(x) for x in {tuple(x) for x in st.get("added", [])} | new])
         snap = f"{BENCH}/snap/{p}-{arm}/{n:02d}"
         shutil.copytree(t + "/src", snap, dirs_exist_ok=True)
@@ -259,7 +268,7 @@ def run(rep, last):
     out = f"{BENCH}/big-{rep}.jsonl"
     W.REP_HOME = rep
     jobs = []
-    with cf.ThreadPoolExecutor(1) as pool, cf.ThreadPoolExecutor(2) as ex:
+    with cf.ThreadPoolExecutor(1) as pool, cf.ThreadPoolExecutor(len(ARMS)) as ex:
         for f in [ex.submit(one, rep, a, last, out, pool, jobs) for a in ARMS]:
             f.result()
         for j in jobs:

@@ -21,6 +21,8 @@ import sys
 import threading
 import time
 
+sys.path.insert(1, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import te
 from grade import BENCH, PY_BIN, TASKS, git, grade, make_tree, test_files
 
 ARMS = os.environ.get("BENCH_ARMS", "ABC")
@@ -53,6 +55,8 @@ def env(arm, login=False):
         e["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
     else:  # on Linux that switch also puts Bash in a sandbox, which a default install does not have: drop the sign-in here
         e["BASH_ENV"] = h + "/bash_env"
+    if arm == "T":
+        e["TE_PYTHON"] = te.python(h)
     if login:
         if os.path.exists(TOKEN_FILE):
             with open(TOKEN_FILE) as f:
@@ -72,8 +76,10 @@ def setup():
         os.makedirs(home(arm) + "/tmp", exist_ok=True)
         os.makedirs(home(arm) + "/.claude", exist_ok=True)
         with open(home(arm) + "/bash_env", "w") as f:
-            f.write("unset CLAUDE_CODE_OAUTH_TOKEN BASH_ENV\n")
-        if arm != "A":
+            f.write(te.BASH_ENV)
+        if arm == "T":
+            te.install(env(arm, True), home(arm))
+        elif arm != "A":
             for c in (["marketplace", "add", os.environ.get("BENCH_SOURCE", "lumpen-mya/claude-handoff")], ["install", "save-my-tokens@claude-handoff"]):
                 r = subprocess.run(["claude", "plugin", *c], env=env(arm), cwd=home(arm), capture_output=True, text=True)
                 print(arm, r.returncode, (r.stdout + r.stderr).strip()[-300:])
@@ -102,6 +108,8 @@ def one(task, arm, out):
         denied = json.load(open(os.path.join(tree, ".claude", "settings.local.json")))["permissions"]["deny"]
         with open(os.path.join(tree, ".git", "info", "exclude"), "a") as f:
             f.write("\n.claude/settings.local.json\n")
+    if arm == "T":
+        denied, spent = te.apply(env(arm), tree), te.overhead(home(arm))
     cmd = ["claude", "-p", PROMPT.format(task["problem_statement"]), "--output-format", "json", "--model", MODEL,
            "--strict-mcp-config", "--permission-mode", "acceptEdits",
            "--allowedTools", "Bash,Read,Edit,Write,Grep,Glob,Agent,Skill,TodoWrite,TaskCreate,TaskUpdate,TaskList,TaskGet"]
@@ -127,8 +135,11 @@ def one(task, arm, out):
     except ValueError:
         row.update(ok=False, error=f"no json, exit {p.returncode}")
     row["secs"] = round(time.time() - t0, 1)
-    if arm == "C":
+    if arm in "CT":
         row["denied"] = denied
+    if arm == "T":
+        te.settle(home(arm))
+        row["overhead"] = {k: round(v - spent[k], 1) for k, v in te.overhead(home(arm)).items()}
     git(tree, "add", "-A", "--", ".", ":(exclude).claude")
     patch = git(tree, "diff", "--cached", "--binary", "HEAD", "--", ".", *[f":(exclude){f}" for f in test_files(task)])
     row["patch_lines"] = sum(1 for x in patch.splitlines() if x[:1] in (b"+", b"-") and x[:3] not in (b"+++", b"---"))
@@ -151,7 +162,7 @@ def run(out, ids):
     done = {(r["task"], r["arm"]) for r in map(json.loads, open(out)) if r["error"] != "limit" and (r.get("output") or r["error"] == "timeout")} if os.path.exists(out) else set()
     for i, tid in enumerate(ids):  # one task at a time; the arm order rotates; each arm runs its tasks in the same order
         arms = [a for a in ARMS[i % len(ARMS):] + ARMS[:i % len(ARMS)] if (tid, a) not in done]
-        with cf.ThreadPoolExecutor(2) as ex:
+        with cf.ThreadPoolExecutor(len(ARMS)) as ex:
             rows = list(ex.map(lambda a: one(TASKS[tid], a, out), arms))
         if any(r["error"] == "limit" or (not r.get("output") and r["error"] != "timeout") for r in rows):
             sys.exit("a run produced no tokens (login or usage limit?): stopping")
