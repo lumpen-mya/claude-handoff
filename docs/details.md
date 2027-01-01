@@ -44,7 +44,7 @@ The replay and the controlled runs were made in Claude Code on front-end work on
 1. The main session does the work itself, on your model. A smaller model goes up to a bigger one only after the same fix fails twice or on request.
 2. A subagent lead only with a reason (`리드 사유:` — parallel, long job, user request, bigger model after failure); enforced by a hook.
 3. At a task boundary (committed, or moving to another task): continue in the same session while the context is under ~150K tokens; above it, write the handoff note and start a fresh session. If you just go on, the conversation compacts by itself at about 167K (about 250K if the last compaction still left 110K or more).
-4. Idle over an hour → fresh session (the cache has expired); a hook warns once.
+4. Idle over an hour → fresh session (the cache has expired); a hook stops your first message once; send it again and it runs.
 5. Keep tool results small: read ranges, send long output to a file, and the plugin's built-in Bash hook folds long output to head, tail and error lines with the full log path (RTK-style, no extra binary; every permission mode, measured −71% on one project).
 6. Decide where each task runs: here (quick things, the follow-up to what you just found), a subagent (a piece you need back now), or its own session (a self-contained task; parallel only when files do not overlap). A new session is always fresh — no shared context — and gets a brief in a fixed 8-part form (task, where, done when, decisions, known and tried, do not touch, read first, report result first). You choose for the tasks you name; nothing Claude proposes starts without your OK.
 
