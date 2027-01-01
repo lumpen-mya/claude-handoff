@@ -54,6 +54,7 @@ code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 .bars li { padding-top: 22px; border-top: 2px solid var(--line); } .bars h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.35; } .bars h3 + p { font-size: 15px; color: var(--soft); }
 .big { display: block; margin-top: 14px; font-size: clamp(52px, 6.6vw, 78px); line-height: 1; font-weight: 780; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .row { display: grid; grid-template-columns: 2em minmax(0, 1fr) 6.6em; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; } .big + .row { margin-top: 26px; } .row i { display: block; height: 22px; border-radius: 6px; background: var(--line); } .row.on i { background: var(--accent); } .row.on { font-weight: 680; }
+:lang(en) > body .row { grid-template-columns: 2em minmax(0, 1fr) 7.6em; }
 .row span:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .bars .pass b { color: var(--text); } .bars .pass { margin-top: 18px; font-size: 15px; line-height: 1.6; color: var(--soft); }
 
 .term { margin-top: 36px; border-radius: 22px; overflow: hidden; background: var(--deep); color: var(--ink); box-shadow: 0 0 0 1px var(--line), var(--shade); }
@@ -65,6 +66,8 @@ code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 
 .know { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px clamp(32px, 5vw, 72px); }
 .know dl > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 20px; padding: 18px 0; border-top: 1px solid var(--line); } .know dl > div:first-child { padding-top: 4px; border-top: 0; }
+.faq details { border-top: 1px solid var(--line); } .faq details:first-child { border-top: 0; } .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; cursor: pointer; list-style: none; } .faq details:first-child summary { padding-top: 4px; } .faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); } .faq [open] summary::after { margin-top: 5px; transform: rotate(225deg); } .faq h3 { font-size: inherit; font-weight: 680; } .faq p { padding-bottom: 20px; color: var(--soft); text-wrap: pretty; }
 dt { font-weight: 680; } dd { color: var(--soft); }
 .both { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .get.ghost { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
 .last { display: grid; justify-items: center; gap: 22px; text-align: center; }
@@ -76,7 +79,7 @@ dialog h2 { font-size: 22px; } dialog p { margin: 12px 0 16px; font-size: 16px; 
 @media (max-width: 860px) { .bars { grid-template-columns: minmax(0, 1fr); gap: 44px; } .big { font-size: 64px; } .others { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pair, .know, .tools { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .top, main, footer { width: calc(100% - 40px); } .cmd { flex-direction: column; } .codes { align-self: stretch; } .cmd code { padding: 10px 12px 6px; }
-  .term .bar, .term .body { grid-template-columns: 64px minmax(0, 1fr); } .term .bar span { padding-inline: 12px; } .term svg { padding: 14px 12px; } .term pre { padding: 14px; font-size: 12px; } .know dl > div { grid-template-columns: minmax(0, 1fr); } .pick { width: 100%; } .pick button { flex: 1; padding: 0 8px; }
+  .term .bar, .term .body { grid-template-columns: 64px minmax(0, 1fr); } :lang(en) > body .term .bar { grid-template-columns: max-content minmax(0, 1fr); } .term .bar span { padding-inline: 12px; } .term svg { padding: 14px 12px; } .term pre { padding: 14px; font-size: 12px; } .know dl > div { grid-template-columns: minmax(0, 1fr); } .pick { width: 100%; } .pick button { flex: 1; padding: 0 8px; }
 }
 @media (max-width: 400px) { .star { font-size: 0 !important; gap: 0; padding: 0 14px !important; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

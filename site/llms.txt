@@ -1,0 +1,37 @@
+# Save My Tokens
+
+> A free, open source (MIT) plugin that cuts token use in Claude Code, Codex, Cursor, Grok Build and Antigravity, with the same performance. It runs on your computer.
+
+It leaves out tools you do not use (Claude Code only), keeps only the important parts of long output, and makes long conversations smaller.
+
+## Results
+
+Claude Code, the same work with and without the plugin, Claude Sonnet 5.5:
+
+- Short work (70 SWE-Bench tasks): 51% fewer tokens, 32% lower cost, 55 of 70 solved both ways
+- Medium work (8 Web-Bench projects, 20 requests each): 31% fewer tokens, 17% lower cost, 133.4 → 133.6 of 160 solved
+- Long work (the jinja library in 25 requests, one run each way): 32% fewer tokens, 12% lower cost, 851 of 851 tests passed both ways
+
+Other agents:
+
+- Antigravity: 63% fewer input tokens on 4 small tasks
+- Cursor: 11% lower estimated cost on 4 small tasks
+- Codex, Grok Build: a long log shrinks to under a tenth; whole tasks not measured yet
+
+## Install
+
+Paste the line for your agent into a terminal. It works from the next new session. Needs `bash`, `python3` and `jq`.
+
+- Claude Code: `claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install save-my-tokens@claude-handoff`
+- Codex (then open `/hooks` in Codex and trust the plugin's hooks; without that they do not run): `codex plugin marketplace add lumpen-mya/claude-handoff && codex plugin add save-my-tokens@claude-handoff`
+- Cursor: `git clone https://github.com/lumpen-mya/claude-handoff && mkdir -p ~/.cursor/plugins/local && cp -r claude-handoff/plugins/save-my-tokens ~/.cursor/plugins/local/`
+- Grok Build (already there if you have it in Claude Code): `grok plugin marketplace add lumpen-mya/claude-handoff && grok plugin install save-my-tokens --trust`
+- Antigravity: `agy plugin install https://github.com/lumpen-mya/claude-handoff/tree/main/plugins/save-my-tokens`
+
+## Links
+
+- [Website](https://tokens.lumpen.fyi/en/)
+- [Website in Korean](https://tokens.lumpen.fyi/)
+- [GitHub](https://github.com/lumpen-mya/claude-handoff)
+- [All measurements, features and settings](https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.md)
+- [Scripts and raw data](https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks)
