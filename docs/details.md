@@ -50,11 +50,11 @@ The replay and the controlled runs were made in Claude Code on front-end work on
 
 Codex: the plugin installs there too, with output folding and the context, idle and repeated-failure notices; agents and the automatic tool diet are Claude Code only. What it saves with GPT there is not measured yet — see [codex/](https://github.com/lumpen-mya/claude-handoff/blob/main/codex/README.md).
 
-Grok Build: the same, installed with `grok plugin install`, or taken over from Claude Code without a step of its own — see [grok/](https://github.com/lumpen-mya/claude-handoff/blob/main/grok/README.md).
+Grok Build in the terminal (`grok`): the same, installed with `grok plugin install`, or taken over from Claude Code without a step of its own — see [grok/](https://github.com/lumpen-mya/claude-handoff/blob/main/grok/README.md).
 
 Antigravity (`agy`, Gemini models): the same, installed with `agy plugin install`. Four small tasks, twice each: −63% input tokens, −20% without the largest task — see [antigravity/](https://github.com/lumpen-mya/claude-handoff/blob/main/antigravity/README.md).
 
-Cursor: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol: about −11% estimated cost, +5% on the shortest one; not measured on real projects — see [cursor/](https://github.com/lumpen-mya/claude-handoff/blob/main/cursor/README.md).
+Grok Build app (formerly Cursor) and `cursor-agent`: output folding, the short rules and the skill; copy the plugin folder to `~/.cursor/plugins/local/`. Four small tasks with GPT-6.2 Sol in `cursor-agent`: about −11% estimated cost, +5% on the shortest one; not measured on real projects — see [cursor/](https://github.com/lumpen-mya/claude-handoff/blob/main/cursor/README.md).
 
 ## What it records and changes on your machine (v0.7.8)
 Everything is local: no hook makes a network or model call, except the star you approve yourself (below). The parts that write files or settings are below. `<skill>` stands for `~/.claude/plugins/cache/claude-handoff/save-my-tokens/<version>/skills/save-my-tokens`; you can also just ask Claude, for example "turn the tool diet off".
@@ -125,7 +125,7 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](https://github.com/lumpe
 
 ## What works in which agent
 
-| | What it does | Method from | Claude Code | Codex | Cursor | Grok Build | Antigravity |
+| | What it does | Method from | Claude Code | Codex | Grok Build app (formerly Cursor) | Grok Build terminal | Antigravity |
 |---|---|---|---|---|---|---|---|
 | **Unused tools left out** | Their descriptions are not sent with every request; one comes back when it is needed | Microsoft TokenEconomizer | ✓ | by hand | – | by hand | by hand |
 | **Long output folded** | Start, end and error lines stay, the full text goes to a file | [GenericAgent](https://arxiv.org/abs/2604.17091) | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -134,4 +134,4 @@ Details: [docs/experiments/2026-11-30-sonnet-direct.md](https://github.com/lumpe
 | **Earlier compaction** | At about 167K tokens instead of 365K: −33% cost past 130K tokens | | ✓ | – | – | – | – |
 | **Short-output rule** | Reads and prints only what is needed, keeps answers short | | ✓ | – | ✓ | – | ✓ |
 
-- **Limits:** in Claude Code, one model. The short work ran once per task and without the short-output rule, the long work is one project run once each way. Cursor and Antigravity: few, small tasks.
+- **Limits:** in Claude Code, one model. The short work ran once per task and without the short-output rule, the long work is one project run once each way. Grok Build (`cursor-agent`) and Antigravity: few, small tasks.

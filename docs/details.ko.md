@@ -42,8 +42,8 @@
 
 **다른 도구에서 쓰기** — 일부 기능만 됩니다. 서브에이전트와 자동 도구 정리는 Claude Code 전용입니다.
 - **Codex**: 긴 출력 접기, 맥락·휴식·반복 실패 알림. GPT에서 얼마나 줄어드는지는 아직 재지 않았습니다. [codex/](https://github.com/lumpen-mya/claude-handoff/blob/main/codex/README.md)
-- **Cursor**: 긴 출력 접기, 짧은 규칙, 스킬. 플러그인 폴더를 `~/.cursor/plugins/local/`에 복사합니다. GPT-6.2 Sol로 작은 과제 4개를 재니 추정 비용 약 −11%, 가장 짧은 과제는 +5%였습니다. 실제 프로젝트에서는 재지 않았습니다. [cursor/](https://github.com/lumpen-mya/claude-handoff/blob/main/cursor/README.md)
-- **Grok Build**: Codex와 같은 기능. `grok plugin install`로 설치합니다. [grok/](https://github.com/lumpen-mya/claude-handoff/blob/main/grok/README.md)
+- **Grok Build 앱(옛 Cursor)과 `cursor-agent`**: 긴 출력 접기, 짧은 규칙, 스킬. 플러그인 폴더를 `~/.cursor/plugins/local/`에 복사합니다. `cursor-agent`에서 GPT-6.2 Sol로 작은 과제 4개를 재니 추정 비용 약 −11%, 가장 짧은 과제는 +5%였습니다. 실제 프로젝트에서는 재지 않았습니다. [cursor/](https://github.com/lumpen-mya/claude-handoff/blob/main/cursor/README.md)
+- **Grok Build 터미널(`grok`)**: Codex와 같은 기능. `grok plugin install`로 설치합니다. [grok/](https://github.com/lumpen-mya/claude-handoff/blob/main/grok/README.md)
 - **Antigravity**(`agy`, Gemini): Codex와 같은 기능. `agy plugin install`로 설치합니다. 작은 과제 4개를 2회씩 재니 입력 토큰 −63%, 가장 큰 과제를 빼면 −20%였습니다. [antigravity/](https://github.com/lumpen-mya/claude-handoff/blob/main/antigravity/README.md)
 
 **내 컴퓨터에 기록하고 바꾸는 것 (v0.7.6)** — 모두 로컬에서만 동작하고, 훅은 네트워크나 모델을 호출하지 않습니다(직접 승인한 별 누르기만 예외, 아래). `<스킬 폴더>`는 `~/.claude/plugins/cache/claude-handoff/save-my-tokens/<버전>/skills/save-my-tokens`입니다. 명령 대신 Claude에게 「도구 정리 꺼 줘」처럼 말해도 됩니다.
@@ -96,11 +96,11 @@ v0.5.5로 잰 결과 (v0.7.6 수치는 위 「벤치마크」에 있습니다. S
 
 | | 하는 일 | 가져온 곳 | 되는 에이전트 |
 |---|---|---|---|
-| **안 쓰는 도구 빼기** | 도구 설명을 요청마다 보내지 않고, 필요하면 되살립니다 | Microsoft TokenEconomizer | Claude Code (Codex·Grok Build·Antigravity는 직접 설정) |
+| **안 쓰는 도구 빼기** | 도구 설명을 요청마다 보내지 않고, 필요하면 되살립니다 | Microsoft TokenEconomizer | Claude Code (Codex·Grok Build 터미널·Antigravity는 직접 설정) |
 | **긴 출력 접기** | 앞뒤와 오류 줄만 남기고 전체는 파일로 저장합니다 | [GenericAgent](https://arxiv.org/abs/2604.17091) 논문 | 모두 |
 | **인수인계 노트** | 긴 대화를 짧은 노트로 새 대화에 옮깁니다 | [NVIDIA](https://arxiv.org/abs/2611.05306)·[Handoff Debt](https://arxiv.org/abs/2606.02875) 논문 | 모두 |
-| **15만 토큰 알림** | 압축하거나 옮길 때를 알려 줍니다 | | Cursor 빼고 모두 |
+| **15만 토큰 알림** | 압축하거나 옮길 때를 알려 줍니다 | | Grok Build 앱 빼고 모두 |
 | **빠른 자동 압축** | 약 36만 5천 대신 약 16만 7천 토큰에서 압축합니다. 13만 토큰을 넘은 뒤의 비용이 33% 줄었습니다 | | Claude Code |
-| **짧은 출력 규칙** | 필요한 만큼만 읽고 출력하고, 답을 짧게 합니다 | | Claude Code, Cursor, Antigravity |
+| **짧은 출력 규칙** | 필요한 만큼만 읽고 출력하고, 답을 짧게 합니다 | | Claude Code, Grok Build 앱, Antigravity |
 
-- **한계**: Claude Code는 모델 하나로 쟀습니다. 짧은 작업은 과제마다 1회, 짧은 출력 규칙 없이 쟀고, 긴 작업은 프로젝트 하나를 1회씩만 쟀습니다. Cursor와 Antigravity는 작은 작업 몇 개로만 쟀습니다.
+- **한계**: Claude Code는 모델 하나로 쟀습니다. 짧은 작업은 과제마다 1회, 짧은 출력 규칙 없이 쟀고, 긴 작업은 프로젝트 하나를 1회씩만 쟀습니다. Grok Build(`cursor-agent`)와 Antigravity는 작은 작업 몇 개로만 쟀습니다.

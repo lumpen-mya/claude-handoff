@@ -1,7 +1,7 @@
 {
   "name": "save-my-tokens",
   "version": "0.7.8",
-  "description": "Save tokens and cost in Claude Code, Codex, Cursor, Grok Build and Antigravity: the main session works directly, keeps tool results small, and writes structured handoff notes that carry state into fresh sessions. Optional lead/worker subagents only with a stated reason, with hooks enforcing subagent scope, output format and turn caps.",
+  "description": "Save tokens and cost in Claude Code, Codex, Grok Build (formerly Cursor) and Antigravity: the main session works directly, keeps tool results small, and writes structured handoff notes that carry state into fresh sessions. Optional lead/worker subagents only with a stated reason, with hooks enforcing subagent scope, output format and turn caps.",
   "author": {
     "name": "lumpen-mya"
   },

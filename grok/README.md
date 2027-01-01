@@ -1,4 +1,6 @@
-# Using save-my-tokens with Grok Build
+# Using save-my-tokens with Grok Build in the terminal (`grok`)
+
+For the Grok Build app (formerly Cursor), see [cursor/](../cursor/README.md): it loads plugins from another folder.
 
 Checked with the Grok command line 1.0.100 on macOS (zsh) against a local stand-in server that records every request. That shows what Grok sends to the model, in characters, with a stand-in model name. **How well a real model works with it, and what it saves in real tokens or money, is not measured yet** (the comparison is ready in [benchmarks/grok-abc](../benchmarks/grok-abc/README.md)). The savings figures in the main README are from Claude Code only.
 

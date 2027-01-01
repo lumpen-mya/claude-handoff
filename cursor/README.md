@@ -1,4 +1,6 @@
-# Using save-my-tokens with Cursor
+# Using save-my-tokens with the Grok Build app (formerly Cursor)
+
+Cursor became the Grok Build app on 2026-11-30; its folder is still `~/.cursor`. For the terminal tool `grok`, see [grok/](../grok/README.md). Below, "Cursor" is the version that was tested.
 
 Checked with the Cursor command line (`cursor-agent` 2026.07.23) on Linux (zsh), with real runs of GPT-6.2 Sol (medium). **The desktop app was not tried.**
 

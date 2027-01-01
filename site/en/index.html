@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cut Claude Code tokens by up to 51%. Also works in Codex and Cursor | Save My Tokens</title>
-<meta name="claude:search" content="The page of Save My Tokens, a free plugin that cuts Claude Code tokens by up to 51%. Install commands for Claude Code, Codex, Cursor, Grok Build and Antigravity, the tokens saved, and how it was measured. Landing page, product page.">
-<meta name="description" content="A free plugin that cuts token use in Claude Code, Codex, Cursor, Grok Build and Antigravity. Same performance, one command to install.">
+<title>Cut Claude Code tokens by up to 51%. Also works in Codex and Grok Build | Save My Tokens</title>
+<meta name="claude:search" content="The page of Save My Tokens, a free plugin that cuts Claude Code tokens by up to 51%. Install commands for Claude Code, Codex, Grok Build (formerly Cursor) and Antigravity, the tokens saved, and how it was measured. Landing page, product page.">
+<meta name="description" content="A free plugin that cuts token use in Claude Code, Codex, Grok Build (formerly Cursor) and Antigravity. Same performance, one command to install.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://tokens.lumpen.fyi/en/">
 <link rel="alternate" hreflang="ko" href="https://tokens.lumpen.fyi/">
@@ -21,11 +21,11 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ko_KR">
-<meta property="og:title" content="Cut Claude Code tokens by up to 51%. Also works in Codex and Cursor | Save My Tokens">
-<meta property="og:description" content="A free plugin that cuts token use in Claude Code, Codex, Cursor, Grok Build and Antigravity. Same performance, one command to install.">
+<meta property="og:title" content="Cut Claude Code tokens by up to 51%. Also works in Codex and Grok Build | Save My Tokens">
+<meta property="og:description" content="A free plugin that cuts token use in Claude Code, Codex, Grok Build (formerly Cursor) and Antigravity. Same performance, one command to install.">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="apple-touch-icon" href="../icon-180.png">
-<link rel="stylesheet" href="../page.css?v=f43e6b19">
+<link rel="stylesheet" href="../page.css?v=15f688fc">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -43,7 +43,7 @@
   {
    "@type": "SoftwareApplication",
    "name": "Save My Tokens",
-   "description": "A free plugin that cuts token use in Claude Code, Codex, Cursor, Grok Build and Antigravity. Same performance, one command to install.",
+   "description": "A free plugin that cuts token use in Claude Code, Codex, Grok Build (formerly Cursor) and Antigravity. Same performance, one command to install.",
    "url": "https://tokens.lumpen.fyi/en/",
    "applicationCategory": "DeveloperApplication",
    "offers": {
@@ -80,10 +80,10 @@
     },
     {
      "@type": "Question",
-     "name": "Does it work in Codex or Cursor?",
+     "name": "Does it work in Codex or Grok Build (formerly Cursor)?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes, and in Grok Build and Antigravity too. Leaving out unused tools works in Claude Code only."
+      "text": "Yes, and in Antigravity too. Leaving out unused tools works in Claude Code only."
      }
     },
     {
@@ -111,11 +111,12 @@
   <h1>Up to 51% fewer tokens for your coding agent</h1>
   <p class="lead">Same performance. A free plugin built on methods from several papers and <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft’s TokenEconomizer</a>.</p>
   <div class="install" id="install">
-   <fieldset class="tabs"><legend>Choose your agent</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="cursor">Cursor</label><label><input type="radio" name="tool" value="grok">Grok Build</label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
-   <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens --trust</span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">Copy command</button></div>
+   <fieldset class="tabs"><legend>Choose your agent</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="grok">Grok Build <small>(formerly Cursor)</small></label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
+   <fieldset class="tabs where"><legend>Where do you use it?</legend><label><input type="radio" name="where" value="term" checked>Terminal</label><label><input type="radio" name="where" value="app">App</label></fieldset>
+   <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens <i>--trust</i></span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">Copy command</button></div>
    <p class="under" data-t="claude">Paste it into a terminal. It works from the next new session.</p>
    <p class="under" data-t="codex">Then open <code>/hooks</code> in Codex and trust the plugin’s hooks. Without that they do not run.</p>
-   <p class="under" data-t="cursor">Paste it into a terminal. It works from the next new session. The desktop app has not been tried yet.</p>
+   <p class="under" data-t="cursor">Paste it into a terminal, then restart the app. Tested on the command line (<code>cursor-agent</code>), not yet in the app itself.</p>
    <p class="under" data-t="grok">Already there if you have it in Claude Code.</p>
    <p class="under" data-t="agy">Paste it into a terminal. It works from the next new session.</p>
   </div>
@@ -140,9 +141,8 @@
   <h3 class="sub">Other agents</h3>
   <ul class="others">
    <li><h4>Antigravity</h4><b>−63%</b><p>Input tokens</p></li>
-   <li><h4>Cursor</h4><b>−11%</b><p>Estimated cost</p></li>
+   <li><h4>Grok Build <small>(formerly Cursor)</small></h4><b>−11%</b><p>Estimated cost</p></li>
    <li><h4>Codex</h4><b class="log">41,022 → 3,907 chars</b><p>One long log</p></li>
-   <li><h4>Grok Build</h4><b class="log">~22,000 → 1,100 chars</b><p>One long log</p></li>
   </ul>
  </section>
  <section class="how">
@@ -292,7 +292,7 @@ Ran 180 tests in 33.914s
    <div><dt>Short work</dt><dd>70 SWE-Bench tasks, once each. Both sides solved 55. 95% interval for tokens saved: 45–58%.</dd></div>
    <div><dt>Medium work</dt><dd>8 Web-Bench projects, 54 sessions, averaged. Solved 133.4 of 160 tasks with the plugin off and 133.6 with it on. 95% interval: 28–35%.</dd></div>
    <div><dt>Long work</dt><dd>The Python library jinja, completed in 25 requests. Both sides passed all 851 tests. Only one run each way so far.</dd></div>
-   <div><dt>Others</dt><dd>Antigravity and Cursor were measured on 4 small tasks.</dd></div>
+   <div><dt>Others</dt><dd>Antigravity and Grok Build (the former Cursor command line) were measured on 4 small tasks.</dd></div>
    <div><dt>Records</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.md" target="_blank" rel="noopener">Results</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">Scripts and raw data</a></dd></div>
   </dl>
  </section>
@@ -301,7 +301,7 @@ Ran 180 tests in 33.914s
   <div class="faq">
    <details><summary><h3>How do I cut Claude Code token usage?</h3></summary><p>Leave out tools you do not use, shorten long output, and carry long conversations on in a smaller form. Install Save My Tokens and it does all three for you.</p></details>
    <details><summary><h3>Does performance drop when tokens are cut?</h3></summary><p>No. Short, medium and long work all had the same performance.</p></details>
-   <details><summary><h3>Does it work in Codex or Cursor?</h3></summary><p>Yes, and in Grok Build and Antigravity too. Leaving out unused tools works in Claude Code only.</p></details>
+   <details><summary><h3>Does it work in Codex or Grok Build (formerly Cursor)?</h3></summary><p>Yes, and in Antigravity too. Leaving out unused tools works in Claude Code only.</p></details>
    <details><summary><h3>Is it free?</h3></summary><p>Yes. It is open source under the MIT license and runs on your computer.</p></details>
   </div>
  </section>
@@ -331,6 +331,6 @@ Ran 180 tests in 33.914s
  <a class="get" id="ask-star" href="https://github.com/lumpen-mya/claude-handoff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.1l-4.5 2.4.9-5L.8 6l5-.7z"/></svg>Go to GitHub</a>
  <button class="plain" id="ask-close" type="button">Close</button>
 </dialog>
-<script src="../page.js?v=9cda1cb1"></script>
+<script src="../page.js?v=dd6a0f0c"></script>
 </body>
 </html>

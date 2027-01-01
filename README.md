@@ -2,7 +2,7 @@
 
 **Up to 51% fewer tokens for your coding agent, with the same performance.**
 
-A free plugin for **Claude Code, Codex, Cursor, Grok Build and Antigravity**, built on methods from several papers and [Microsoft's TokenEconomizer](https://github.com/microsoft/TokenEconomizer).
+A free plugin for **Claude Code, Codex, Grok Build (formerly Cursor) and Antigravity**, built on methods from several papers and [Microsoft's TokenEconomizer](https://github.com/microsoft/TokenEconomizer).
 
 [한국어](#한국어) · [Website](https://tokens.lumpen.fyi) · ![version](https://img.shields.io/badge/version-0.7.8-4f46e5) ![license](https://img.shields.io/badge/license-MIT-blue)
 
@@ -21,8 +21,8 @@ A free plugin for **Claude Code, Codex, Cursor, Grok Build and Antigravity**, bu
 | | Saved | Measured on |
 |---|---|---|
 | **Antigravity** | **−63%** input tokens | 4 small tasks |
-| **Cursor** | **−11%** estimated cost | 4 small tasks |
-| **Codex, Grok Build** | a long log shrinks to under a tenth | whole tasks not measured yet |
+| **Grok Build** (formerly Cursor) | **−11%** estimated cost | 4 small tasks, with `cursor-agent` |
+| **Codex**, and Grok Build's `grok` | a long log shrinks to under a tenth | whole tasks not measured yet |
 
 ## Install
 
@@ -36,11 +36,11 @@ claude plugin marketplace add lumpen-mya/claude-handoff && claude plugin install
 ```
 codex plugin marketplace add lumpen-mya/claude-handoff && codex plugin add save-my-tokens@claude-handoff
 ```
-**Cursor**
+**Grok Build, app** (formerly Cursor; also `cursor-agent`). Restart the app afterwards
 ```
 git clone https://github.com/lumpen-mya/claude-handoff && mkdir -p ~/.cursor/plugins/local && cp -r claude-handoff/plugins/save-my-tokens ~/.cursor/plugins/local/
 ```
-**Grok Build** (already there if you have it in Claude Code; `--trust` accepts its hooks)
+**Grok Build, terminal** (`grok`; already there if you have it in Claude Code; `--trust` accepts its hooks)
 ```
 grok plugin marketplace add lumpen-mya/claude-handoff && grok plugin install save-my-tokens --trust
 ```
@@ -79,7 +79,7 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 
 **코딩 에이전트의 토큰을 최대 51% 줄입니다. 성능은 그대로입니다.**
 
-**Claude Code, Codex, Cursor, Grok Build, Antigravity**에서 쓰는 무료 플러그인입니다. 여러 논문과 [Microsoft TokenEconomizer](https://github.com/microsoft/TokenEconomizer)의 방식으로 만들었습니다.
+**Claude Code, Codex, Grok Build(옛 Cursor), Antigravity**에서 쓰는 무료 플러그인입니다. 여러 논문과 [Microsoft TokenEconomizer](https://github.com/microsoft/TokenEconomizer)의 방식으로 만들었습니다.
 
 ### 얼마나 줄어드나
 
@@ -96,8 +96,8 @@ Ask your agent: "turn off save-my-tokens and put my settings back". In Claude Co
 | | 절약 | 잰 작업 |
 |---|---|---|
 | **Antigravity** | 입력 토큰 **−63%** | 작은 작업 4개 |
-| **Cursor** | 추정 비용 **−11%** | 작은 작업 4개 |
-| **Codex, Grok Build** | 긴 로그가 10분의 1 이하로 줄어듦 | 작업 전체는 아직 재지 않음 |
+| **Grok Build**(옛 Cursor) | 추정 비용 **−11%** | 작은 작업 4개, `cursor-agent`로 잼 |
+| **Codex**, Grok Build의 `grok` | 긴 로그가 10분의 1 이하로 줄어듦 | 작업 전체는 아직 재지 않음 |
 
 ### 설치
 

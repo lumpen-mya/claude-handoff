@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude Code 토큰 최대 51% 절약, Codex·Cursor에서도 써요 | Save My Tokens</title>
-<meta name="claude:search" content="코딩 에이전트의 토큰을 최대 51% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. Claude Code, Codex, Cursor, Grok Build, Antigravity별 설치 명령, 줄어든 토큰, 측정 방법을 볼 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
-<meta name="description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity의 토큰 사용량을 줄이는 무료 플러그인이에요. 성능은 그대로, 명령 한 줄로 설치해요.">
+<title>Claude Code 토큰 최대 51% 절약, Codex·Grok Build에서도 써요 | Save My Tokens</title>
+<meta name="claude:search" content="코딩 에이전트의 토큰을 최대 51% 줄이는 무료 플러그인 Save My Tokens의 소개 페이지예요. Claude Code, Codex, Grok Build(옛 Cursor), Antigravity별 설치 명령, 줄어든 토큰, 측정 방법을 볼 수 있어요. 랜딩 페이지, 제품 소개 페이지.">
+<meta name="description" content="Claude Code, Codex, Grok Build(옛 Cursor), Antigravity의 토큰 사용량을 줄이는 무료 플러그인이에요. 성능은 그대로, 명령 한 줄로 설치해요.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://tokens.lumpen.fyi/">
 <link rel="alternate" hreflang="ko" href="https://tokens.lumpen.fyi/">
@@ -21,11 +21,11 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Claude Code 토큰 최대 51% 절약, Codex·Cursor에서도 써요 | Save My Tokens">
-<meta property="og:description" content="Claude Code, Codex, Cursor, Grok Build, Antigravity의 토큰 사용량을 줄이는 무료 플러그인이에요. 성능은 그대로, 명령 한 줄로 설치해요.">
+<meta property="og:title" content="Claude Code 토큰 최대 51% 절약, Codex·Grok Build에서도 써요 | Save My Tokens">
+<meta property="og:description" content="Claude Code, Codex, Grok Build(옛 Cursor), Antigravity의 토큰 사용량을 줄이는 무료 플러그인이에요. 성능은 그대로, 명령 한 줄로 설치해요.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="page.css?v=f43e6b19">
+<link rel="stylesheet" href="page.css?v=15f688fc">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -43,7 +43,7 @@
   {
    "@type": "SoftwareApplication",
    "name": "Save My Tokens",
-   "description": "Claude Code, Codex, Cursor, Grok Build, Antigravity의 토큰 사용량을 줄이는 무료 플러그인이에요. 성능은 그대로, 명령 한 줄로 설치해요.",
+   "description": "Claude Code, Codex, Grok Build(옛 Cursor), Antigravity의 토큰 사용량을 줄이는 무료 플러그인이에요. 성능은 그대로, 명령 한 줄로 설치해요.",
    "url": "https://tokens.lumpen.fyi/",
    "applicationCategory": "DeveloperApplication",
    "offers": {
@@ -80,10 +80,10 @@
     },
     {
      "@type": "Question",
-     "name": "Codex나 Cursor에서도 돼요?",
+     "name": "Codex나 Grok Build(옛 Cursor)에서도 돼요?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "네, Grok Build와 Antigravity에서도 돼요. 안 쓰는 도구를 빼는 기능은 Claude Code에서만 돼요."
+      "text": "네, Antigravity에서도 돼요. 안 쓰는 도구를 빼는 기능은 Claude Code에서만 돼요."
      }
     },
     {
@@ -111,11 +111,12 @@
   <h1>코딩 에이전트 토큰을 최대 51% 줄이세요</h1>
   <p class="lead">성능은 그대로예요. 여러 논문과 <a href="https://github.com/microsoft/TokenEconomizer" target="_blank" rel="noopener">Microsoft TokenEconomizer</a>의 방식으로 만든 무료 플러그인이에요.</p>
   <div class="install" id="install">
-   <fieldset class="tabs"><legend>쓰는 에이전트를 고르세요</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="cursor">Cursor</label><label><input type="radio" name="tool" value="grok">Grok Build</label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
-   <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens --trust</span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">명령어 복사</button></div>
+   <fieldset class="tabs"><legend>쓰는 에이전트를 고르세요</legend><label><input type="radio" name="tool" value="claude" checked>Claude Code</label><label><input type="radio" name="tool" value="codex">Codex</label><label><input type="radio" name="tool" value="grok">Grok Build <small>(옛 Cursor)</small></label><label><input type="radio" name="tool" value="agy">Antigravity</label></fieldset>
+   <fieldset class="tabs where"><legend>어디에서 쓰세요?</legend><label><input type="radio" name="where" value="term" checked>터미널</label><label><input type="radio" name="where" value="app">앱</label></fieldset>
+   <div class="cmd"><div class="codes"><code data-t="claude"><span>claude plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>claude plugin install <i>save-my-tokens@claude-handoff</i></span></code><code data-t="codex"><span>codex plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>codex plugin add <i>save-my-tokens@claude-handoff</i></span></code><code data-t="cursor"><span>git clone https://github.com/<wbr>lumpen-mya/claude-handoff &amp;&amp; </span><span>mkdir -p ~/.cursor/plugins/local &amp;&amp; </span><span>cp -r claude-handoff/plugins/save-my-tokens <wbr>~/.cursor/plugins/local/</span></code><code data-t="grok"><span>grok plugin marketplace add <i>lumpen-mya/claude-handoff</i> &amp;&amp; </span><span>grok plugin install save-my-tokens <i>--trust</i></span></code><code data-t="agy"><span>agy plugin install </span><span>https://github.com/lumpen-mya/claude-handoff/<wbr>tree/main/plugins/save-my-tokens</span></code></div><button class="get copy" type="button">명령어 복사</button></div>
    <p class="under" data-t="claude">터미널에 붙여넣으면 새 세션부터 적용돼요.</p>
    <p class="under" data-t="codex">설치한 뒤 Codex의 <code>/hooks</code>에서 훅을 신뢰해야 작동해요.</p>
-   <p class="under" data-t="cursor">터미널에 붙여넣으면 새 세션부터 적용돼요. 데스크톱 앱은 아직 시험하지 않았어요.</p>
+   <p class="under" data-t="cursor">터미널에 붙여넣고 앱을 다시 켜세요. 명령줄(<code>cursor-agent</code>)로 시험했고, 앱 화면에서는 아직이에요.</p>
    <p class="under" data-t="grok">Claude Code에 설치했다면 이미 켜져 있어요.</p>
    <p class="under" data-t="agy">터미널에 붙여넣으면 새 세션부터 적용돼요.</p>
   </div>
@@ -140,9 +141,8 @@
   <h3 class="sub">다른 에이전트에서는</h3>
   <ul class="others">
    <li><h4>Antigravity</h4><b>−63%</b><p>입력 토큰</p></li>
-   <li><h4>Cursor</h4><b>−11%</b><p>추정 비용</p></li>
+   <li><h4>Grok Build <small>(옛 Cursor)</small></h4><b>−11%</b><p>추정 비용</p></li>
    <li><h4>Codex</h4><b class="log">41,022 → 3,907자</b><p>긴 로그 하나</p></li>
-   <li><h4>Grok Build</h4><b class="log">약 22,000 → 1,100자</b><p>긴 로그 하나</p></li>
   </ul>
  </section>
  <section class="how">
@@ -292,7 +292,7 @@ Ran 180 tests in 33.914s
    <div><dt>짧은 작업</dt><dd>SWE-Bench 문제 70개를 한 번씩 풀었어요. 푼 문제는 55개로 같아요. 토큰 절약의 95% 신뢰구간은 45~58%예요.</dd></div>
    <div><dt>중간 작업</dt><dd>Web-Bench 프로젝트 8개를 54세션으로 재서 평균 냈어요. 푼 문제는 160개 중 133.4개와 133.6개예요. 95% 신뢰구간은 28~35%예요.</dd></div>
    <div><dt>긴 작업</dt><dd>파이썬 라이브러리 jinja를 요청 25개로 완성했어요. 둘 다 시험 851개를 모두 통과했어요. 아직 한 번씩만 쟀어요.</dd></div>
-   <div><dt>그 밖</dt><dd>Antigravity와 Cursor는 작은 작업 4개로 쟀어요.</dd></div>
+   <div><dt>그 밖</dt><dd>Antigravity와 Grok Build(옛 Cursor의 명령줄)는 작은 작업 4개로 쟀어요.</dd></div>
    <div><dt>기록</dt><dd><a href="https://github.com/lumpen-mya/claude-handoff/blob/main/docs/details.ko.md" target="_blank" rel="noopener">결과</a>, <a href="https://github.com/lumpen-mya/claude-handoff/tree/main/benchmarks" target="_blank" rel="noopener">스크립트와 원자료</a></dd></div>
   </dl>
  </section>
@@ -301,7 +301,7 @@ Ran 180 tests in 33.914s
   <div class="faq">
    <details><summary><h3>Claude Code 토큰 사용량을 줄이려면 어떻게 해요?</h3></summary><p>안 쓰는 도구를 빼고, 긴 출력은 줄이고, 긴 대화는 짧게 이어 가면 돼요. Save My Tokens를 설치하면 이 세 가지를 알아서 해요.</p></details>
    <details><summary><h3>토큰을 줄이면 성능이 떨어지지 않아요?</h3></summary><p>짧은 작업, 중간 작업, 긴 작업 모두 성능은 그대로였어요.</p></details>
-   <details><summary><h3>Codex나 Cursor에서도 돼요?</h3></summary><p>네, Grok Build와 Antigravity에서도 돼요. 안 쓰는 도구를 빼는 기능은 Claude Code에서만 돼요.</p></details>
+   <details><summary><h3>Codex나 Grok Build(옛 Cursor)에서도 돼요?</h3></summary><p>네, Antigravity에서도 돼요. 안 쓰는 도구를 빼는 기능은 Claude Code에서만 돼요.</p></details>
    <details><summary><h3>무료예요?</h3></summary><p>네, MIT 라이선스 오픈소스예요. 내 컴퓨터에서 돌아가요.</p></details>
   </div>
  </section>
@@ -331,6 +331,6 @@ Ran 180 tests in 33.914s
  <a class="get" id="ask-star" href="https://github.com/lumpen-mya/claude-handoff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.5 5 .7-3.6 3.5.9 5L8 12.1l-4.5 2.4.9-5L.8 6l5-.7z"/></svg>응원하러 가기</a>
  <button class="plain" id="ask-close" type="button">닫기</button>
 </dialog>
-<script src="page.js?v=9cda1cb1"></script>
+<script src="page.js?v=dd6a0f0c"></script>
 </body>
 </html>
