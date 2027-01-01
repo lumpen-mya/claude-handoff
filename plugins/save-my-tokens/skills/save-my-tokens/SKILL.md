@@ -11,7 +11,7 @@ One-line basis: every call re-sends the whole session and ~80% of its growth is 
 ## Rules
 1. **Work directly.** Going up a model only applies when the main model is a smaller one: (a) the same fix failed twice → Opus lead with just the failure context, (b) the user asks → fresh session on that model, (c) ambiguous or design-heavy → propose in one line and let the user decide (no automatic switch). Never `/model`-switch mid-session (cache breaks). Keep tool results small (narrow reads, big output to a file).
 2. **Subagents only with a reason.** A lead call without a `리드 사유:` line is denied by a hook (`scripts/lead-gate.sh`). Rules for leads, workers, option modes and scope hooks are in `agents.md`.
-3. **Answer concisely**: conclusion and key points; tables/background only on request.
+3. **Answer concisely**: conclusion and key points; tables/background only on request. No introduction, no closing summary, nothing said twice, also in text written into files. Warnings and what is unchecked always stay.
 4. **One task = one title.** A request outside it becomes a new task folder (and a new session if the conversation is long).
 5. **Connectors off by default.** Turn one on with `set_session_connector_enabled` when a request needs it, use it from the main, turn it off after.
 6. **Run light.**
